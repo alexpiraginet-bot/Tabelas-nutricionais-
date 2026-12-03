@@ -13,6 +13,10 @@ import { ZAP } from "../ia/catalogo.js";
 
 export const EV_TIPO_PADRAO = "Mix (gelatos + picolés)";
 export const EV_MAX_TELA = 500; // teto do campo, não regra: acima disso é conversa com a equipe
+// Onde a prévia e o orçamento começam: na faixa do carrinho, que é o formato que
+// as pessoas procuram e o que faz a foto dizer "evento" à primeira vista (pedido
+// do dono em 03/12/2026: abrindo na caixa térmica, ninguém ligava a foto a evento).
+export const EV_CONVIDADOS_INICIAL = 100;
 export const ORIGEM = "Site novo · orçamento em 3 passos (sem local: logística a calcular)";
 
 const DIA_SP = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" });

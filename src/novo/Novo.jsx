@@ -1,8 +1,9 @@
 /* ============================================================================
-   /novo — PROTÓTIPO DA REPAGINAÇÃO: "Fábrica de gelatos do futuro".
-   Entrada própria no build (novo.html): não é linkada no site e não entra no
-   bundle da home. Serve para o dono navegar a direção nova antes de qualquer
-   troca em produção.
+   SITE NOVO — "Fábrica de gelatos do futuro". É a home de bentogelateria.com
+   (montada por src/novo/Home.jsx) e segue também em /novo.html, a entrada de
+   protótipo (`prototipo`), que mostra a mais as telas internas de exemplo.
+   Os fluxos que este site não refez (orçamento completo, tabelas, vagas,
+   contrato…) continuam no site clássico: o index.html decide por link.
 
    Regras que este arquivo segue (CLAUDE.md):
    · todo número de produto vem de data.js, toda alegação de sugarClaim /
@@ -34,6 +35,7 @@ import Evento from "./Evento.jsx";
 import WellPro from "./WellPro.jsx";
 import { RESERVAS } from "./reservas.js";
 import { WELLPRO } from "./wellpro.js";
+import { EV_CONVIDADOS_INICIAL } from "./evento-passos.js";
 
 /* ---------- dados derivados (nada copiado) ---------- */
 /* Fotos dos gelatos: os 17 sabores em /novo/sabores, na mesma série (mesmo
@@ -85,7 +87,7 @@ const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL
 const semAcento = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 // O cardápio abre de vários pontos (doca, abertura, atalho, busca, rodapé):
 // um evento da página evita descer a mesma função por cinco componentes. O
-// href continua valendo sozinho (nova aba, sem JS): novo.html?cardapio.
+// href continua valendo sozinho (nova aba, sem JS): /?cardapio.
 const abrirCardapio = (e) => { if (e && e.preventDefault) e.preventDefault(); window.dispatchEvent(new CustomEvent("novo:cardapio")); };
 const abrirEvento = (e, n) => { if (e && e.preventDefault) e.preventDefault(); window.dispatchEvent(new CustomEvent("novo:evento", { detail: n })); };
 const abrirQuiz = (e) => { if (e && e.preventDefault) e.preventDefault(); window.dispatchEvent(new CustomEvent("novo:quiz")); };
@@ -306,7 +308,7 @@ function Historia({ aoProteina, aoAbrir }) {
 
 /* ====================== BENTO GRID ====================== */
 function Bento({ aoProteina, aoAbrir }) {
-  const [n, setN] = useState(60);
+  const [n, setN] = useState(EV_CONVIDADOS_INICIAL);
   const formato = EV_SUGERE(n), ev = calcEvento(n, "Mix (gelatos + picolés)", [], null, formato), fmt = EV_FMT(formato);
   const topo = maior(PRODUCTS, "protein"), leve = menor(PRODUCTS, "kcal");
   const rotulo = (sobre, nome) => <span className="n-tile-rotulo"><i className="n-sobre">{sobre}</i><b>{nome}</b><ArrowUpRight size={18} aria-hidden="true" /></span>;
@@ -328,7 +330,8 @@ function Bento({ aoProteina, aoAbrir }) {
     ),
     eventos: (atraso) => (
       <Revela key="eventos" as="article" className="n-tile n-tile-evento" atraso={atraso} id="eventos">
-        <img className="n-tile-fundo" src={fmt.img} alt={fmt.alt} loading="lazy" />
+        {/* O recorte de cada foto é por formato (novo.css): o que precisa aparecer é a estrutura com a marca. */}
+        <img className="n-tile-fundo" data-formato={formato} src={fmt.img} alt={fmt.alt} loading="lazy" />
         <div className="n-tile-vidro">
           <p className="n-sobre">Eventos · orçamento na hora</p>
           <h3>{brl(EV_PRECO_PESSOA)} por pessoa, em qualquer formato</h3>
@@ -640,7 +643,7 @@ function Lojas() {
 }
 
 /* ====================== RODAPÉ ====================== */
-function Rodape({ achados }) {
+function Rodape({ achados, prototipo }) {
   const [dicas, setDicas] = useState(false);
   return (
     <footer className="n-rodape">
@@ -657,11 +660,12 @@ function Rodape({ achados }) {
           <nav className="n-rodape-links" aria-label="Rodapé">
             <a href={PEDIR_URL}>Pedir</a><a href="?cardapio" onClick={abrirCardapio}>Cardápio</a><a href="/?tabelas">Tabelas nutricionais</a><a href="/?eventos">Eventos</a>
             <a href="/?parceria">Seja Bentô</a><a href="/?vagas">Trabalhe conosco</a><a href="/?privacidade">Privacidade</a><a href="/?termos">Termos</a>
-            <a href="?painel">Telas internas (protótipo)</a>
+            <a href="/?classico">Site anterior</a>
+            {prototipo && <a href="?painel">Telas internas (protótipo)</a>}
           </nav>
         </div>
         <p className="n-marca" aria-hidden="true">Bentô</p>
-        <p className="n-legal">© 2026 ABB Gelateria Ltda — Bentô Gelatos · CNPJ 61.590.463/0001-45 · Protótipo de repaginação, fora de produção.</p>
+        <p className="n-legal">© 2026 ABB Gelateria Ltda — Bentô Gelatos · CNPJ 61.590.463/0001-45{prototipo ? " · Protótipo de repaginação, fora de produção." : ""}</p>
       </div>
     </footer>
   );
@@ -725,8 +729,9 @@ function Paleta({ aoFechar, aoAbrirSabor, aoSintese }) {
 }
 
 /* ====================== PÁGINA ====================== */
-export default function Novo() {
-  const painel = useMemo(() => { try { return new URLSearchParams(window.location.search).has("painel"); } catch { return false; } }, []);
+export default function Novo({ prototipo = false }) {
+  // As telas internas de exemplo só existem na entrada de protótipo (/novo.html).
+  const painel = useMemo(() => { try { return prototipo && new URLSearchParams(window.location.search).has("painel"); } catch { return false; } }, [prototipo]);
   const [busca, setBusca] = useState(false);
   const [cardapio, setCardapio] = useState(() => { try { const u = new URL(window.location.href); return u.searchParams.has("cardapio") || u.hash === "#cardapio"; } catch { return false; } });
   useEffect(() => { const h = () => setCardapio(true); window.addEventListener("novo:cardapio", h); return () => window.removeEventListener("novo:cardapio", h); }, []);
@@ -825,7 +830,7 @@ export default function Novo() {
         <Hero aoProteina={aoProteina} />
         {ORDEM_PAGINA.map((id) => blocos[id])}
       </main>
-      <Rodape achados={achados} />
+      <Rodape achados={achados} prototipo={prototipo} />
       {ficha && <Ficha id={ficha} lista={listaFicha} aoFechar={() => setFicha(null)} aoTrocar={setFicha} aoProteina={aoProteina}
         aoLinha={(id) => { setFicha(null); setLinha(id); setTimeout(() => irPara("fabrica"), 60); }} />}
       {busca && <Paleta aoFechar={() => setBusca(false)} aoAbrirSabor={setFicha}
@@ -843,7 +848,7 @@ export default function Novo() {
         )}
       </div>
       {planta && <div className="n-planta" aria-hidden="true"><span className="n-mono">PLANTA BAIXA · grade de 12 colunas · 5 toques no selo para sair</span></div>}
-      <a className="n-atalho-painel" href="?painel"><LayoutDashboard size={16} aria-hidden="true" /><span>Telas internas</span></a>
+      {prototipo && <a className="n-atalho-painel" href="?painel"><LayoutDashboard size={16} aria-hidden="true" /><span>Telas internas</span></a>}
     </div>
   );
 }

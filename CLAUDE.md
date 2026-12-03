@@ -186,7 +186,36 @@ O centro **não é** a coordenada cadastrada da loja; é um ponto medido pelo do
 **Regra de ouro:** sem resposta do endpoint, o site **não afirma nada** sobre entrega —
 não anuncia grátis, não promete raio. Melhor calar do que prometer o que não pode cumprir.
 
-## Cardápio oficial (site novo, `/novo.html`)
+## Home nova e site clássico
+
+Desde 03/12/2026 a home de bentogelateria.com é o **site novo** (`src/novo/`,
+montado por `src/novo/Home.jsx`). O site de antes (`src/App.jsx`, "clássico")
+continua inteiro e atende todo fluxo que o novo não refez.
+
+- **Quem decide é o `index.html`** (script `data-rota-home`), antes do JS,
+  porque fundo, cor da barra e preload dependem disso. Abre o site novo em tudo,
+  menos `/movimento` e link com chave que o clássico atende (`?eventos`,
+  `?tabelas`, `?ia`, `?contrato`, `?assinar`, `?vagas`, `?parceria`,
+  `?privacidade`, `?termos`, `?amigo`…). `/?classico` abre a home clássica
+  (Clube, favoritos, FAQ e GLP-1 só existem lá). `src/main.jsx` só lê
+  `window.__bentoHomeNova`; sem o sinal, vale o clássico.
+- **Chave nova de endereço no `App.jsx` entra na lista `CLASSICO` do
+  `index.html`**, senão o link abre a home nova em vez do fluxo. O
+  `npm run test:novo` varre o código e quebra se faltar.
+- `/?cardapio` agora é o cardápio oficial (site novo). `/?evento` é o orçamento
+  em 3 passos; `/?eventos`, o completo.
+- Na home nova não entram os flutuantes do clássico (suporte, pílula da Lex) nem
+  o preload de banner. A contagem de acessos da Vercel (`<Analytics/>`) está em
+  `Home.jsx`: no clássico ela mora no `App.jsx`.
+- A aba **Site** do painel (banners, push, opacidades) só mexe na home clássica.
+- `/novo.html` segue como entrada de protótipo (`<Novo prototipo />`, noindex):
+  só ali aparecem as telas internas de exemplo (`?painel`).
+- Bloco de eventos: a prévia abre em `EV_CONVIDADOS_INICIAL` (100, faixa do
+  carrinho). O dono pediu: abrindo na caixa térmica, ninguém ligava a foto a
+  evento. A foto fica ao lado do orçamento (em cima, no celular), nunca atrás de
+  vidro, e o recorte de cada formato está em `novo.css` (`data-formato`).
+
+## Cardápio oficial (site novo)
 
 O cardápio do site novo **é o do pedido online**: itens, sabores e preços lidos
 do totem, com o botão de pedir preso no rodapé da folha. Motivo: o cardápio
@@ -215,7 +244,7 @@ abria "cardápio" para pedir se perdia ali.
 
 ## Pré-reservas, evento em 3 passos e WellPro (site novo)
 
-Três blocos do `/novo.html` pedidos pelo dono em 03/12/2026. Cada um tem um
+Três blocos do site novo pedidos pelo dono em 03/12/2026. Cada um tem um
 arquivo de regras sem JSX, e é só nele que se mexe em preço, prazo ou link.
 
 - **Pré-reservas de fim de ano** (`src/novo/reservas.js`): tortas semifreddo e
@@ -357,11 +386,17 @@ npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de r
   em `src/lojas.js` (`JANELA_ENTREGA_PADRAO`) como padrão — site e Bentô IA leem dali.
   Em 03/12/2026 o endpoint já devolvia `horarios` (7 dias), `retirada`,
   `expediente`, `pausada` e `pedidoMinimo`; só o site novo lê esses campos. O
-  site em produção segue no padrão fixo — trocar é tarefa à parte.
+  site clássico segue no padrão fixo — trocar é tarefa à parte.
 - Totem deve expor o catálogo em JSON (`GET /api/cardapio`); enquanto não expõe,
   o site lê o catálogo de dentro da página `/pedir`.
-- O `CARDAPIO` de `src/modals.jsx` (produção, `/?cardapio`) está com preços
-  diferentes dos do pedido; some quando o site novo for para produção.
+- O `CARDAPIO` de `src/modals.jsx` está com preços diferentes dos do pedido. O
+  link `/?cardapio` já abre o oficial; o antigo ainda aparece para quem abre o
+  cardápio de dentro da home clássica (`/?classico`).
+- Pré-reservas e WellPro estão no ar com dado sem confirmação (selo "Prévia",
+  kits de Aperol "cerca de", WellPro sem link): fechar em `reservas.js` e
+  `wellpro.js` quando o dono mandar.
+- A foto do carrinho (`/eventos/carrinho-1.jpg`) traz a marca escrita "BENTÓ".
+  Trocar por foto real quando houver uma boa em paisagem.
 - `jardim_camburi` chega com `gratis: true` e `entrega: false` — o site ignora o
   grátis de loja que não entrega, de propósito.
 - PR do protótipo de movimento (`/proto`) e da bancada shadcn (`/ui`) segue aberto,

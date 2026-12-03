@@ -5,6 +5,6 @@ import Novo from "./Novo.jsx";
 
 ReactDOM.createRoot(document.getElementById("novo")).render(
   <React.StrictMode>
-    <Novo />
+    <Novo prototipo />
   </React.StrictMode>,
 );

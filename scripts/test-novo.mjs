@@ -5,12 +5,13 @@
 // Sem rede: a página é montada aqui, no mesmo formato que o totem entrega.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import vm from "node:vm";
 import { extrairCatalogo, resumirCatalogo, cardapioDaPagina, infoSegura, centavos, fotoOficial, PEDIR_ORIGEM } from "../lib/cardapio-oficial.js";
 import { pedidoAgora, linhaLoja, agoraSP, hora } from "../src/novo/pedido-agora.js";
 import { PERGUNTAS, saborIdeal } from "../src/novo/quiz.js";
 import { PRODUCTS } from "../src/data.js";
 import { RESERVAS, ITENS_RESERVA, precoReserva, dataMinima, temAlcool, podeReservar, mensagemReserva, linkReserva } from "../src/novo/reservas.js";
-import { hojeSP, dataOk, convidadosOk, formatosPara, formatoSugerido, estimativa, contatoOk, leadEvento, mensagemEvento, linkWhatsEvento, EV_MAX_TELA } from "../src/novo/evento-passos.js";
+import { hojeSP, dataOk, convidadosOk, formatosPara, formatoSugerido, estimativa, contatoOk, leadEvento, mensagemEvento, linkWhatsEvento, EV_MAX_TELA, EV_CONVIDADOS_INICIAL } from "../src/novo/evento-passos.js";
 import { WELLPRO } from "../src/novo/wellpro.js";
 import { EV_PRECO_PESSOA, EV_MIN, calcEvento } from "../src/eventos-regras.js";
 import { ZAP } from "../src/ia/catalogo.js";
@@ -269,6 +270,12 @@ caso("evento: o resumo do WhatsApp traz data, convidados, formato e valor", () =
   assert.ok(!m.includes("*Local:*"));
   assert.ok(linkWhatsEvento(dados).startsWith(`https://wa.me/${ZAP}?text=`));
 });
+caso("evento: a prévia abre na faixa do carrinho (a foto que diz 'evento' à primeira vista)", () => {
+  assert.ok(convidadosOk(EV_CONVIDADOS_INICIAL));
+  assert.equal(formatoSugerido(EV_CONVIDADOS_INICIAL), "carrinho");
+  const css = fs.readFileSync(new URL("../src/novo/novo.css", import.meta.url), "utf8");
+  for (const f of ["carrinho", "balcao", "caixa"]) assert.ok(css.includes(`.n-tile-fundo[data-formato="${f}"]`), f);
+});
 
 /* ---------- WellPro ---------- */
 caso("wellpro: 7 check-ins; link do app só existe se for https de verdade", () => {
@@ -282,6 +289,84 @@ caso("telas novas não trazem o item que saiu do site nem citam IA", () => {
     // "IA" só em maiúsculas: o caminho de import "../ia/catalogo.js" não é menção.
     assert.ok(!/\bIA\b/.test(t) && !/claude|intelig[eê]ncia artificial/i.test(t), f);
   }
+});
+
+/* ---------- quem abre a home nova (script data-rota-home do index.html) ---------- */
+const INDEX = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const ROTA = (INDEX.match(/<script data-rota-home>([\s\S]*?)<\/script>/) || [])[1];
+const CLASSICO = JSON.parse((ROTA || "").match(/var CLASSICO = (\[[^\]]*\])/)?.[1] ?? "[]");
+/* Roda o script do index.html como o navegador rodaria, com um endereço de mentira. */
+const rota = (endereco) => {
+  const u = new URL(endereco, "https://bentogelateria.com");
+  const metas = { 'meta[name="theme-color"]': { content: "#F6F1E7" }, 'meta[name="viewport"]': { content: "width=device-width, initial-scale=1.0" } };
+  for (const m of Object.values(metas)) m.setAttribute = (k, v) => { m[k] = v; };
+  const classes = [];
+  const ctx = { location: { pathname: u.pathname, search: u.search }, URLSearchParams,
+    document: { documentElement: { classList: { add: (c) => classes.push(c) } }, querySelector: (q) => metas[q] || null } };
+  ctx.window = ctx;
+  vm.runInNewContext(ROTA, ctx);
+  return { nova: ctx.__bentoHomeNova, classes, tema: metas['meta[name="theme-color"]'].content, viewport: metas['meta[name="viewport"]'].content };
+};
+const arquivos = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? arquivos(`${dir}/${d.name}`) : /\.jsx?$/.test(d.name) ? [`${dir}/${d.name}`] : []));
+const SRC = new URL("../src", import.meta.url).pathname;
+
+caso("rota: a regra existe no index.html e a entrada principal só lê o sinal", () => {
+  assert.ok(ROTA && CLASSICO.length > 0);
+  const main = fs.readFileSync(`${SRC}/main.jsx`, "utf8");
+  assert.ok(main.includes("window.__bentoHomeNova === true") && !/URLSearchParams/.test(main));
+});
+caso("rota: home, campanha, endereço solto e os atalhos do site novo abrem a home nova", () => {
+  for (const e of ["/", "/index.html", "/?utm_source=instagram&utm_medium=bio", "/?fbclid=abc", "/?gclid=x&gad_source=1", "/?cardapio", "/?evento", "/#lojas", "/qualquer-coisa", "/?cardapio=1&utm_campaign=natal"]) {
+    assert.equal(rota(e).nova, true, e);
+  }
+  const r = rota("/");
+  assert.deepEqual(r.classes, ["home-nova"]);
+  assert.equal(r.tema, "#0c0f0a");
+  assert.ok(r.viewport.includes("viewport-fit=cover"));
+});
+caso("rota: todo link que o site clássico atende continua nele, sozinho ou com campanha junto", () => {
+  for (const k of CLASSICO) {
+    assert.equal(rota(`/?${k}`).nova, false, k);
+    assert.equal(rota(`/?utm_source=ig&${k}=1`).nova, false, k);
+  }
+  for (const e of ["/?ia=tem%20sem%20lactose", "/?contrato=abc123", "/?amigo=ANA10", "/?vagas=Atendente&unidades=praia-do-canto", "/?classico"]) assert.equal(rota(e).nova, false, e);
+  const r = rota("/?eventos");
+  assert.deepEqual(r.classes, []);
+  assert.equal(r.tema, "#F6F1E7");
+  assert.ok(!r.viewport.includes("viewport-fit"));
+});
+caso("rota: /movimento segue com o site próprio", () => {
+  for (const e of ["/movimento", "/movimento/", "/movimento/parceiros", "/movimento/convite/abc"]) assert.equal(rota(e).nova, false, e);
+  assert.equal(rota("/movimentos").nova, true);
+});
+caso("rota: toda chave de endereço lida pelo site clássico está na lista (menos o cardápio, que agora é o oficial)", () => {
+  const lidas = new Set();
+  for (const f of arquivos(SRC)) {
+    if (/\/src\/(novo|proto|ui)\//.test(f)) continue;
+    for (const m of fs.readFileSync(f, "utf8").matchAll(/\.(?:has|get|getAll)\(\s*["']([A-Za-z_]+)["']\s*\)/g)) lidas.add(m[1]);
+  }
+  assert.ok(lidas.has("eventos") && lidas.has("ia") && lidas.has("contrato"), "a busca não achou as chaves conhecidas");
+  lidas.delete("cardapio");
+  assert.deepEqual([...lidas].filter((k) => !CLASSICO.includes(k)), []);
+});
+caso("rota: todo link do site novo para um fluxo antigo cai no site clássico", () => {
+  const chaves = new Set();
+  for (const f of arquivos(`${SRC}/novo`)) for (const m of fs.readFileSync(f, "utf8").matchAll(/["'`]\/\?([A-Za-z_]+)/g)) chaves.add(m[1]);
+  assert.ok(chaves.has("eventos") && chaves.has("privacidade") && chaves.has("classico"));
+  assert.deepEqual([...chaves].filter((k) => !CLASSICO.includes(k)), []);
+});
+caso("rota: preload de banner e flutuantes do site clássico não entram na home nova", () => {
+  assert.ok(INDEX.includes("if (!window.__bentoHomeNova) try {"));
+  assert.ok(INDEX.includes('!location.pathname.startsWith("/movimento") && !window.__bentoHomeNova'));
+  // O sinal precisa existir antes de quem o lê.
+  assert.ok(INDEX.indexOf("<script data-rota-home>") < INDEX.indexOf("if (!window.__bentoHomeNova) try {"));
+});
+caso("rota: telas internas de exemplo só na entrada de protótipo", () => {
+  const novo = fs.readFileSync(`${SRC}/novo/Novo.jsx`, "utf8");
+  for (const m of novo.matchAll(/^.*href="\?painel".*$/gm)) assert.ok(m[0].includes("{prototipo &&"), m[0].trim().slice(0, 80));
+  assert.ok(novo.includes('prototipo && new URLSearchParams(window.location.search).has("painel")'));
+  assert.ok(fs.readFileSync(`${SRC}/novo/main.jsx`, "utf8").includes("<Novo prototipo />"));
+  assert.ok(/<Novo \/>/.test(fs.readFileSync(`${SRC}/novo/Home.jsx`, "utf8")));
 });
 
 console.log(`\nSite novo: ${n} casos passaram.`);

@@ -9,7 +9,7 @@ import { X, ArrowRight, ArrowLeft, ArrowUpRight, Check } from "lucide-react";
 import { EV_MIN, EV_PRECO_PESSOA } from "../eventos-regras.js";
 import { br, tk, useModal, usePrendeFoco } from "../shared.jsx";
 import {
-  EV_MAX_TELA, hojeSP, dataBR, dataOk, convidadosOk, formatosPara, formatoSugerido, estimativa,
+  EV_MAX_TELA, EV_CONVIDADOS_INICIAL, hojeSP, dataBR, dataOk, convidadosOk, formatosPara, formatoSugerido, estimativa,
   contatoOk, leadEvento, linkWhatsEvento,
 } from "./evento-passos.js";
 
@@ -20,7 +20,7 @@ export default function Evento({ aoFechar, convidadosInicial }) {
   const ref = useRef(null);
   const [passo, setPasso] = useState(0); // 0..2 = perguntas · 3 = resultado · 4 = enviado
   const [data, setData] = useState("");
-  const [n, setN] = useState(() => (convidadosOk(convidadosInicial) ? convidadosInicial : 60));
+  const [n, setN] = useState(() => (convidadosOk(convidadosInicial) ? convidadosInicial : EV_CONVIDADOS_INICIAL));
   const [formato, setFormato] = useState(null);
   const [cad, setCad] = useState({ nome: "", zap: "", local: "", consent: false });
   const [tentou, setTentou] = useState(false);

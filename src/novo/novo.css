@@ -1,6 +1,6 @@
 /* ============================================================================
-   /novo — estilos do protótipo da repaginação. Arquivo próprio (como
-   movimento/movement.css): o site em produção segue com estilos inline.
+   Estilos do site novo (home de bentogelateria.com e /novo.html). Arquivo
+   próprio (como movimento/movement.css): o site clássico segue com estilos inline.
 
    Tokens: os claros são os de src/shared.jsx (T.*); os escuros são os do
    painel (public/painel.html :root). Nenhuma cor nova de marca.
@@ -182,6 +182,17 @@ a.n-tile:hover .n-tile-trio img { transform: scale(1.04); }
 .n-tile-evento { grid-column: span 7; min-height: 480px; padding: 0; color: var(--claro); background: var(--noite); border-color: transparent; justify-content: flex-end; align-items: flex-end; }
 .n-tile-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 a.n-tile:hover .n-tile-fundo { transform: scale(1.05); }
+/* Bloco de eventos: foto de um lado, orçamento do outro. O vidro por cima da
+   foto escondia justamente a estrutura e a marca; lado a lado, a foto aparece
+   inteira. O recorte é por formato: o que precisa caber é a estrutura. */
+@media (min-width: 721px) {
+  .n-tile-evento { --orc: min(372px, 56%); align-items: stretch; }
+  .n-tile-evento .n-tile-fundo { inset: 0 auto 0 0; width: calc(100% - var(--orc)); }
+  .n-tile-evento .n-tile-vidro { flex: 1; margin: 0 0 0 auto; width: var(--orc); align-content: center; border-radius: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+}
+.n-tile-evento .n-tile-fundo[data-formato="carrinho"] { object-position: 32% 60%; }
+.n-tile-evento .n-tile-fundo[data-formato="balcao"] { object-position: 50% 58%; }
+.n-tile-evento .n-tile-fundo[data-formato="caixa"] { object-position: 64% 74%; }
 .n-tile-vidro { position: relative; margin: 16px; width: min(390px, calc(100% - 32px)); display: grid; gap: 14px; padding: 24px; border-radius: 22px; background: rgba(12, 15, 10, .62); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border: 1px solid rgba(238, 243, 230, .14); box-shadow: inset 0 1px 0 rgba(255, 236, 180, .2); }
 .n-faixa { display: grid; gap: 10px; font-size: 15px; color: var(--nevoa); }
 .n-faixa b { font-size: 26px; font-weight: 500; color: var(--claro); margin-right: 6px; }
@@ -622,7 +633,11 @@ a.n-tile:hover .n-tile-rotulo svg { transform: rotate(45deg); background: var(--
   .n-bento .n-tile-larga { grid-column: span 2; min-height: 180px; }
   .n-tile-trio { position: static; height: 190px; }
   .n-bento .n-tile-evento, .n-bento .n-tile-capa { padding: 0; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; }
-  .n-tile-evento .n-tile-fundo, .n-tile-capa .n-tile-fundo { position: static; height: 190px; }
+  .n-tile-capa .n-tile-fundo { position: static; height: 190px; }
+  /* Foto de evento no celular: quadro alto o bastante para a estrutura caber inteira (faixa de 190px cortava o carrinho ao meio). */
+  .n-tile-evento .n-tile-fundo { position: static; height: auto; aspect-ratio: 5 / 4; }
+  .n-tile-evento .n-tile-fundo[data-formato="carrinho"] { object-position: 50% 88%; }
+  .n-tile-evento .n-tile-fundo[data-formato="caixa"] { object-position: 50% 74%; }
   .n-tile-capa .n-tile-fundo { object-position: center 62%; }
   .n-tile-vidro, .n-tile-capa .n-tile-vidro { margin: 0; width: 100%; border-radius: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
   .n-tile-rotulo { padding: 44px 14px 14px; }
