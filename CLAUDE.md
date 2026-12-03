@@ -186,6 +186,85 @@ O centro **não é** a coordenada cadastrada da loja; é um ponto medido pelo do
 **Regra de ouro:** sem resposta do endpoint, o site **não afirma nada** sobre entrega —
 não anuncia grátis, não promete raio. Melhor calar do que prometer o que não pode cumprir.
 
+## Home nova e site clássico
+
+Desde 03/12/2026 a home de bentogelateria.com é o **site novo** (`src/novo/`,
+montado por `src/novo/Home.jsx`). O site de antes (`src/App.jsx`, "clássico")
+continua inteiro e atende todo fluxo que o novo não refez.
+
+- **Quem decide é o `index.html`** (script `data-rota-home`), antes do JS,
+  porque fundo, cor da barra e preload dependem disso. Abre o site novo em tudo,
+  menos `/movimento` e link com chave que o clássico atende (`?eventos`,
+  `?tabelas`, `?ia`, `?contrato`, `?assinar`, `?vagas`, `?parceria`,
+  `?privacidade`, `?termos`, `?amigo`…). `/?classico` abre a home clássica
+  (Clube, favoritos, FAQ e GLP-1 só existem lá). `src/main.jsx` só lê
+  `window.__bentoHomeNova`; sem o sinal, vale o clássico.
+- **Chave nova de endereço no `App.jsx` entra na lista `CLASSICO` do
+  `index.html`**, senão o link abre a home nova em vez do fluxo. O
+  `npm run test:novo` varre o código e quebra se faltar.
+- `/?cardapio` agora é o cardápio oficial (site novo). `/?evento` é o orçamento
+  em 3 passos; `/?eventos`, o completo.
+- Na home nova não entram os flutuantes do clássico (suporte, pílula da Lex) nem
+  o preload de banner. A contagem de acessos da Vercel (`<Analytics/>`) está em
+  `Home.jsx`: no clássico ela mora no `App.jsx`.
+- A aba **Site** do painel (banners, push, opacidades) só mexe na home clássica.
+- `/novo.html` segue como entrada de protótipo (`<Novo prototipo />`, noindex):
+  só ali aparecem as telas internas de exemplo (`?painel`).
+- Bloco de eventos: a prévia abre em `EV_CONVIDADOS_INICIAL` (100, faixa do
+  carrinho). O dono pediu: abrindo na caixa térmica, ninguém ligava a foto a
+  evento. A foto fica ao lado do orçamento (em cima, no celular), nunca atrás de
+  vidro, e o recorte de cada formato está em `novo.css` (`data-formato`).
+
+## Cardápio oficial (site novo)
+
+O cardápio do site novo **é o do pedido online**: itens, sabores e preços lidos
+do totem, com o botão de pedir preso no rodapé da folha. Motivo: o cardápio
+escrito à mão em `src/modals.jsx` envelheceu em silêncio (em 03/12/2026 mostrava
+Gelato Box a R$ 99,90 contra R$ 89,90 no pedido) e não levava a comprar — quem
+abria "cardápio" para pedir se perdia ali.
+
+- O totem **não expõe o catálogo em JSON**; ele vem dentro da página `/pedir`
+  (`initialCatalog`). `lib/cardapio-oficial.js` tira dali e resume; `api/cardapio.js`
+  serve ao vivo (cache de 10 min na borda); `src/novo/cardapio-oficial.json` é a
+  cópia conferida, usada quando a função não responde. Formato mudou =
+  `extrairCatalogo` devolve null e a tela fica com a cópia, nunca vazia.
+  Conserto definitivo: o totem expor `GET /api/cardapio`.
+- `npm run cardapio:oficial` refaz a cópia e as fotos (`public/novo/cardapio/`).
+  Não entra no build: build não depende de outro sistema estar no ar.
+- Preço com sabor: quando o grupo de sabores "substitui", o totem cobra por
+  sabor o **maior** entre o preço do sabor e o do item (sabor a R$ 0 custa o
+  preço do item). Pegar só o menor preço de sabor dava "Linha Verão a partir de
+  R$ 9,90" em vez de R$ 7,90.
+- Texto do cadastro passa por `infoSegura`: nota interna ("COLOCAR NAS OBS") e
+  frase com alegação funcional ("energia", "foco", "saciedade"…) saem inteiras.
+- "Dá para pedir agora?" é `pedidoAgora` (`src/novo/pedido-agora.js`): aberto é
+  o que o totem diz em `retirada`/`entrega`; `horarios` (7 posições, **0 =
+  domingo**, fuso de São Paulo) só diz quando abre. Sem resposta, não afirma.
+- `npm run test:novo` trava tudo isso e o quiz de sabor (`src/novo/quiz.js`).
+
+## Pré-reservas, evento em 3 passos e WellPro (site novo)
+
+Três blocos do site novo pedidos pelo dono em 03/12/2026. Cada um tem um
+arquivo de regras sem JSX, e é só nele que se mexe em preço, prazo ou link.
+
+- **Pré-reservas de fim de ano** (`src/novo/reservas.js`): tortas semifreddo e
+  kits de Aperol. **O pagamento é do totem**, nunca do site: quando o totem
+  tiver a pré-venda, o endereço entra em `RESERVAS.url` e a seção só leva até
+  lá. Enquanto for `null`, o botão abre o WhatsApp com o pedido escrito. Preço
+  "cerca de" (`aprox`) nunca vira preço fechado na tela; peso e sabores não
+  aparecem até o dono confirmar (`falta`, `confirmado: false` mostra o aviso de
+  prévia). Item com Aperol é bebida alcoólica: sem a pessoa declarar 18 anos o
+  botão não sai. Sem foto: não existe foto real e não se inventa produto.
+- **Orçamento em 3 passos** (`src/novo/evento-passos.js`): data, convidados,
+  formato. Faixa e preço são de `eventos-regras.js`; o contato vai para o mesmo
+  `/api/lead` (um teste confere que todo campo enviado é gravado lá). Não pede
+  endereço, então **não calcula logística nem confere se é no ES** — a tela diz
+  isso, e o orçamento completo (`/?eventos`) segue a um toque.
+- **WellPro** (`src/novo/wellpro.js`): 7 check-ins, um vale. Sem `url` o bloco
+  fica sem botão; não invente link de app.
+- Teste de envio de lead é com a rota simulada no navegador: a prévia da Vercel
+  grava no banco de verdade e avisa o dono no Telegram.
+
 ## Config editável (`/api/site-config`)
 
 Documento no Redis (`site:config`) editado na aba **🎛️ Site** do painel: horário das
@@ -297,12 +376,27 @@ npm run test:home-banners  # trava a sincronia da lista de banners
 npm run test:eventos       # trava preço, faixa e equipe dos três formatos
 npm run test:geocode       # trava a decisão de dentro/fora do ES e o User-Agent
 npm run test:ia            # trava a Bentô IA: cards só com id real, alegações, evento, entrega
+npm run test:novo          # trava cardápio oficial, "dá para pedir agora", quiz, pré-reservas e evento em 3 passos
+npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de rede até o totem)
 ```
 
 ## Pendências conhecidas
 
 - Totem deve expor `horario: {abre, fecha}`; enquanto não expõe, 11h–20h está fixo
   em `src/lojas.js` (`JANELA_ENTREGA_PADRAO`) como padrão — site e Bentô IA leem dali.
+  Em 03/12/2026 o endpoint já devolvia `horarios` (7 dias), `retirada`,
+  `expediente`, `pausada` e `pedidoMinimo`; só o site novo lê esses campos. O
+  site clássico segue no padrão fixo — trocar é tarefa à parte.
+- Totem deve expor o catálogo em JSON (`GET /api/cardapio`); enquanto não expõe,
+  o site lê o catálogo de dentro da página `/pedir`.
+- O `CARDAPIO` de `src/modals.jsx` está com preços diferentes dos do pedido. O
+  link `/?cardapio` já abre o oficial; o antigo ainda aparece para quem abre o
+  cardápio de dentro da home clássica (`/?classico`).
+- Pré-reservas e WellPro estão no ar com dado sem confirmação (selo "Prévia",
+  kits de Aperol "cerca de", WellPro sem link): fechar em `reservas.js` e
+  `wellpro.js` quando o dono mandar.
+- A foto do carrinho (`/eventos/carrinho-1.jpg`) traz a marca escrita "BENTÓ".
+  Trocar por foto real quando houver uma boa em paisagem.
 - `jardim_camburi` chega com `gratis: true` e `entrega: false` — o site ignora o
   grátis de loja que não entrega, de propósito.
 - PR do protótipo de movimento (`/proto`) e da bancada shadcn (`/ui`) segue aberto,

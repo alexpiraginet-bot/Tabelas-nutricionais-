@@ -28,7 +28,10 @@
     "test:lua": "node scripts/test-lua-contrato.mjs",
     "test:backup": "node scripts/test-backup.mjs",
     "test:captura": "node scripts/test-captura.mjs",
-    "test:ia": "node scripts/test-ia.mjs"
+    "test:ia": "node scripts/test-ia.mjs",
+    "test:peptideo": "node scripts/test-peptideo.mjs",
+    "test:novo": "node scripts/test-novo.mjs",
+    "cardapio:oficial": "node scripts/cardapio-oficial.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.109.1",
