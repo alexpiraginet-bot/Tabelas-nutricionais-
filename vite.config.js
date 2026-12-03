@@ -17,15 +17,17 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     rollupOptions: {
-      // Três entradas independentes:
+      // Quatro entradas independentes:
       //   index → o site em produção (JS + estilos inline)
       //   proto → protótipo de movimento (JS + estilos inline)
       //   ui    → bancada shadcn/Tailwind/TS, onde componentes de terceiros
       //           são testados sem encostar nos outros dois
+      //   novo  → protótipo da repaginação ("fábrica do futuro"), com CSS próprio
       input: {
         index: aqui('index.html'),
         proto: aqui('proto.html'),
         ui: aqui('ui.html'),
+        novo: aqui('novo.html'),
       },
       output: {
         manualChunks: {
