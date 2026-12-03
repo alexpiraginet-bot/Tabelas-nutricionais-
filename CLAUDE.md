@@ -236,8 +236,11 @@ no repositório.
 - "Functional Nutrition" saiu da assinatura visível (nav, rodapé, painel) e
   virou "Gelatos". Continua nas fichas (`public/fichas.html`), nos prompts
   (`lib/ia-motor.js`, `api/fichas-ai.js`) e no `llms.txt` gerado — trocar ali é
-  decisão à parte. `og-conceito.jpg` (prévia de link) ainda mostra a fachada
-  antiga.
+  decisão à parte.
+- Prévia de link da home: `public/og-bento-gelatos.jpg` (papel + selo, 1200×630),
+  no lugar do `og-conceito.jpg` (fachada antiga "Functional Nutrition"). Nome
+  novo de propósito: WhatsApp e redes guardam a prévia pelo endereço da imagem.
+  As de `public/og-share/` já trazem "BENTÔ GELATOS" e ficaram.
 
 ## Cardápio oficial (site novo)
 
