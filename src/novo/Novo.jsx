@@ -29,7 +29,25 @@ import { Helice, Chuva, Cadeia, Sintetizador, SEGREDOS, useSegredos, useTeclasSe
 import Painel from "./Painel.jsx";
 
 /* ---------- dados derivados (nada copiado) ---------- */
-const foto = (p) => p.image || `/sabores/${p.id}.jpg`;
+/* Fotos dos gelatos. FOTO_NOVA: nove sabores só tinham ilustração; as fotos
+   em /novo/sabores foram geradas a partir das fotos reais do copo Bentô
+   (sabores/pacoca.jpg, sabores/extra-dark.jpg, cardapio/gelato-m.jpg e
+   portfolio/potes/pistache.jpg). FOTO_TROCADA: em produção, o arquivo
+   pistache.jpg mostra o gelato rosa de morango e o chocolate-dubai.jpg o verde
+   de pistache; aqui cada foto vai para o sabor que ela mostra, sem renomear
+   nada em /sabores. */
+const FOTO_NOVA = new Set(["avela", "banana-canela", "baunilha", "brigadeiro", "cafe", "doce-de-leite", "maracuja", "menta", "chocolate-dubai"]);
+const FOTO_TROCADA = { morango: "/sabores/pistache.jpg", pistache: "/sabores/chocolate-dubai.jpg" };
+const foto = (p) => FOTO_TROCADA[p.id] || (FOTO_NOVA.has(p.id) ? `/novo/sabores/${p.id}.jpg` : p.image || `/sabores/${p.id}.jpg`);
+
+/* Ordem da jornada: uma lista decide a ordem da página, outra a dos atalhos.
+   Hoje as duas seguem a ordem dos banners que o dono mantém na home
+   (/api/site-config, lida em 03/12/2026: pedir, eventos, parceiro, studio,
+   bytes, tabelas). É a prioridade do dono, NÃO medição de uso: quando os
+   cliques por atalho estiverem à mão (/api/stats ou Web Analytics), reordene
+   aqui e mais nada. */
+const ORDEM_PAGINA = ["atalhos", "sabores", "bentole", "fabrica", "lojas"];
+const ORDEM_ATALHOS = ["pedir", "eventos", "parceria", "studio", "bytes", "tabelas", "proteina", "cardapio"];
 const GELATOS = PRODUCTS.filter((p) => p.category === "gelato");
 const MINIS = PRODUCTS.filter((p) => p.category === "bentole" && !p.id.endsWith("-g"));
 const GRANDES = PRODUCTS.filter((p) => p.category === "bentole" && p.id.endsWith("-g"));
@@ -100,6 +118,9 @@ function Magnetico({ as: Tag = "a", className = "", children, ...resto }) {
   return <Tag ref={ref} className={"n-btn n-magnetico " + className} onPointerMove={mover} onPointerLeave={soltar} {...resto}><span className="n-btn-dentro">{children}</span></Tag>;
 }
 
+// Seta dos botões principais: mora num disco próprio, no fim da pílula.
+const Seta = ({ reta = false }) => <i className="n-seta" aria-hidden="true">{reta ? <ArrowRight size={16} /> : <ArrowUpRight size={16} />}</i>;
+
 /* ---------- número de proteína: todo ele é tocável (segredo "proteina") ---------- */
 function Proteina({ g, aoTocar, className = "" }) {
   return (
@@ -110,21 +131,45 @@ function Proteina({ g, aoTocar, className = "" }) {
 }
 
 /* ====================== NAVEGAÇÃO ====================== */
+// Na ordem em que aparecem ao rolar (ORDEM_PAGINA): a seção ativa anda da
+// esquerda para a direita, na barra e na doca.
 const SECOES = [
+  { id: "eventos", rotulo: "Eventos", Icone: PartyPopper },
   { id: "sabores", rotulo: "Sabores", Icone: IceCream },
   { id: "fabrica", rotulo: "Fábrica", Icone: Factory },
-  { id: "eventos", rotulo: "Eventos", Icone: PartyPopper },
   { id: "lojas", rotulo: "Lojas", Icone: MapPin },
 ];
+const NA_DOCA = ["eventos", "sabores", "lojas"];
 const irPara = (id) => {
   const el = document.getElementById(id); if (!el) return;
   el.scrollIntoView({ behavior: reduzMovimento() ? "auto" : "smooth", block: "start" });
 };
 
 function Navegacao({ ativa, aoBuscar, aoSelo }) {
+  const nav = useRef(null), doca = useRef(null);
+  // O fio de progresso da barra e o reflexo da doca andam com a rolagem: é
+  // gesto de quem rola, então seguem ligados com "Reduzir Movimento".
+  useEffect(() => {
+    let raf = 0;
+    const medir = () => {
+      raf = 0;
+      const y = window.scrollY, curso = document.documentElement.scrollHeight - window.innerHeight;
+      if (nav.current) nav.current.style.setProperty("--prog", (curso > 0 ? Math.min(1, Math.max(0, y / curso)) : 0).toFixed(4));
+      if (doca.current) doca.current.style.setProperty("--brilho", `${(50 - 62 * Math.cos(y / 240)).toFixed(1)}%`);
+    };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(medir); };
+    medir();
+    window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", pedir); window.removeEventListener("resize", pedir); };
+  }, []);
+  const item = ({ id, rotulo, Icone }) => (
+    <a key={id} href={`#${id}`} className={ativa === id ? "is-ativa" : ""} aria-current={ativa === id ? "true" : undefined} onClick={(e) => { e.preventDefault(); irPara(id); }}><Icone size={21} aria-hidden="true" /><span>{rotulo}</span></a>
+  );
+  const naDoca = SECOES.filter((s) => NA_DOCA.includes(s.id));
   return (
     <>
-      <header className="n-nav">
+      <header ref={nav} className="n-nav">
         <button type="button" className="n-selo" onClick={aoSelo} aria-label="Bentô Gelatos">
           <img src="/bento-logo.webp" alt="" width="36" height="36" />
           <span className="n-selo-nome">Bentô<small>Functional Nutrition</small></span>
@@ -138,17 +183,16 @@ function Navegacao({ ativa, aoBuscar, aoSelo }) {
           <button type="button" className="n-busca" onClick={aoBuscar} aria-label="Buscar sabor, loja ou seção">
             <Search size={16} aria-hidden="true" /><span>Buscar</span><kbd>/</kbd>
           </button>
-          <a className="n-btn n-btn-pist n-nav-pedir" href={PEDIR_URL}><span className="n-btn-dentro">Pedir <ArrowUpRight size={16} aria-hidden="true" /></span></a>
+          <a className="n-btn n-btn-pist n-btn-seta n-nav-pedir" href={PEDIR_URL}><span className="n-btn-dentro">Pedir <Seta /></span></a>
         </div>
       </header>
-      {/* No celular a navegação mora na zona do polegar. */}
-      <nav className="n-doca" aria-label="Navegação principal">
-        {SECOES.slice(0, 2).map(({ id, rotulo, Icone }) => (
-          <a key={id} href={`#${id}`} className={ativa === id ? "is-ativa" : ""} onClick={(e) => { e.preventDefault(); irPara(id); }}><Icone size={20} aria-hidden="true" /><span>{rotulo}</span></a>
-        ))}
-        <button type="button" onClick={aoBuscar} className="n-doca-busca" aria-label="Buscar"><Search size={22} aria-hidden="true" /></button>
-        <a href="#eventos" className={ativa === "eventos" ? "is-ativa" : ""} onClick={(e) => { e.preventDefault(); irPara("eventos"); }}><PartyPopper size={20} aria-hidden="true" /><span>Eventos</span></a>
-        <a href={PEDIR_URL} className="n-doca-pedir"><ShoppingBag size={20} aria-hidden="true" /><span>Pedir</span></a>
+      {/* No celular a navegação mora na zona do polegar: vidro dourado, com
+          o reflexo andando junto com a rolagem. */}
+      <nav ref={doca} className="n-doca" aria-label="Navegação principal">
+        {naDoca.slice(0, 2).map(item)}
+        <button type="button" onClick={aoBuscar} className="n-doca-busca" aria-label="Buscar"><Search size={23} aria-hidden="true" /></button>
+        {naDoca.slice(2).map(item)}
+        <a href={PEDIR_URL} className="n-doca-pedir"><ShoppingBag size={21} aria-hidden="true" /><span>Pedir</span></a>
       </nav>
     </>
   );
@@ -166,8 +210,8 @@ function Hero({ aoProteina }) {
         <h1 className="n-titulo">Gelato com <em>propósito</em></h1>
         <p className="n-hero-sub">Sobremesas funcionais com estética premium. Sem adição de açúcares, alto padrão nutricional.</p>
         <div className="n-hero-acoes">
-          <Magnetico className="n-btn-pist" href={PEDIR_URL}>Pedir agora <ArrowUpRight size={18} aria-hidden="true" /></Magnetico>
-          <a className="n-btn n-btn-linha" href="#sabores" onClick={(e) => { e.preventDefault(); irPara("sabores"); }}><span className="n-btn-dentro">Explorar sabores <ArrowRight size={18} aria-hidden="true" /></span></a>
+          <Magnetico className="n-btn-pist n-btn-seta" href={PEDIR_URL}>Pedir agora <Seta /></Magnetico>
+          <a className="n-btn n-btn-linha n-btn-seta" href="#sabores" onClick={(e) => { e.preventDefault(); irPara("sabores"); }}><span className="n-btn-dentro">Explorar sabores <Seta reta /></span></a>
         </div>
       </div>
       <figure className="n-capsula-area">
@@ -223,7 +267,7 @@ function Historia({ aoProteina, aoAbrir }) {
             <div><dt>Açúcares adicionados</dt><dd>{br(n.addedSugars)}<small>g</small></dd></div>
           </dl>
           <p className="n-historia-porcao n-mono">por {p.portionLabel}{acucar ? ` · ${acucar.label}` : ""}{prot ? ` · ${prot}` : ""}</p>
-          <button type="button" className="n-btn n-btn-linha" onClick={() => aoAbrir(p.id)}><span className="n-btn-dentro">Abrir ficha <ArrowRight size={16} aria-hidden="true" /></span></button>
+          <button type="button" className="n-btn n-btn-linha n-btn-seta" onClick={() => aoAbrir(p.id)}><span className="n-btn-dentro">Abrir ficha <Seta reta /></span></button>
         </div>
       </div>
     </section>
@@ -235,76 +279,96 @@ function Bento({ aoProteina, aoAbrir }) {
   const [n, setN] = useState(60);
   const formato = EV_SUGERE(n), ev = calcEvento(n, "Mix (gelatos + picolés)", [], null, formato), fmt = EV_FMT(formato);
   const topo = maior(PRODUCTS, "protein"), leve = menor(PRODUCTS, "kcal");
+  const rotulo = (sobre, nome) => <span className="n-tile-rotulo"><i className="n-sobre">{sobre}</i><b>{nome}</b><ArrowUpRight size={18} aria-hidden="true" /></span>;
+  // Cada atalho é uma função (atraso de entrada) => bloco; a ordem vem de ORDEM_ATALHOS.
+  const atalhos = {
+    pedir: (atraso) => (
+      <Revela key="pedir" as="a" className="n-tile n-tile-capa" atraso={atraso} href={PEDIR_URL}>
+        {/* No celular a faixa é deitada: entra a foto sem texto, em vez do banner cortado. */}
+        <picture className="n-tile-arte">
+          <source media="(max-width: 720px)" srcSet="/banners/push-entrega.webp" />
+          <img className="n-tile-fundo" src="/banners/cardapio.webp" alt="" loading="lazy" />
+        </picture>
+        <div className="n-tile-vidro">
+          <p className="n-sobre">Entrega própria · retirada em loja</p>
+          <h3>Peça pelo site, pague no Pix</h3>
+          <span className="n-btn n-btn-pist n-btn-seta"><span className="n-btn-dentro">Pedir agora <Seta /></span></span>
+        </div>
+      </Revela>
+    ),
+    eventos: (atraso) => (
+      <Revela key="eventos" as="article" className="n-tile n-tile-evento" atraso={atraso} id="eventos">
+        <img className="n-tile-fundo" src={fmt.img} alt={fmt.alt} loading="lazy" />
+        <div className="n-tile-vidro">
+          <p className="n-sobre">Eventos · orçamento na hora</p>
+          <h3>{brl(EV_PRECO_PESSOA)} por pessoa, em qualquer formato</h3>
+          <label className="n-faixa">
+            <span><b className="n-mono">{n}</b> convidados</span>
+            <input type="range" min={EV_MIN} max={300} step={5} value={n} onChange={(e) => setN(+e.target.value)} aria-label="Número de convidados" />
+          </label>
+          <p className="n-evento-saida"><span>{ev.formatoNome}</span><b className="n-mono">{brl(ev.total)}</b></p>
+          <p className="n-evento-nota">{ev.servico}. Logística calculada à parte, no orçamento.</p>
+          <a className="n-btn n-btn-pist n-btn-seta" href="/?eventos"><span className="n-btn-dentro">Fazer orçamento <Seta /></span></a>
+        </div>
+      </Revela>
+    ),
+    parceria: (atraso) => (
+      <Revela key="parceria" as="a" className="n-tile n-tile-foto n-tile-centro" atraso={atraso} href="/?parceria">
+        <img className="n-tile-fundo" src="/tiles/parceria.webp" alt="" loading="lazy" />
+        {rotulo("Revenda · franquia", "Seja um parceiro")}
+      </Revela>
+    ),
+    studio: (atraso) => (
+      <Revela key="studio" as="a" className="n-tile n-tile-foto" atraso={atraso} href={STUDIO_URL}>
+        <img className="n-tile-fundo" src="/banners/studio.webp" alt="" loading="lazy" />
+        {rotulo("Pequenas edições personalizadas", "Bentô Meu Studio")}
+      </Revela>
+    ),
+    bytes: (atraso) => (
+      <Revela key="bytes" as="a" className="n-tile n-tile-foto" atraso={atraso} href="/bytes/">
+        <img className="n-tile-fundo" src="/banners/bytes.webp" alt="" loading="lazy" />
+        {rotulo("Sabores em edição limitada", "BentôBytes")}
+      </Revela>
+    ),
+    tabelas: (atraso) => (
+      <Revela key="tabelas" as="article" className="n-tile n-tile-tabela" atraso={atraso}>
+        <p className="n-sobre">Tabelas nutricionais</p>
+        <h3>{PRODUCTS.length} produtos, cada número à mostra</h3>
+        <div className="n-recordes">
+          <button type="button" onClick={() => aoAbrir(topo.id)}>
+            <img src={foto(topo)} alt="" loading="lazy" width="96" height="96" />
+            <span><i>Mais proteína por porção</i><b>{topo.name}</b><em className="n-mono">{br(topo.nutrition.protein)} g · {topo.portionLabel}</em></span>
+          </button>
+          <button type="button" onClick={() => aoAbrir(leve.id)}>
+            <img src={foto(leve)} alt="" loading="lazy" width="96" height="96" />
+            <span><i>Menos calorias por porção</i><b>{leve.name}</b><em className="n-mono">{br(leve.nutrition.kcal)} kcal · {leve.portionLabel}</em></span>
+          </button>
+        </div>
+        <a className="n-link" href="#sabores" onClick={(e) => { e.preventDefault(); irPara("sabores"); }}>Explorar todos <ArrowRight size={16} aria-hidden="true" /></a>
+      </Revela>
+    ),
+    proteina: (atraso) => (
+      <Revela key="proteina" as="article" className="n-tile n-tile-escuro" atraso={atraso}>
+        <p className="n-sobre">Proteína, em escala de fábrica</p>
+        <p className="n-tile-grande"><Proteina g={DESTAQUE.nutrition.protein} aoTocar={aoProteina} /></p>
+        <p className="n-tile-nota">de proteína em um Bentôlé {DESTAQUE.name} · {DESTAQUE.portionLabel}. Toque no número.</p>
+        <Cadeia texto="WHEY" escura pequena />
+      </Revela>
+    ),
+    cardapio: (atraso) => (
+      <Revela key="cardapio" as="a" className="n-tile n-tile-foto n-tile-estreito n-tile-centro" atraso={atraso} href="/?cardapio">
+        <img className="n-tile-fundo" src="/portfolio/heros/framboesa-duo.jpg" alt="" loading="lazy" />
+        {rotulo("Loja", "Cardápio")}
+      </Revela>
+    ),
+  };
   return (
     <section className="n-secao n-clara" aria-labelledby="n-bento-t">
       <Revela className="n-cabeca">
-        <p className="n-sobre">Tudo num só lugar</p>
+        <p className="n-sobre">Comece por aqui</p>
         <h2 id="n-bento-t" className="n-h2">Uma caixa <em>bentô</em> de tudo o que a Bentô faz</h2>
       </Revela>
-      <div className="n-bento">
-        <Revela as="article" className="n-tile n-tile-tabela" atraso={0}>
-          <p className="n-sobre">Tabelas nutricionais</p>
-          <h3>{PRODUCTS.length} produtos, cada número à mostra</h3>
-          <div className="n-recordes">
-            <button type="button" onClick={() => aoAbrir(topo.id)}>
-              <img src={foto(topo)} alt="" loading="lazy" width="96" height="96" />
-              <span><i>Mais proteína por porção</i><b>{topo.name}</b><em className="n-mono">{br(topo.nutrition.protein)} g · {topo.portionLabel}</em></span>
-            </button>
-            <button type="button" onClick={() => aoAbrir(leve.id)}>
-              <img src={foto(leve)} alt="" loading="lazy" width="96" height="96" />
-              <span><i>Menos calorias por porção</i><b>{leve.name}</b><em className="n-mono">{br(leve.nutrition.kcal)} kcal · {leve.portionLabel}</em></span>
-            </button>
-          </div>
-          <a className="n-link" href="#sabores" onClick={(e) => { e.preventDefault(); irPara("sabores"); }}>Explorar todos <ArrowRight size={16} aria-hidden="true" /></a>
-        </Revela>
-
-        <Revela as="article" className="n-tile n-tile-evento" atraso={70} id="eventos">
-          <img className="n-tile-fundo" src={fmt.img} alt={fmt.alt} loading="lazy" />
-          <div className="n-tile-vidro">
-            <p className="n-sobre">Eventos · orçamento na hora</p>
-            <h3>{brl(EV_PRECO_PESSOA)} por pessoa, em qualquer formato</h3>
-            <label className="n-faixa">
-              <span><b className="n-mono">{n}</b> convidados</span>
-              <input type="range" min={EV_MIN} max={300} step={5} value={n} onChange={(e) => setN(+e.target.value)} aria-label="Número de convidados" />
-            </label>
-            <p className="n-evento-saida"><span>{ev.formatoNome}</span><b className="n-mono">{brl(ev.total)}</b></p>
-            <p className="n-evento-nota">{ev.servico}. Logística calculada à parte, no orçamento.</p>
-            <a className="n-btn n-btn-pist" href="/?eventos"><span className="n-btn-dentro">Fazer orçamento <ArrowUpRight size={16} aria-hidden="true" /></span></a>
-          </div>
-        </Revela>
-
-        <Revela as="a" className="n-tile n-tile-foto" atraso={140} href={STUDIO_URL}>
-          <img className="n-tile-fundo" src="/banners/studio.webp" alt="" loading="lazy" />
-          <span className="n-tile-rotulo"><i className="n-sobre">Pequenas edições personalizadas</i><b>Bentô Meu Studio</b><ArrowUpRight size={18} aria-hidden="true" /></span>
-        </Revela>
-
-        <Revela as="a" className="n-tile n-tile-foto" atraso={210} href="/bytes/">
-          <img className="n-tile-fundo" src="/banners/bytes.webp" alt="" loading="lazy" />
-          <span className="n-tile-rotulo"><i className="n-sobre">Sabores em edição limitada</i><b>BentôBytes</b><ArrowUpRight size={18} aria-hidden="true" /></span>
-        </Revela>
-
-        <Revela as="article" className="n-tile n-tile-escuro" atraso={280}>
-          <p className="n-sobre">Proteína, em escala de fábrica</p>
-          <p className="n-tile-grande"><Proteina g={DESTAQUE.nutrition.protein} aoTocar={aoProteina} /></p>
-          <p className="n-tile-nota">de proteína em um Bentôlé {DESTAQUE.name} · {DESTAQUE.portionLabel}. Toque no número.</p>
-          <Cadeia texto="WHEY" escura pequena />
-        </Revela>
-
-        <Revela as="a" className="n-tile n-tile-pedir" atraso={350} href={PEDIR_URL}>
-          <p className="n-sobre">Entrega própria · retirada em loja</p>
-          <h3>Peça pelo site, pague no Pix</h3>
-          <span className="n-tile-seta"><ArrowUpRight size={22} aria-hidden="true" /></span>
-        </Revela>
-
-        <Revela as="a" className="n-tile n-tile-foto n-tile-baixo" atraso={420} href="/?cardapio">
-          <img className="n-tile-fundo" src="/tiles/cardapio.webp" alt="" loading="lazy" />
-          <span className="n-tile-rotulo"><i className="n-sobre">Loja</i><b>Cardápio</b><ArrowUpRight size={18} aria-hidden="true" /></span>
-        </Revela>
-        <Revela as="a" className="n-tile n-tile-foto n-tile-baixo" atraso={490} href="/?parceria">
-          <img className="n-tile-fundo" src="/tiles/parceria.webp" alt="" loading="lazy" />
-          <span className="n-tile-rotulo"><i className="n-sobre">Revenda · franquia</i><b>Seja um parceiro</b><ArrowUpRight size={18} aria-hidden="true" /></span>
-        </Revela>
-      </div>
+      <div className="n-bento">{ORDEM_ATALHOS.map((id, k) => atalhos[id](k * 70))}</div>
     </section>
   );
 }
@@ -426,7 +490,7 @@ function Ficha({ id, lista, aoFechar, aoTrocar, aoProteina, aoLinha }) {
         </div>
         <div className="n-ficha-pe">
           {p.ingredients && <button type="button" className="n-btn n-btn-linha-clara" onClick={() => aoLinha(p.id)}><span className="n-btn-dentro"><Factory size={16} aria-hidden="true" /> Ver na fábrica</span></button>}
-          <a className="n-btn n-btn-escuro" href={PEDIR_URL}><span className="n-btn-dentro">Pedir <ArrowUpRight size={16} aria-hidden="true" /></span></a>
+          <a className="n-btn n-btn-escuro n-btn-seta" href={PEDIR_URL}><span className="n-btn-dentro">Pedir <Seta /></span></a>
         </div>
       </div>
     </div>
@@ -695,17 +759,21 @@ export default function Novo() {
 
   if (painel) return <Painel />;
 
+  const blocos = {
+    atalhos: <Bento key="atalhos" aoProteina={aoProteina} aoAbrir={setFicha} />,
+    sabores: <Explorador key="sabores" aoAbrir={setFicha} />,
+    bentole: <Historia key="bentole" aoProteina={aoProteina} aoAbrir={setFicha} />,
+    fabrica: <Fabrica key="fabrica" idLinha={linha} aoTrocarLinha={setLinha} aoSintetizar={aoSintetizar} aoProteina={aoProteina} />,
+    lojas: <Lojas key="lojas" />,
+  };
+
   return (
     <div className={"n-raiz" + (planta ? " is-planta" : "")}>
       <a className="n-pular" href="#sabores">Pular para os sabores</a>
       <Navegacao ativa={ativa} aoBuscar={() => setBusca(true)} aoSelo={aoSelo} />
       <main>
         <Hero aoProteina={aoProteina} />
-        <Historia aoProteina={aoProteina} aoAbrir={setFicha} />
-        <Bento aoProteina={aoProteina} aoAbrir={setFicha} />
-        <Explorador aoAbrir={setFicha} />
-        <Fabrica idLinha={linha} aoTrocarLinha={setLinha} aoSintetizar={aoSintetizar} aoProteina={aoProteina} />
-        <Lojas />
+        {ORDEM_PAGINA.map((id) => blocos[id])}
       </main>
       <Rodape achados={achados} />
       {ficha && <Ficha id={ficha} lista={listaFicha} aoFechar={() => setFicha(null)} aoTrocar={setFicha} aoProteina={aoProteina}
