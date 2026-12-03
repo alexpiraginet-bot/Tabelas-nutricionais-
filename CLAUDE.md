@@ -186,6 +186,33 @@ O centro **não é** a coordenada cadastrada da loja; é um ponto medido pelo do
 **Regra de ouro:** sem resposta do endpoint, o site **não afirma nada** sobre entrega —
 não anuncia grátis, não promete raio. Melhor calar do que prometer o que não pode cumprir.
 
+## Cardápio oficial (site novo, `/novo.html`)
+
+O cardápio do site novo **é o do pedido online**: itens, sabores e preços lidos
+do totem, com o botão de pedir preso no rodapé da folha. Motivo: o cardápio
+escrito à mão em `src/modals.jsx` envelheceu em silêncio (em 03/12/2026 mostrava
+Gelato Box a R$ 99,90 contra R$ 89,90 no pedido) e não levava a comprar — quem
+abria "cardápio" para pedir se perdia ali.
+
+- O totem **não expõe o catálogo em JSON**; ele vem dentro da página `/pedir`
+  (`initialCatalog`). `lib/cardapio-oficial.js` tira dali e resume; `api/cardapio.js`
+  serve ao vivo (cache de 10 min na borda); `src/novo/cardapio-oficial.json` é a
+  cópia conferida, usada quando a função não responde. Formato mudou =
+  `extrairCatalogo` devolve null e a tela fica com a cópia, nunca vazia.
+  Conserto definitivo: o totem expor `GET /api/cardapio`.
+- `npm run cardapio:oficial` refaz a cópia e as fotos (`public/novo/cardapio/`).
+  Não entra no build: build não depende de outro sistema estar no ar.
+- Preço com sabor: quando o grupo de sabores "substitui", o totem cobra por
+  sabor o **maior** entre o preço do sabor e o do item (sabor a R$ 0 custa o
+  preço do item). Pegar só o menor preço de sabor dava "Linha Verão a partir de
+  R$ 9,90" em vez de R$ 7,90.
+- Texto do cadastro passa por `infoSegura`: nota interna ("COLOCAR NAS OBS") e
+  frase com alegação funcional ("energia", "foco", "saciedade"…) saem inteiras.
+- "Dá para pedir agora?" é `pedidoAgora` (`src/novo/pedido-agora.js`): aberto é
+  o que o totem diz em `retirada`/`entrega`; `horarios` (7 posições, **0 =
+  domingo**, fuso de São Paulo) só diz quando abre. Sem resposta, não afirma.
+- `npm run test:novo` trava tudo isso e o quiz de sabor (`src/novo/quiz.js`).
+
 ## Config editável (`/api/site-config`)
 
 Documento no Redis (`site:config`) editado na aba **🎛️ Site** do painel: horário das
@@ -297,12 +324,21 @@ npm run test:home-banners  # trava a sincronia da lista de banners
 npm run test:eventos       # trava preço, faixa e equipe dos três formatos
 npm run test:geocode       # trava a decisão de dentro/fora do ES e o User-Agent
 npm run test:ia            # trava a Bentô IA: cards só com id real, alegações, evento, entrega
+npm run test:novo          # trava o cardápio oficial, o "dá para pedir agora" e o quiz do site novo
+npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de rede até o totem)
 ```
 
 ## Pendências conhecidas
 
 - Totem deve expor `horario: {abre, fecha}`; enquanto não expõe, 11h–20h está fixo
   em `src/lojas.js` (`JANELA_ENTREGA_PADRAO`) como padrão — site e Bentô IA leem dali.
+  Em 03/12/2026 o endpoint já devolvia `horarios` (7 dias), `retirada`,
+  `expediente`, `pausada` e `pedidoMinimo`; só o site novo lê esses campos. O
+  site em produção segue no padrão fixo — trocar é tarefa à parte.
+- Totem deve expor o catálogo em JSON (`GET /api/cardapio`); enquanto não expõe,
+  o site lê o catálogo de dentro da página `/pedir`.
+- O `CARDAPIO` de `src/modals.jsx` (produção, `/?cardapio`) está com preços
+  diferentes dos do pedido; some quando o site novo for para produção.
 - `jardim_camburi` chega com `gratis: true` e `entrega: false` — o site ignora o
   grátis de loja que não entrega, de propósito.
 - PR do protótipo de movimento (`/proto`) e da bancada shadcn (`/ui`) segue aberto,

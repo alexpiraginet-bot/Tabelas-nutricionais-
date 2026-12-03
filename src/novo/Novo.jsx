@@ -27,18 +27,16 @@ import { br, orderIngredients, useModal, usePrendeFoco } from "../shared.jsx";
 import { sintetizar, residuosEm, DA_POR_RESIDUO } from "./peptideo.js";
 import { Helice, Chuva, Cadeia, Sintetizador, SEGREDOS, useSegredos, useTeclasSecretas, reduzMovimento } from "./Laboratorio.jsx";
 import Painel from "./Painel.jsx";
+import Cardapio from "./Cardapio.jsx";
+import Quiz from "./Quiz.jsx";
 
 /* ---------- dados derivados (nada copiado) ---------- */
-/* Fotos dos gelatos. FOTO_NOVA: nove sabores só tinham ilustração; as fotos
-   em /novo/sabores foram geradas a partir das fotos reais do copo Bentô
-   (sabores/pacoca.jpg, sabores/extra-dark.jpg, cardapio/gelato-m.jpg e
-   portfolio/potes/pistache.jpg). FOTO_TROCADA: em produção, o arquivo
-   pistache.jpg mostra o gelato rosa de morango e o chocolate-dubai.jpg o verde
-   de pistache; aqui cada foto vai para o sabor que ela mostra, sem renomear
-   nada em /sabores. */
-const FOTO_NOVA = new Set(["avela", "banana-canela", "baunilha", "brigadeiro", "cafe", "doce-de-leite", "maracuja", "menta", "chocolate-dubai"]);
-const FOTO_TROCADA = { morango: "/sabores/pistache.jpg", pistache: "/sabores/chocolate-dubai.jpg" };
-const foto = (p) => FOTO_TROCADA[p.id] || (FOTO_NOVA.has(p.id) ? `/novo/sabores/${p.id}.jpg` : p.image || `/sabores/${p.id}.jpg`);
+/* Fotos dos gelatos: os 17 sabores em /novo/sabores, na mesma série (mesmo
+   copo, luz e bancada), geradas a partir das fotos reais do copo Bentô. As de
+   /sabores ficam para a produção: nove eram ilustração, oito traziam o selo
+   com a grafia "GELATOO" e duas estavam com o sabor trocado (pistache.jpg
+   mostra morango, chocolate-dubai.jpg mostra pistache). */
+const foto = (p) => (p.category === "gelato" ? `/novo/sabores/${p.id}.jpg` : p.image || `/sabores/${p.id}.jpg`);
 // Bentôlé: a foto quadrada de /sabores corta o palito, e sem palito não parece
 // picolé. Onde há altura, entra a foto em pé do portfólio (picolé inteiro,
 // com palito); a quadrada fica só nas miniaturas.
@@ -76,6 +74,11 @@ const DESTAQUE = [...MINIS].sort((a, b) => b.nutrition.protein - a.nutrition.pro
 const LINHA_PADRAO = maior(GELATOS, "protein");
 const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const semAcento = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+// O cardápio abre de vários pontos (doca, abertura, atalho, busca, rodapé):
+// um evento da página evita descer a mesma função por cinco componentes. O
+// href continua valendo sozinho (nova aba, sem JS): novo.html?cardapio.
+const abrirCardapio = (e) => { if (e && e.preventDefault) e.preventDefault(); window.dispatchEvent(new CustomEvent("novo:cardapio")); };
+const abrirQuiz = (e) => { if (e && e.preventDefault) e.preventDefault(); window.dispatchEvent(new CustomEvent("novo:quiz")); };
 const zap = (texto) => `https://wa.me/${ZAP}?text=${encodeURIComponent(texto)}`;
 const TABELA = [
   ["Valor energético", "kcal", "kcal"], ["Carboidratos", "carbs", "g"], ["Açúcares totais", "sugars", "g"],
@@ -188,6 +191,7 @@ function Navegacao({ ativa, aoBuscar, aoSelo }) {
           <span className="n-selo-nome">Bentô<small>Functional Nutrition</small></span>
         </button>
         <nav className="n-nav-links" aria-label="Seções">
+          <a href="?cardapio" onClick={abrirCardapio}>Cardápio</a>
           {SECOES.map((s) => (
             <a key={s.id} href={`#${s.id}`} className={ativa === s.id ? "is-ativa" : ""} onClick={(e) => { e.preventDefault(); irPara(s.id); }}>{s.rotulo}</a>
           ))}
@@ -202,7 +206,7 @@ function Navegacao({ ativa, aoBuscar, aoSelo }) {
       {/* No celular a navegação mora na zona do polegar: vidro dourado, com
           o reflexo andando junto com a rolagem. */}
       <nav ref={doca} className="n-doca" aria-label="Navegação principal">
-        <a href="/?cardapio"><BookOpen size={21} aria-hidden="true" /><span>Cardápio</span></a>
+        <a href="?cardapio" onClick={abrirCardapio}><BookOpen size={21} aria-hidden="true" /><span>Cardápio</span></a>
         {naDoca.slice(0, 1).map(item)}
         <button type="button" onClick={aoBuscar} className="n-doca-busca" aria-label="Buscar"><Search size={23} aria-hidden="true" /></button>
         {naDoca.slice(1).map(item)}
@@ -225,7 +229,7 @@ function Hero({ aoProteina }) {
         <p className="n-hero-sub">Sobremesas funcionais com estética premium. Sem adição de açúcares, alto padrão nutricional.</p>
         <div className="n-hero-acoes">
           <Magnetico className="n-btn-pist n-btn-seta" href={PEDIR_URL}>Pedir agora <Seta /></Magnetico>
-          <a className="n-btn n-btn-linha n-btn-seta" href="/?cardapio"><span className="n-btn-dentro">Ver cardápio <Seta /></span></a>
+          <a className="n-btn n-btn-linha n-btn-seta" href="?cardapio" onClick={abrirCardapio}><span className="n-btn-dentro">Ver cardápio <Seta reta /></span></a>
           <a className="n-link" href="#sabores" onClick={(e) => { e.preventDefault(); irPara("sabores"); }}>Tabelas & sabores <ArrowRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
@@ -371,7 +375,7 @@ function Bento({ aoProteina, aoAbrir }) {
       </Revela>
     ),
     cardapio: (atraso) => (
-      <Revela key="cardapio" as="a" className="n-tile n-tile-capa n-tile-capa-larga" atraso={atraso} href="/?cardapio">
+      <Revela key="cardapio" as="a" className="n-tile n-tile-capa n-tile-capa-larga" atraso={atraso} href="?cardapio" onClick={abrirCardapio}>
         <span className="n-tile-trio" aria-hidden="true">
           <img src="/portfolio/heros/framboesa-duo.jpg" alt="" loading="lazy" />
           <img src="/novo/sabores/doce-de-leite.jpg" alt="" loading="lazy" />
@@ -379,8 +383,8 @@ function Bento({ aoProteina, aoAbrir }) {
         </span>
         <div className="n-tile-vidro">
           <p className="n-sobre">Bentôlé · gelatos · shakes · cafeteria</p>
-          <h3>Cardápio completo, com tamanhos e preços</h3>
-          <span className="n-btn n-btn-pist n-btn-seta"><span className="n-btn-dentro">Ver cardápio <Seta /></span></span>
+          <h3>O cardápio do pedido, com os preços de lá</h3>
+          <span className="n-btn n-btn-pist n-btn-seta"><span className="n-btn-dentro">Ver cardápio e pedir <Seta reta /></span></span>
         </div>
       </Revela>
     ),
@@ -419,6 +423,7 @@ function Explorador({ aoAbrir }) {
       <Revela className="n-cabeca">
         <p className="n-sobre">Tabelas & sabores</p>
         <h2 id="n-sab-t" className="n-h2">Escolha pelo sabor. <em>Decida pelo número.</em></h2>
+        <button type="button" className="n-btn n-btn-linha-clara n-btn-seta n-quiz-chama" onClick={abrirQuiz}><span className="n-btn-dentro">Qual é o meu sabor? <Seta reta /></span></button>
       </Revela>
       <div className="n-filtros">
         <div className="n-abas" role="tablist" aria-label="Linha">
@@ -639,7 +644,7 @@ function Rodape({ achados }) {
             {dicas && <ul className="n-dicas">{SEGREDOS.map((s) => <li key={s.id} className={achados.includes(s.id) ? "is-achado" : ""}>{s.dica}</li>)}</ul>}
           </div>
           <nav className="n-rodape-links" aria-label="Rodapé">
-            <a href={PEDIR_URL}>Pedir</a><a href="/?cardapio">Cardápio</a><a href="/?tabelas">Tabelas nutricionais</a><a href="/?eventos">Eventos</a>
+            <a href={PEDIR_URL}>Pedir</a><a href="?cardapio" onClick={abrirCardapio}>Cardápio</a><a href="/?tabelas">Tabelas nutricionais</a><a href="/?eventos">Eventos</a>
             <a href="/?parceria">Seja Bentô</a><a href="/?vagas">Trabalhe conosco</a><a href="/?privacidade">Privacidade</a><a href="/?termos">Termos</a>
             <a href="?painel">Telas internas (protótipo)</a>
           </nav>
@@ -662,6 +667,8 @@ function Paleta({ aoFechar, aoAbrirSabor, aoSintese }) {
     const bate = (...t) => !k || t.some((x) => semAcento(x).includes(k));
     const l = [];
     for (const s of SECOES) if (bate(s.rotulo)) l.push({ tipo: "Seção", titulo: s.rotulo, Icone: s.Icone, fn: () => irPara(s.id) });
+    if (bate("quiz", "qual sabor", "meu sabor", "indicar", "sugestão", "não sei")) l.push({ tipo: "Ação", titulo: "Qual é o meu sabor? Quiz de 3 perguntas", Icone: IceCream, fn: () => abrirQuiz() });
+    if (bate("cardápio", "menu", "preço", "valor", "shake", "café", "bebida")) l.push({ tipo: "Ação", titulo: "Ver cardápio e preços", Icone: BookOpen, fn: () => abrirCardapio() });
     if (bate("pedir", "entrega", "retirada", "comprar")) l.push({ tipo: "Ação", titulo: "Pedir agora", Icone: ShoppingBag, fn: () => { window.location.href = PEDIR_URL; } });
     if (bate("evento", "orçamento", "festa", "casamento")) l.push({ tipo: "Ação", titulo: "Fazer orçamento de evento", Icone: PartyPopper, fn: () => { window.location.href = "/?eventos"; } });
     if (bate("whatsapp", "falar", "contato", "equipe")) l.push({ tipo: "Ação", titulo: "Falar com a equipe no WhatsApp", Icone: MessageCircle, fn: () => { window.location.href = `https://wa.me/${ZAP}`; } });
@@ -710,6 +717,10 @@ function Paleta({ aoFechar, aoAbrirSabor, aoSintese }) {
 export default function Novo() {
   const painel = useMemo(() => { try { return new URLSearchParams(window.location.search).has("painel"); } catch { return false; } }, []);
   const [busca, setBusca] = useState(false);
+  const [cardapio, setCardapio] = useState(() => { try { const u = new URL(window.location.href); return u.searchParams.has("cardapio") || u.hash === "#cardapio"; } catch { return false; } });
+  useEffect(() => { const h = () => setCardapio(true); window.addEventListener("novo:cardapio", h); return () => window.removeEventListener("novo:cardapio", h); }, []);
+  const [quiz, setQuiz] = useState(false);
+  useEffect(() => { const h = () => setQuiz(true); window.addEventListener("novo:quiz", h); return () => window.removeEventListener("novo:quiz", h); }, []);
   const [ficha, setFicha] = useState(null);
   const [linha, setLinha] = useState(LINHA_PADRAO.id);
   const [ativa, setAtiva] = useState(null);
@@ -804,6 +815,8 @@ export default function Novo() {
         aoLinha={(id) => { setFicha(null); setLinha(id); setTimeout(() => irPara("fabrica"), 60); }} />}
       {busca && <Paleta aoFechar={() => setBusca(false)} aoAbrirSabor={setFicha}
         aoSintese={(w) => { const p = sintetizar(w); achar("sintese"); avisar(`“${w}” como peptídeo`, `${p.formula} · ${p.tipo}, ${p.ligacoes} ${p.ligacoes === 1 ? "ligação peptídica" : "ligações peptídicas"}.`, w); const k = semAcento(w); if (k === "whey" || k === "gelato") palavra(k); }} />}
+      {cardapio && <Cardapio aoFechar={() => setCardapio(false)} />}
+      {quiz && <Quiz aoFechar={() => setQuiz(false)} fotoDe={foto} aoFicha={(id) => { setQuiz(false); setFicha(id); }} />}
       {chuva && <Chuva letras={chuva.letras} dourada={chuva.dourada} aoFim={() => setChuva(null)} />}
       <div className="n-aviso-area" aria-live="polite">
         {aviso && (
