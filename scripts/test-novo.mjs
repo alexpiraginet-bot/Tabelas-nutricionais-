@@ -321,7 +321,7 @@ caso("rota: home, campanha, endereço solto e os atalhos do site novo abrem a ho
   }
   const r = rota("/");
   assert.deepEqual(r.classes, ["home-nova"]);
-  assert.equal(r.tema, "#0c0f0a");
+  assert.equal(r.tema, "#F1EADC"); // topo da home nova é papel desde a identidade Bentô Gelatos
   assert.ok(r.viewport.includes("viewport-fit=cover"));
 });
 caso("rota: todo link que o site clássico atende continua nele, sozinho ou com campanha junto", () => {

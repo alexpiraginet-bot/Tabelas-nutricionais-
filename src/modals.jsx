@@ -1683,7 +1683,7 @@ export function PitchDeck({onClose,onCatalog,onFaq}){
         <button onClick={onCatalog} className="fb" style={{background:"transparent",color:cream,border:`1px solid ${gold}`,borderRadius:11,padding:"13px 24px",fontSize:14,display:"flex",alignItems:"center",gap:8}}>Explorar catálogo <ChevronRight size={14}/></button>
         {onFaq&&<button onClick={onFaq} className="fb" style={{background:"transparent",color:cream,border:`1px solid ${gold}`,borderRadius:11,padding:"13px 24px",fontSize:14,display:"flex",alignItems:"center",gap:8}}>Dúvidas frequentes <ChevronRight size={14}/></button>}
       </div>
-      <div className="fm" style={{fontSize:11,letterSpacing:"0.3em",color:"#9A9C86",marginTop:30,textTransform:"uppercase"}}>Bentô · Functional Nutrition</div>
+      <div className="fm" style={{fontSize:11,letterSpacing:"0.3em",color:"#9A9C86",marginTop:30,textTransform:"uppercase"}}>Bentô Gelatos</div>
     </div>,
   ];
   const n=slides.length;

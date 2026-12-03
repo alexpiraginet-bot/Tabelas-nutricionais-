@@ -2,22 +2,23 @@
    Estilos do site novo (home de bentogelateria.com e /novo.html). Arquivo
    próprio (como movimento/movement.css): o site clássico segue com estilos inline.
 
-   Tokens: os claros são os de src/shared.jsx (T.*); os escuros são os do
-   painel (public/painel.html :root). Nenhuma cor nova de marca.
-   Tipos: Fraunces (títulos), DM Sans (texto), JetBrains Mono (números).
+   Tokens: papel, ouro e sálvia medidos na arte da marca Bentô Gelatos
+   (dez/2026: papel #F1EDE2, ouro #C49E62, aquarela #888F64); os escuros são os
+   do painel (public/painel.html :root). Fundos de papel em public/marca/.
+   Tipos: Fraunces (títulos), DM Sans (texto e sobretítulos), JetBrains Mono (números).
 
    Movimento: tudo que depende da rolagem continua com "Reduzir Movimento"
    ligado; só o que anima sozinho (letreiro, entrada das folhas, escalonamento)
    desliga, no bloco @media do fim.
    ========================================================================== */
 .n-raiz, .p-raiz {
-  --creme: #F6F1E7; --creme2: #EFE7D6; --papel: #FFFDF7;
+  --creme: #F1EADC; --creme2: #E9E0CE; --papel: #FBF7EE;
   --tinta: #232619; --tinta2: #5E6353;
-  --pist: #7C8C66; --pistD: #46583A; --linha: #E4DCC9; --linha2: #EFE8D8;
-  --ouro: #C9A24A; --ouroT: #7A5E1E;
+  --pist: #7C8C66; --pistD: #46583A; --linha: #E0D6C2; --linha2: #EAE1CF;
+  --ouro: #C49E62; --ouroT: #7A5E1E;
   --alerta: #8A3B12; --alertaBg: #FBF1EA; --alertaBorda: #E7C9B5;
   --noite: #0c0f0a; --painel: #141a10; --painel2: #1b2215; --risco: #2b3522;
-  --claro: #eef3e6; --nevoa: #9fb089; --pistL: #b8c97a; --ouroL: #e3c46a;
+  --claro: #eef3e6; --nevoa: #9fb089; --pistL: #b8c97a; --ouroL: #E6CA97;
   --ease: cubic-bezier(.16, 1, .3, 1);
   --serif: 'Fraunces', Georgia, serif;
   --sans: 'DM Sans', system-ui, sans-serif;
@@ -39,8 +40,10 @@
 .n-pular { position: fixed; left: 12px; top: -80px; z-index: 90; background: var(--papel); color: var(--tinta); padding: 12px 16px; border-radius: 12px; }
 .n-pular:focus { top: 12px; }
 
-.n-sobre { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--pistD); font-style: normal; }
-.n-hero .n-sobre, .n-historia .n-sobre, .n-fabrica .n-sobre, .n-rodape .n-sobre, .n-tile-escuro .n-sobre, .n-tile-evento .n-sobre, .n-tile-capa .n-sobre, .n-tile-rotulo .n-sobre { color: var(--pistL); }
+/* Sobretítulo: caixa alta bem espaçada, como a assinatura da marca. */
+.n-sobre { font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--pistD); font-style: normal; }
+.n-hero .n-sobre { color: var(--ouroT); }
+.n-historia .n-sobre, .n-fabrica .n-sobre, .n-rodape .n-sobre, .n-tile-escuro .n-sobre, .n-tile-evento .n-sobre, .n-tile-capa .n-sobre, .n-tile-rotulo .n-sobre { color: var(--pistL); }
 .n-cabeca > .n-sobre, .n-hero-texto > .n-sobre { display: flex; align-items: center; gap: 12px; }
 .n-cabeca > .n-sobre::before, .n-hero-texto > .n-sobre::before { content: ""; flex: none; width: 28px; height: 1px; background: var(--ouro); }
 .n-h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5.6vw, 76px); line-height: 1; letter-spacing: -.025em; text-wrap: balance; }
@@ -95,55 +98,66 @@
 
 /* ====================== NAVEGAÇÃO ====================== */
 .n-nav { position: fixed; z-index: 50; top: 14px; left: 50%; transform: translateX(-50%); width: min(1120px, calc(100% - 24px)); height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px 0 10px;
-  color: var(--claro); background: rgba(12, 15, 10, .8); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(227, 196, 106, .34); border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255, 236, 180, .16), 0 18px 44px -20px rgba(0, 0, 0, .7); }
+  color: var(--tinta); background: rgba(244, 238, 226, .88); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(196, 158, 98, .62); border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 18px 44px -24px rgba(35, 38, 25, .5); }
 /* fio de progresso: quanto da página já passou (comandado pela rolagem) */
 .n-nav::after { content: ""; position: absolute; left: 30px; right: 30px; bottom: -1px; height: 2px; border-radius: 2px; pointer-events: none; background: linear-gradient(90deg, var(--ouro), #fff1c4 50%, var(--ouroL)); transform-origin: left; transform: scaleX(var(--prog, 0)); }
 .n-selo { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-right: 8px; border-radius: 999px; }
 .n-selo img { border-radius: 50%; }
 .n-selo-nome { font-family: var(--serif); font-size: 18px; line-height: 1; text-align: left; display: grid; gap: 3px; }
-.n-selo-nome small { font-family: var(--mono); font-size: 8.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--nevoa); margin: 0; }
+.n-selo-nome small { font-family: var(--sans); font-weight: 500; font-size: 8.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--tinta2); margin: 0; }
 .n-nav-links { display: flex; gap: 2px; }
-.n-nav-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14.5px; color: var(--nevoa); transition: color .2s, background-color .2s; }
-.n-nav-links a:hover, .n-nav-links a.is-ativa { color: var(--claro); background: rgba(238, 243, 230, .08); }
+.n-nav-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14.5px; color: var(--tinta2); transition: color .2s, background-color .2s; }
+.n-nav-links a:hover, .n-nav-links a.is-ativa { color: var(--tinta); background: rgba(35, 38, 25, .07); }
 .n-nav-acoes { display: flex; align-items: center; gap: 8px; }
-.n-busca { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 14px; border-radius: 999px; border: 1px solid rgba(238, 243, 230, .14); color: var(--nevoa); font-size: 14px; }
-.n-busca:hover { color: var(--claro); border-color: rgba(238, 243, 230, .3); }
+.n-busca { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 14px; border-radius: 999px; border: 1px solid rgba(35, 38, 25, .16); color: var(--tinta2); font-size: 14px; }
+.n-busca:hover { color: var(--tinta); border-color: rgba(35, 38, 25, .34); }
+.n-nav kbd { border-color: rgba(35, 38, 25, .2); color: var(--tinta2); }
 .n-raiz kbd { font-family: var(--mono); font-size: 11px; min-width: 22px; height: 22px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 6px; border: 1px solid rgba(238, 243, 230, .2); color: var(--nevoa); }
 .n-nav-pedir { min-height: 44px; }
 .n-doca { display: none; }
 
 /* ====================== HERO ====================== */
-.n-hero { position: relative; isolation: isolate; overflow: hidden; min-height: 100svh; color: var(--claro); background:
-    radial-gradient(900px 620px at 78% 30%, rgba(184, 201, 122, .16), transparent 62%),
-    radial-gradient(700px 500px at 8% 100%, rgba(227, 196, 106, .08), transparent 60%), var(--noite);
+/* Fundo: papel com aquarela e fio de ouro, no estilo da arte da marca (public/marca/).
+   Paisagem no computador, retrato no celular; a cor de baixo é o papel, para a
+   página não piscar escura enquanto a imagem chega. */
+.n-hero { position: relative; isolation: isolate; overflow: hidden; min-height: 100svh; color: var(--tinta); background: var(--creme) url(/marca/papel-paisagem.webp) center / cover no-repeat;
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 24px; padding: 120px max(20px, calc((100vw - 1240px) / 2 + 20px)) 96px; }
-.n-hero-grade { position: absolute; inset: 0; z-index: -2; background-image: linear-gradient(rgba(238, 243, 230, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(238, 243, 230, .05) 1px, transparent 1px); background-size: 56px 56px;
+.n-hero-grade { display: none; position: absolute; inset: 0; z-index: -2; background-image: linear-gradient(rgba(238, 243, 230, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(238, 243, 230, .05) 1px, transparent 1px); background-size: 56px 56px;
   -webkit-mask-image: radial-gradient(ellipse 75% 70% at 60% 40%, #000 20%, transparent 78%); mask-image: radial-gradient(ellipse 75% 70% at 60% 40%, #000 20%, transparent 78%); }
 .n-helice { position: absolute; z-index: -1; top: 0; right: 0; width: 56%; height: 100%; opacity: .9; }
 .n-hero-texto { display: grid; gap: 22px; justify-items: start; }
 .n-titulo { font-family: var(--serif); font-weight: 400; font-variation-settings: "opsz" 144; font-size: clamp(60px, 10.4vw, 168px); line-height: .9; letter-spacing: -.04em; text-wrap: balance; }
-.n-titulo em { font-style: italic; color: var(--pistL); padding-right: .06em; }
-.n-hero-sub { font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; max-width: 46ch; color: var(--nevoa); }
+/* A palavra em itálico leva o ouro da marca; a cor chapada fica de reserva. */
+.n-titulo em { font-style: italic; color: #8A6A2F; padding-right: .06em; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .n-titulo em { background: linear-gradient(100deg, #8A6A2F 0%, #C49E62 42%, #9E763D 70%, #B8904F 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+}
+.n-hero-sub { font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; max-width: 46ch; color: var(--tinta2); }
 .n-hero-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px; }
-.n-hero-acoes .n-link { color: var(--pistL); padding: 0 8px; }
+.n-hero-acoes .n-link { color: var(--pistD); padding: 0 8px; }
+.n-hero .n-btn-linha { color: var(--tinta); background: rgba(251, 247, 238, .6); border-color: rgba(35, 38, 25, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
+.n-hero .n-btn-linha:hover { border-color: rgba(138, 106, 47, .8); background: rgba(196, 158, 98, .14); }
+.n-hero .n-btn-linha .n-seta { background: rgba(35, 38, 25, .08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+.n-hero .n-btn-linha:hover .n-seta { background: rgba(196, 158, 98, .3); }
 .n-capsula-area { position: relative; justify-self: center; width: clamp(210px, 25vw, 330px); }
-.n-capsula { aspect-ratio: 3 / 4.7; border-radius: 999px; overflow: hidden; border: 1px solid rgba(238, 243, 230, .18); box-shadow: 0 0 0 10px rgba(238, 243, 230, .04), 0 40px 120px -20px rgba(184, 201, 122, .45), 0 0 90px rgba(184, 201, 122, .14); }
+/* Aro de ouro em volta da foto: o mesmo gesto do anel do selo. */
+.n-capsula { aspect-ratio: 3 / 4.7; border-radius: 999px; overflow: hidden; border: 2px solid #C49E62; box-shadow: 0 0 0 10px rgba(251, 247, 238, .6), 0 0 0 11px rgba(196, 158, 98, .45), 0 44px 90px -34px rgba(70, 88, 58, .6); }
 .n-capsula img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
 .n-spec { position: absolute; display: grid; gap: 2px; white-space: nowrap; }
-.n-spec b, .n-spec .n-prot { font-family: var(--mono); font-weight: 500; font-size: clamp(20px, 2vw, 28px); line-height: 1.1; color: var(--claro); }
+.n-spec b, .n-spec .n-prot { font-family: var(--mono); font-weight: 500; font-size: clamp(20px, 2vw, 28px); line-height: 1.1; color: var(--tinta); }
 .n-spec b.n-mono { font-size: 13px; letter-spacing: .04em; }
-.n-spec i { font-family: var(--mono); font-style: normal; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--nevoa); }
-.n-spec::before { content: ""; position: absolute; top: 14px; width: 34px; height: 1px; background: rgba(184, 201, 122, .6); }
+.n-spec i { font-family: var(--mono); font-style: normal; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--tinta); }
+.n-spec::before { content: ""; position: absolute; top: 14px; width: 34px; height: 1px; background: var(--ouro); }
 .n-spec-1 { right: calc(100% + 44px); top: 9%; text-align: right; } .n-spec-1::before { left: calc(100% + 6px); }
 .n-spec-2 { left: calc(100% + 44px); top: 26%; } .n-spec-2::before { right: calc(100% + 6px); }
 .n-spec-3 { right: calc(100% + 44px); top: 58%; text-align: right; } .n-spec-3::before { left: calc(100% + 6px); }
 .n-spec-4 { left: calc(100% + 44px); top: 76%; } .n-spec-4::before { right: calc(100% + 6px); }
-.n-esteira-letras { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; border-top: 1px solid rgba(238, 243, 230, .08); font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--nevoa); }
+.n-esteira-letras { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; border-top: 1px solid rgba(196, 158, 98, .5); background: rgba(241, 234, 220, .72); font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--tinta2); }
 .n-esteira-letras > div { display: flex; width: max-content; animation: n-letreiro 60s linear infinite; }
 .n-esteira-letras span { display: flex; }
 .n-esteira-letras b { font-weight: 400; padding: 16px 0; white-space: nowrap; }
-.n-esteira-letras i { font-style: normal; color: var(--pistL); padding: 0 18px; }
+.n-esteira-letras i { font-style: normal; color: var(--ouroT); padding: 0 18px; }
 @keyframes n-letreiro { to { transform: translateX(-50%); } }
 
 /* ====================== HISTÓRIA ====================== */
@@ -459,21 +473,25 @@ a.n-tile:hover .n-tile-rotulo svg { transform: rotate(45deg); background: var(--
 .n-loja-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
 /* ====================== RODAPÉ ====================== */
-.n-rodape { background: var(--noite); color: var(--claro); overflow: hidden; }
+.n-rodape { background: #333E23 url(/marca/verde-paisagem.webp) center / cover no-repeat; color: var(--claro); overflow: hidden; }
 .n-rodape .n-secao { padding-bottom: 28px; }
 .n-rodape-topo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
 .n-segredos { display: grid; gap: 10px; justify-items: start; align-content: start; }
 .n-segredos-conta { display: flex; align-items: center; gap: 14px; font-size: 34px; }
 .n-segredos-conta span { display: flex; gap: 6px; }
-.n-segredos-conta i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--nevoa); }
+.n-segredos-conta i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #cfd8c0; }
 .n-segredos-conta i.is-achado { background: var(--ouroL); border-color: var(--ouroL); }
-.n-dicas { display: grid; gap: 8px; font-size: 14px; line-height: 1.5; color: var(--nevoa); max-width: 46ch; }
+.n-dicas { display: grid; gap: 8px; font-size: 14px; line-height: 1.5; color: #cfd8c0; max-width: 46ch; }
 .n-dicas li.is-achado { color: var(--pistL); text-decoration: line-through; }
 .n-rodape-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; align-content: start; }
-.n-rodape-links a { display: flex; align-items: center; min-height: 44px; border-top: 1px solid var(--risco); font-size: 15px; color: var(--nevoa); transition: color .2s, padding-left .35s var(--ease); }
+.n-rodape-links a { display: flex; align-items: center; min-height: 44px; border-top: 1px solid rgba(238, 243, 230, .18); font-size: 15px; color: #cfd8c0; transition: color .2s, padding-left .35s var(--ease); }
 .n-rodape-links a:hover { color: var(--claro); padding-left: 8px; }
-.n-marca { font-family: var(--serif); font-variation-settings: "opsz" 144; font-size: clamp(120px, 33vw, 470px); line-height: .78; letter-spacing: -.055em; text-align: center; color: var(--painel2); margin: clamp(40px, 7vw, 90px) -20px 0; user-select: none; white-space: nowrap; }
-.n-legal { font-family: var(--mono); font-size: 10.5px; line-height: 1.7; color: var(--nevoa); padding-top: 20px; border-top: 1px solid var(--risco); }
+/* Assinatura do rodapé: o selo da marca e a frase que vem com ele na arte. */
+.n-marca { display: grid; justify-items: center; gap: 22px; text-align: center; margin: clamp(48px, 7vw, 96px) 0 clamp(32px, 5vw, 56px); }
+.n-marca img { width: clamp(168px, 20vw, 220px); height: auto; border-radius: 50%; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .6); }
+.n-marca p { font-family: var(--serif); font-weight: 300; font-size: clamp(22px, 2.6vw, 32px); line-height: 1.15; letter-spacing: -.01em; color: var(--claro); }
+.n-marca em { font-style: italic; color: var(--ouroL); }
+.n-legal { font-family: var(--mono); font-size: 10.5px; line-height: 1.7; color: #cfd8c0; padding-top: 20px; border-top: 1px solid rgba(238, 243, 230, .18); }
 
 /* ====================== AVISO, CHUVA, PLANTA ====================== */
 .n-aviso-area { position: fixed; z-index: 80; left: 12px; right: 12px; bottom: 20px; display: grid; justify-items: center; pointer-events: none; }
@@ -619,6 +637,8 @@ a.n-tile:hover .n-tile-rotulo svg { transform: rotate(45deg); background: var(--
   .n-hero { padding-bottom: 88px; min-height: auto; }
   .n-titulo { font-size: clamp(60px, 19vw, 104px); }
   .n-helice { opacity: .22; }
+  .n-hero { background-image: url(/marca/papel-retrato.webp); }
+  .n-rodape { background-image: url(/marca/verde-retrato.webp); }
   .n-hero .n-sobre { font-size: 9.5px; letter-spacing: .14em; }
   .n-historia-fixa { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: center; gap: 20px; padding: 78px 20px 96px; }
   .n-historia-foto { justify-self: start; width: min(52vw, 25svh); border-radius: 28px; }

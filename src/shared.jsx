@@ -61,7 +61,7 @@ export const DECK_URL = "/portfolio-bento.pdf";
 
 
 export function BentoLogo({size=120}){
-  return <img src="/bento-logo.webp" alt="Bentô Functional Nutrition" width={size} height={size} fetchpriority="high" decoding="async" style={{display:"block",borderRadius:"50%"}}/>;
+  return <img src="/bento-logo.webp" alt="Bentô Gelatos" width={size} height={size} fetchpriority="high" decoding="async" style={{display:"block",borderRadius:"50%"}}/>;
 }
 
 

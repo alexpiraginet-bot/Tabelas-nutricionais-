@@ -215,6 +215,30 @@ continua inteiro e atende todo fluxo que o novo não refez.
   evento. A foto fica ao lado do orçamento (em cima, no celular), nunca atrás de
   vidro, e o recorte de cada formato está em `novo.css` (`data-formato`).
 
+## Identidade Bentô Gelatos (desde 03/12/2026)
+
+Logo nova do dono: selo redondo, anel dourado, "BENTÔ GELATOS" e a frase
+"Indulgência sem comprometer o que entra no corpo." A arte original não está
+no repositório.
+
+- `public/marca/selo-bento-gelatos.webp` é o selo cheio recortado da arte
+  (rodapé do site novo). `public/bento-logo.webp|png` e os ícones são um **selo
+  compacto derivado** (anel + nome, sem frase nem folha), feito dos pixels da
+  arte para caber pequeno. Trocar pelos arquivos oficiais (vetor e versão
+  reduzida) quando o dono mandar.
+- Cores medidas da arte: papel `#F1EDE2`, ouro `#C49E62` (escuro `#9E763D`,
+  claro `#E6CA97`), sálvia `#888F64`, tinta `#333111`. No site novo viraram
+  `--creme: #F1EADC`, `--ouro`, `--ouroL` (`novo.css`). O topo da home nova é
+  papel: `index.html`, `novo.html` e `test-novo.mjs` conferem a mesma cor.
+- Fundos `public/marca/papel-*.webp` (hero) e `verde-*.webp` (rodapé) foram
+  gerados só com texto, sem a logo de referência: não há produto nem marca
+  neles. Retrato no celular, paisagem no resto.
+- "Functional Nutrition" saiu da assinatura visível (nav, rodapé, painel) e
+  virou "Gelatos". Continua nas fichas (`public/fichas.html`), nos prompts
+  (`lib/ia-motor.js`, `api/fichas-ai.js`) e no `llms.txt` gerado — trocar ali é
+  decisão à parte. `og-conceito.jpg` (prévia de link) ainda mostra a fachada
+  antiga.
+
 ## Cardápio oficial (site novo)
 
 O cardápio do site novo **é o do pedido online**: itens, sabores e preços lidos

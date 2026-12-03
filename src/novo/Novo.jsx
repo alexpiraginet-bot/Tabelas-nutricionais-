@@ -200,8 +200,8 @@ function Navegacao({ ativa, aoBuscar, aoSelo }) {
     <>
       <header ref={nav} className="n-nav">
         <button type="button" className="n-selo" onClick={aoSelo} aria-label="Bentô Gelatos">
-          <img src="/bento-logo.webp" alt="" width="36" height="36" />
-          <span className="n-selo-nome">Bentô<small>Functional Nutrition</small></span>
+          <img src="/bento-logo.webp" alt="" width="40" height="40" />
+          <span className="n-selo-nome">Bentô<small>Gelatos</small></span>
         </button>
         <nav className="n-nav-links" aria-label="Seções">
           <a href="?cardapio" onClick={abrirCardapio}>Cardápio</a>
@@ -664,7 +664,10 @@ function Rodape({ achados, prototipo }) {
             {prototipo && <a href="?painel">Telas internas (protótipo)</a>}
           </nav>
         </div>
-        <p className="n-marca" aria-hidden="true">Bentô</p>
+        <div className="n-marca">
+          <img src="/marca/selo-bento-gelatos.webp" alt="Bentô Gelatos. Indulgência sem comprometer o que entra no corpo." width="220" height="220" loading="lazy" />
+          <p>Mais que gelato, <em>um estilo de vida.</em></p>
+        </div>
         <p className="n-legal">© 2026 ABB Gelateria Ltda — Bentô Gelatos · CNPJ 61.590.463/0001-45{prototipo ? " · Protótipo de repaginação, fora de produção." : ""}</p>
       </div>
     </footer>
