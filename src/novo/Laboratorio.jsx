@@ -93,17 +93,17 @@ export function Helice({ className }) {
       // Espinha dorsal: as ligações peptídicas, mais fracas quando vão para o fundo.
       for (let i = 0; i < n - 1; i++) {
         const a = pts[i], b = pts[i + 1], f = (a.z + b.z + 2) / 4;
-        ctx.strokeStyle = `rgba(184,201,122,${0.06 + f * 0.3})`; ctx.lineWidth = 1 + f * 1.4;
+        ctx.strokeStyle = `rgba(124,140,102,${0.1 + f * 0.4})`; ctx.lineWidth = 1 + f * 1.4;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
       for (const p of [...pts].sort((a, b) => a.z - b.z)) {
         const f = (p.z + 1) / 2, r = 9 + f * 12;
         const ouro = p.i % 7 === 3;
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = ouro ? `rgba(227,196,106,${0.1 + f * 0.75})` : `rgba(184,201,122,${0.07 + f * 0.6})`;
+        ctx.fillStyle = ouro ? `rgba(196,158,98,${0.14 + f * 0.8})` : `rgba(124,140,102,${0.1 + f * 0.72})`;
         ctx.fill();
         if (f > 0.45) {
-          ctx.fillStyle = `rgba(12,15,10,${(f - 0.45) * 1.7})`;
+          ctx.fillStyle = `rgba(251,247,238,${(f - 0.45) * 1.8})`;
           ctx.font = `500 ${Math.round(r * 0.95)}px 'JetBrains Mono',ui-monospace,monospace`;
           ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(SEQ_HELICE[p.i], p.x, p.y + 0.5);

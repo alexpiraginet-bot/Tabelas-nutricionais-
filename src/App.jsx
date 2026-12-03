@@ -116,7 +116,7 @@ function Header({onHome,compareCount,onOpenCompare,onQuiz,favorites,onOpenFavs})
           <BentoLogo size={38}/>
           <div style={{lineHeight:1.3,textAlign:"left"}}>
             <div className="fd" style={{fontSize:14,color:T.ink}}>Bentô</div>
-            <div className="fm" style={{fontSize:8,letterSpacing:"0.3em",color:T.inkSoft,textTransform:"uppercase"}}>Functional Nutrition</div>
+            <div className="fm" style={{fontSize:8,letterSpacing:"0.3em",color:T.inkSoft,textTransform:"uppercase"}}>Gelatos</div>
           </div>
         </button>
         <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
@@ -1002,7 +1002,7 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
           <div style={{display:"flex",alignItems:"center",gap:12}}>
             <BentoLogo size={48}/>
             <div>
-              <div className="fd" style={{fontSize:20,color:T.ink}}>Bentô · Functional Nutrition</div>
+              <div className="fd" style={{fontSize:20,color:T.ink}}>Bentô Gelatos</div>
               <div className="fm" style={{fontSize:9,letterSpacing:"0.3em",color:T.inkSoft,textTransform:"uppercase"}}>Ficha Técnica · Informação Nutricional</div>
             </div>
           </div>
@@ -1583,7 +1583,7 @@ export default function App(){
         onTabelas={()=>{setIa(null);setView("tabelas");}}/>}
       </Suspense>
       <footer className="no-print" style={{maxWidth:1152,margin:"0 auto",padding:"24px 24px calc(84px + env(safe-area-inset-bottom))",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",borderTop:`1px solid ${T.border}`,background:view==="home"?"rgba(246,241,231,.7)":"transparent",backdropFilter:view==="home"?"blur(18px) saturate(150%)":undefined,WebkitBackdropFilter:view==="home"?"blur(18px) saturate(150%)":undefined}}>
-        <div className="fm" style={{fontSize:9,letterSpacing:"0.3em",color:T.inkSoft,textTransform:"uppercase"}}>Bentô · Functional Nutrition · ES · BR</div>
+        <div className="fm" style={{fontSize:9,letterSpacing:"0.3em",color:T.inkSoft,textTransform:"uppercase"}}>Bentô Gelatos · ES · BR</div>
         <div style={{display:"flex",gap:8,flexWrap:"wrap",justifyContent:"center"}}>
           <button onClick={()=>tk("Rodapé · Pedido próprio",abrirPedido)} className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.pistacheDark,textTransform:"uppercase",cursor:"pointer",background:T.surface,border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Pedir</button>
           <button onClick={()=>tk("Rodapé · Cardápio",()=>setShowCardapio(true))} className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.pistacheDark,textTransform:"uppercase",cursor:"pointer",background:T.surface,border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Cardápio</button>
