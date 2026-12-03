@@ -125,7 +125,8 @@
 .n-titulo { font-family: var(--serif); font-weight: 400; font-variation-settings: "opsz" 144; font-size: clamp(60px, 10.4vw, 168px); line-height: .9; letter-spacing: -.04em; text-wrap: balance; }
 .n-titulo em { font-style: italic; color: var(--pistL); padding-right: .06em; }
 .n-hero-sub { font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; max-width: 46ch; color: var(--nevoa); }
-.n-hero-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.n-hero-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px; }
+.n-hero-acoes .n-link { color: var(--pistL); padding: 0 8px; }
 .n-capsula-area { position: relative; justify-self: center; width: clamp(210px, 25vw, 330px); }
 .n-capsula { aspect-ratio: 3 / 4.7; border-radius: 999px; overflow: hidden; border: 1px solid rgba(238, 243, 230, .18); box-shadow: 0 0 0 10px rgba(238, 243, 230, .04), 0 40px 120px -20px rgba(184, 201, 122, .45), 0 0 90px rgba(184, 201, 122, .14); }
 .n-capsula img { width: 100%; height: 100%; object-fit: cover; }
@@ -167,12 +168,18 @@
 a.n-tile:hover, .n-tile-tabela:hover { box-shadow: 0 30px 60px -34px rgba(35, 38, 25, .5); border-color: var(--ouro); }
 .n-tile h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2.5vw, 34px); line-height: 1.06; letter-spacing: -.02em; text-wrap: balance; }
 .n-tile-tabela { grid-column: span 5; }
-.n-tile-capa { grid-column: span 5; grid-row: span 2; min-height: 480px; padding: 0; color: var(--claro); background: var(--noite); border-color: transparent; justify-content: flex-end; }
-.n-tile-capa .n-tile-vidro { width: auto; justify-items: start; }
+.n-tile-capa { grid-column: span 5; min-height: 480px; padding: 0; color: var(--claro); background: var(--noite); border-color: transparent; justify-content: flex-end; }
+.n-tile-capa-larga { grid-column: span 7; }
+.n-tile-capa-larga .n-tile-vidro { width: min(430px, calc(100% - 32px)); }
+.n-tile-trio { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+.n-tile-trio img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+a.n-tile:hover .n-tile-trio img { transform: scale(1.04); }
+.n-tile-capa .n-tile-vidro { justify-items: start; }
+.n-tile-capa:not(.n-tile-capa-larga) .n-tile-vidro { width: auto; }
 .n-tile-capa .n-tile-fundo { object-position: 3% center; }
 .n-tile-arte { display: contents; }
-.n-tile-estreito { grid-column: span 3; }
-.n-tile-evento { grid-column: span 7; grid-row: span 2; min-height: 480px; padding: 0; color: var(--claro); background: var(--noite); border-color: transparent; justify-content: flex-end; align-items: flex-end; }
+.n-tile-foto, .n-tile-escuro { grid-column: span 3; }
+.n-tile-evento { grid-column: span 7; min-height: 480px; padding: 0; color: var(--claro); background: var(--noite); border-color: transparent; justify-content: flex-end; align-items: flex-end; }
 .n-tile-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 a.n-tile:hover .n-tile-fundo { transform: scale(1.05); }
 .n-tile-vidro { position: relative; margin: 16px; width: min(390px, calc(100% - 32px)); display: grid; gap: 14px; padding: 24px; border-radius: 22px; background: rgba(12, 15, 10, .62); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); border: 1px solid rgba(238, 243, 230, .14); box-shadow: inset 0 1px 0 rgba(255, 236, 180, .2); }
@@ -196,7 +203,6 @@ a.n-tile:hover .n-tile-fundo { transform: scale(1.05); }
 .n-recordes em { font-style: normal; font-size: 12px; color: var(--pistD); }
 .n-tile-foto { aspect-ratio: 1; min-height: 0; padding: 0; color: #fff; justify-content: flex-end; border-color: transparent; background: var(--creme2); }
 .n-tile-foto .n-tile-fundo { object-position: left center; }
-.n-tile-estreito { aspect-ratio: auto; }
 .n-tile-centro .n-tile-fundo { object-position: center; }
 .n-tile-rotulo { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 12px; padding: 60px 24px 22px; background: linear-gradient(transparent, rgba(12, 15, 10, .82) 62%); }
 .n-tile-rotulo i { grid-column: 1 / -1; }
@@ -204,7 +210,7 @@ a.n-tile:hover .n-tile-fundo { transform: scale(1.05); }
 a.n-tile:hover .n-tile-rotulo svg { transform: rotate(45deg); background: var(--ouroL); border-color: var(--ouroL); color: var(--noite); }
 .n-tile-rotulo b { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.05; letter-spacing: -.02em; }
 .n-tile-escuro { background: var(--noite); color: var(--claro); border-color: transparent; justify-content: space-between; aspect-ratio: 1; }
-.n-tile-grande { font-family: var(--serif); font-size: clamp(88px, 11vw, 150px); line-height: .9; letter-spacing: -.05em; color: var(--pistL); }
+.n-tile-grande { font-family: var(--serif); font-size: clamp(76px, 7.6vw, 112px); line-height: .9; letter-spacing: -.05em; color: var(--pistL); }
 .n-tile-nota { font-size: 14px; line-height: 1.5; color: var(--nevoa); }
 
 /* ====================== EXPLORADOR ====================== */
@@ -408,7 +414,7 @@ a.n-tile:hover .n-tile-rotulo svg { transform: rotate(45deg); background: var(--
   .n-spec::before { display: none; }
   .n-tile, .n-tile-tabela, .n-tile-evento, .n-tile-capa { grid-column: span 6; }
   .n-tile-foto, .n-tile-escuro { aspect-ratio: auto; min-height: 260px; }
-  .n-bento .n-tile-foto, .n-bento .n-tile-escuro { grid-column: span 6; }
+  .n-bento .n-tile-foto, .n-bento .n-tile-escuro, .n-bento .n-tile-capa-larga { grid-column: span 6; }
   .n-lojas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .n-loja-foto { grid-column: 1 / -1; min-height: 0; height: 280px; }
   .n-fabrica-lab { grid-template-columns: minmax(0, 1fr); }
@@ -444,6 +450,8 @@ a.n-tile:hover .n-tile-rotulo svg { transform: rotate(45deg); background: var(--
   .n-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; grid-auto-flow: dense; }
   .n-bento .n-tile { grid-column: span 2; padding: 22px; border-radius: 26px; }
   .n-bento .n-tile-foto { grid-column: span 1; padding: 0; min-height: 200px; }
+  .n-bento .n-tile-larga { grid-column: span 2; min-height: 180px; }
+  .n-tile-trio { position: static; height: 190px; }
   .n-bento .n-tile-evento, .n-bento .n-tile-capa { padding: 0; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; }
   .n-tile-evento .n-tile-fundo, .n-tile-capa .n-tile-fundo { position: static; height: 190px; }
   .n-tile-capa .n-tile-fundo { object-position: center 62%; }

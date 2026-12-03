@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search, ArrowRight, ArrowUpRight, X, MapPin, ChevronLeft, ChevronRight, IceCream, Factory,
-  PartyPopper, ShoppingBag, MessageCircle, CornerDownLeft, FlaskConical, LayoutDashboard, Check,
+  PartyPopper, ShoppingBag, MessageCircle, CornerDownLeft, FlaskConical, LayoutDashboard, Check, BookOpen,
 } from "lucide-react";
 import { PRODUCTS, ALLERGENS, AVISO_POLIOL, sugarClaim, proteinClaim } from "../data.js";
 import { LOJAS } from "../lojas.js";
@@ -41,21 +41,25 @@ const FOTO_TROCADA = { morango: "/sabores/pistache.jpg", pistache: "/sabores/cho
 const foto = (p) => FOTO_TROCADA[p.id] || (FOTO_NOVA.has(p.id) ? `/novo/sabores/${p.id}.jpg` : p.image || `/sabores/${p.id}.jpg`);
 
 /* Ordem da jornada: uma lista decide a ordem da página, outra a dos atalhos.
-   Hoje as duas seguem a ordem dos banners que o dono mantém na home
-   (/api/site-config, lida em 03/12/2026: pedir, eventos, parceiro, studio,
-   bytes, tabelas). É a prioridade do dono, NÃO medição de uso: quando os
-   cliques por atalho estiverem à mão (/api/stats ou Web Analytics), reordene
-   aqui e mais nada. */
-const ORDEM_PAGINA = ["atalhos", "sabores", "bentole", "fabrica", "lojas"];
-const ORDEM_ATALHOS = ["pedir", "eventos", "parceria", "studio", "bytes", "tabelas", "proteina", "cardapio"];
+   As duas seguem os cliques do painel de acessos (/api/stats), janela de
+   20/11 a 03/12/2026, somando as entradas de cada destino:
+     cardápio 255 · pedir 146 · tabelas & sabores 95 · busca/Bentô IA 78 ·
+     lojas 20 · eventos 18 · parceria 12 · BentôBytes 11 · Meu Studio 10.
+   Parceria, Bytes e Studio empatam na janela; o desempate é o total
+   histórico (883, 554 e 156). Dentro das tabelas, a aba Bentôlé (46) é mais
+   aberta que a de Gelatos (24). Ressalva: clique depende de onde o botão
+   está hoje, então é uso medido, não preferência pura. Para reordenar, mude
+   as listas; o tamanho de cada bloco é do bloco (as linhas somam 12 colunas). */
+const ORDEM_PAGINA = ["atalhos", "sabores", "bentole", "lojas", "fabrica"];
+const ORDEM_ATALHOS = ["cardapio", "pedir", "tabelas", "eventos", "bytes", "parceria", "studio", "proteina"];
 const GELATOS = PRODUCTS.filter((p) => p.category === "gelato");
 const MINIS = PRODUCTS.filter((p) => p.category === "bentole" && !p.id.endsWith("-g"));
 const GRANDES = PRODUCTS.filter((p) => p.category === "bentole" && p.id.endsWith("-g"));
 const GRUPOS = [
   { id: "todos", rotulo: "Todos", itens: PRODUCTS },
-  { id: "gelato", rotulo: "Gelatos", itens: GELATOS },
   { id: "mini", rotulo: "Bentôlé mini", itens: MINIS },
   { id: "g", rotulo: "Bentôlé G", itens: GRANDES },
+  { id: "gelato", rotulo: "Gelatos", itens: GELATOS },
 ];
 const maior = (lista, campo) => lista.reduce((a, b) => (b.nutrition[campo] > a.nutrition[campo] ? b : a));
 const menor = (lista, campo) => lista.reduce((a, b) => (b.nutrition[campo] < a.nutrition[campo] ? b : a));
@@ -136,10 +140,11 @@ function Proteina({ g, aoTocar, className = "" }) {
 const SECOES = [
   { id: "eventos", rotulo: "Eventos", Icone: PartyPopper },
   { id: "sabores", rotulo: "Sabores", Icone: IceCream },
-  { id: "fabrica", rotulo: "Fábrica", Icone: Factory },
   { id: "lojas", rotulo: "Lojas", Icone: MapPin },
+  { id: "fabrica", rotulo: "Fábrica", Icone: Factory },
 ];
-const NA_DOCA = ["eventos", "sabores", "lojas"];
+// A doca leva os destinos mais usados: cardápio, sabores, busca, lojas e pedir.
+const NA_DOCA = ["sabores", "lojas"];
 const irPara = (id) => {
   const el = document.getElementById(id); if (!el) return;
   el.scrollIntoView({ behavior: reduzMovimento() ? "auto" : "smooth", block: "start" });
@@ -189,9 +194,10 @@ function Navegacao({ ativa, aoBuscar, aoSelo }) {
       {/* No celular a navegação mora na zona do polegar: vidro dourado, com
           o reflexo andando junto com a rolagem. */}
       <nav ref={doca} className="n-doca" aria-label="Navegação principal">
-        {naDoca.slice(0, 2).map(item)}
+        <a href="/?cardapio"><BookOpen size={21} aria-hidden="true" /><span>Cardápio</span></a>
+        {naDoca.slice(0, 1).map(item)}
         <button type="button" onClick={aoBuscar} className="n-doca-busca" aria-label="Buscar"><Search size={23} aria-hidden="true" /></button>
-        {naDoca.slice(2).map(item)}
+        {naDoca.slice(1).map(item)}
         <a href={PEDIR_URL} className="n-doca-pedir"><ShoppingBag size={21} aria-hidden="true" /><span>Pedir</span></a>
       </nav>
     </>
@@ -211,7 +217,8 @@ function Hero({ aoProteina }) {
         <p className="n-hero-sub">Sobremesas funcionais com estética premium. Sem adição de açúcares, alto padrão nutricional.</p>
         <div className="n-hero-acoes">
           <Magnetico className="n-btn-pist n-btn-seta" href={PEDIR_URL}>Pedir agora <Seta /></Magnetico>
-          <a className="n-btn n-btn-linha n-btn-seta" href="#sabores" onClick={(e) => { e.preventDefault(); irPara("sabores"); }}><span className="n-btn-dentro">Explorar sabores <Seta reta /></span></a>
+          <a className="n-btn n-btn-linha n-btn-seta" href="/?cardapio"><span className="n-btn-dentro">Ver cardápio <Seta /></span></a>
+          <a className="n-link" href="#sabores" onClick={(e) => { e.preventDefault(); irPara("sabores"); }}>Tabelas & sabores <ArrowRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
       <figure className="n-capsula-area">
@@ -313,7 +320,7 @@ function Bento({ aoProteina, aoAbrir }) {
       </Revela>
     ),
     parceria: (atraso) => (
-      <Revela key="parceria" as="a" className="n-tile n-tile-foto n-tile-centro" atraso={atraso} href="/?parceria">
+      <Revela key="parceria" as="a" className="n-tile n-tile-foto n-tile-centro n-tile-larga" atraso={atraso} href="/?parceria">
         <img className="n-tile-fundo" src="/tiles/parceria.webp" alt="" loading="lazy" />
         {rotulo("Revenda · franquia", "Seja um parceiro")}
       </Revela>
@@ -356,9 +363,17 @@ function Bento({ aoProteina, aoAbrir }) {
       </Revela>
     ),
     cardapio: (atraso) => (
-      <Revela key="cardapio" as="a" className="n-tile n-tile-foto n-tile-estreito n-tile-centro" atraso={atraso} href="/?cardapio">
-        <img className="n-tile-fundo" src="/portfolio/heros/framboesa-duo.jpg" alt="" loading="lazy" />
-        {rotulo("Loja", "Cardápio")}
+      <Revela key="cardapio" as="a" className="n-tile n-tile-capa n-tile-capa-larga" atraso={atraso} href="/?cardapio">
+        <span className="n-tile-trio" aria-hidden="true">
+          <img src="/portfolio/heros/framboesa-duo.jpg" alt="" loading="lazy" />
+          <img src="/novo/sabores/doce-de-leite.jpg" alt="" loading="lazy" />
+          <img src="/cardapio/acai-banana.jpg" alt="" loading="lazy" />
+        </span>
+        <div className="n-tile-vidro">
+          <p className="n-sobre">Bentôlé · gelatos · shakes · cafeteria</p>
+          <h3>Cardápio completo, com tamanhos e preços</h3>
+          <span className="n-btn n-btn-pist n-btn-seta"><span className="n-btn-dentro">Ver cardápio <Seta /></span></span>
+        </div>
       </Revela>
     ),
   };
@@ -380,7 +395,7 @@ const ORDENS = [
   { id: "kcal", rotulo: "Menos calorias", fn: (a, b) => a.nutrition.kcal - b.nutrition.kcal },
 ];
 function Explorador({ aoAbrir }) {
-  const [grupo, setGrupo] = useState("gelato");
+  const [grupo, setGrupo] = useState("mini");
   const [ordem, setOrdem] = useState("padrao");
   const [semLactose, setSemLactose] = useState(false);
   const [semGluten, setSemGluten] = useState(false);
