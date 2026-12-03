@@ -39,6 +39,14 @@ import Painel from "./Painel.jsx";
 const FOTO_NOVA = new Set(["avela", "banana-canela", "baunilha", "brigadeiro", "cafe", "doce-de-leite", "maracuja", "menta", "chocolate-dubai"]);
 const FOTO_TROCADA = { morango: "/sabores/pistache.jpg", pistache: "/sabores/chocolate-dubai.jpg" };
 const foto = (p) => FOTO_TROCADA[p.id] || (FOTO_NOVA.has(p.id) ? `/novo/sabores/${p.id}.jpg` : p.image || `/sabores/${p.id}.jpg`);
+// Bentôlé: a foto quadrada de /sabores corta o palito, e sem palito não parece
+// picolé. Onde há altura, entra a foto em pé do portfólio (picolé inteiro,
+// com palito); a quadrada fica só nas miniaturas.
+const FOTO_ALTA = {
+  "bentole-choco-dubai": "chocolate-dubai", "bentole-snickers": "snickers", "bentole-framboesa-duo": "framboesa-duo",
+  "bentole-opereta": "opereta", "bentole-pistache-cb": "pistache-choco-branco", "bentole-prestigio": "prestigio",
+};
+const fotoAlta = (p) => { const k = FOTO_ALTA[p.id.replace(/-g$/, "")]; return k ? `/portfolio/heros/${k}.jpg` : null; };
 
 /* Ordem da jornada: uma lista decide a ordem da página, outra a dos atalhos.
    As duas seguem os cliques do painel de acessos (/api/stats), janela de
@@ -222,7 +230,7 @@ function Hero({ aoProteina }) {
         </div>
       </div>
       <figure className="n-capsula-area">
-        <div className="n-capsula"><img src={foto(d)} alt={`Bentôlé ${d.name}`} width="760" height="760" fetchpriority="high" /></div>
+        <div className="n-capsula"><img src={fotoAlta(d) || foto(d)} alt={`Bentôlé ${d.name}`} width="619" height="1100" fetchpriority="high" /></div>
         <figcaption className="n-specs">
           <span className="n-spec n-spec-1"><b className="n-mono">{d.name}</b><i>{d.portionLabel}</i></span>
           <span className="n-spec n-spec-2"><Proteina g={n.protein} aoTocar={aoProteina} /><i>proteína</i></span>
@@ -261,7 +269,7 @@ function Historia({ aoProteina, aoAbrir }) {
         <div className="n-historia-trilho" aria-hidden="true"><i ref={barra} /></div>
         <div className="n-historia-foto">
           {MINIS.map((m, k) => (
-            <img key={m.id} src={foto(m)} alt={k === i ? `Bentôlé ${m.name}` : ""} className={k === i ? "is-ativa" : ""} loading="lazy" width="760" height="760" />
+            <img key={m.id} src={fotoAlta(m) || foto(m)} alt={k === i ? `Bentôlé ${m.name}` : ""} className={k === i ? "is-ativa" : ""} loading="lazy" width="619" height="1100" />
           ))}
         </div>
         <div className="n-historia-texto">
@@ -431,16 +439,17 @@ function Explorador({ aoAbrir }) {
       <p className="n-contagem n-mono" aria-live="polite">{itens.length} {itens.length === 1 ? "produto" : "produtos"}</p>
       {itens.length === 0 ? <p className="n-vazio">Nenhum produto com esses dois filtros nesta linha. Tire um filtro ou troque a linha.</p> : (
         <ul className="n-grade">
-          {itens.map((p) => (
+          {itens.map((p) => { const alta = fotoAlta(p); return (
             <li key={p.id}>
               <button type="button" className="n-cartao" onClick={() => aoAbrir(p.id)}>
-                <span className="n-cartao-foto"><img src={foto(p)} alt="" loading="lazy" width="360" height="360" /></span>
+                {/* Picolé inteiro no quadrado: a foto em pé cabe por dentro e a mesma foto, desfocada, completa as laterais. */}
+                <span className={"n-cartao-foto" + (alta ? " is-alta" : "")} style={alta ? { "--fundo": `url(${alta})` } : undefined}><img src={alta || foto(p)} alt="" loading="lazy" width="360" height="360" /></span>
                 <span className="n-cartao-nome">{p.name}</span>
                 <span className="n-cartao-sub">{p.sub}</span>
                 <span className="n-cartao-num n-mono"><b>{br(p.nutrition.protein)} g</b> prot.<i /><b>{br(p.nutrition.kcal)}</b> kcal<i />{p.portionLabel.split(" (")[0]}</span>
               </button>
             </li>
-          ))}
+          ); })}
         </ul>
       )}
     </section>
@@ -471,7 +480,7 @@ function Ficha({ id, lista, aoFechar, aoTrocar, aoProteina, aoLinha }) {
           <button type="button" className="n-icone n-ficha-x" onClick={aoFechar} aria-label="Fechar"><X size={20} aria-hidden="true" /></button>
         </div>
         <div className="n-ficha-corpo" key={p.id}>
-          <img className="n-ficha-foto" src={foto(p)} alt={p.name} width="720" height="720" />
+          <img className={"n-ficha-foto" + (fotoAlta(p) ? " is-alta" : "")} src={fotoAlta(p) || foto(p)} alt={p.name} width="720" height="720" />
           <p className="n-sobre">{p.category === "gelato" ? "Gelato" : "Bentôlé"} · {p.portionLabel}</p>
           <h2 className="n-ficha-nome">{p.name}</h2>
           <p className="n-ficha-desc">{p.description}</p>
