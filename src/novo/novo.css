@@ -481,6 +481,98 @@ a.n-tile:hover .n-tile-rotulo svg { transform: rotate(45deg); background: var(--
 .n-revela.is-dentro { opacity: 1; transform: none; }
 
 /* ====================== RESPONSIVO ====================== */
+/* ---------- pré-reservas de fim de ano ---------- */
+.n-reservas { background: var(--noite); color: var(--claro); }
+.n-reservas .n-sobre, .n-wp-caixa .n-sobre { color: var(--pistL); }
+.n-reservas .n-h2 em, .n-wp-caixa .n-h2 em { color: var(--ouroL); }
+.n-res-intro { font-size: 17px; line-height: 1.55; color: var(--nevoa); max-width: 620px; }
+.n-res-previa { justify-self: start; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ouroL); padding: 8px 12px; border: 1px dashed rgba(227, 196, 106, .5); border-radius: 10px; }
+.n-res-corpo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.n-res-lista { border-top: 1px solid var(--risco); }
+.n-res-lista li { border-bottom: 1px solid var(--risco); }
+.n-res-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 100%; min-height: 88px; padding: 18px 6px; text-align: left; border-radius: 0; transition: background .2s; }
+.n-raiz button.n-res-item { grid-template-columns: auto minmax(0, 1fr) auto; }
+.n-raiz button.n-res-item:hover { background: rgba(238, 243, 230, .04); }
+.n-res-marca { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; border: 1px solid rgba(238, 243, 230, .34); color: #241a05; transition: background .2s, border-color .2s; }
+.is-marcado .n-res-marca { background: linear-gradient(180deg, #f6e3a8, #c9a24a); border-color: transparent; }
+.n-res-txt { display: grid; gap: 4px; }
+.n-res-txt b { font-family: var(--serif); font-weight: 400; font-size: clamp(21px, 2.4vw, 28px); letter-spacing: -.015em; line-height: 1.1; }
+.n-res-txt > span { font-size: 14.5px; line-height: 1.4; color: var(--nevoa); }
+.n-res-txt small { margin: 0; font-family: var(--sans); font-size: 12.5px; line-height: 1.4; color: var(--ouroL); }
+.n-res-preco { font-size: clamp(16px, 1.7vw, 20px); color: var(--ouroL); white-space: nowrap; text-align: right; }
+.n-res-acao { position: sticky; top: 104px; display: grid; gap: 20px; padding: 24px; border-radius: 24px; background: var(--painel); border: 1px solid var(--risco); }
+.n-res-campo { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.n-res-campo > span, .n-res-campo legend { padding: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--nevoa); }
+.n-res-campo legend { margin-bottom: 10px; }
+.n-res-lojas { display: flex; flex-wrap: wrap; gap: 8px; }
+.n-raiz .n-res-lojas button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(238, 243, 230, .26); font-size: 15px; font-weight: 600; transition: background .2s, color .2s; }
+.n-raiz .n-res-lojas button.is-marcado { background: var(--claro); color: var(--noite); border-color: transparent; }
+.n-res-campo input { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid rgba(238, 243, 230, .26); background: rgba(238, 243, 230, .05); color: var(--claro); font: inherit; font-size: 16px; color-scheme: dark; }
+.n-res-maior { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; line-height: 1.45; cursor: pointer; }
+.n-res-maior input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ouroL); }
+.n-res-acao .n-btn { width: 100%; }
+.n-res-nota { min-height: 2.9em; font-size: 13px; line-height: 1.45; color: var(--nevoa); }
+
+/* ---------- orçamento de evento em 3 passos (folha do quiz) ---------- */
+.n-campo { display: grid; gap: 8px; }
+.n-campo > span { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta2); }
+.n-campo input { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--linha); background: #fff; color: var(--tinta); font: inherit; font-size: 17px; }
+.n-campo input[aria-invalid="true"] { border-color: var(--alerta); }
+.n-campo-num input { max-width: 220px; min-height: 68px; font-family: var(--mono); font-size: 30px; }
+.n-campo-erro { padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; color: var(--alerta); background: var(--alertaBg); border: 1px solid var(--alertaBorda); }
+.n-evento-faixa { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+.n-evento-faixa::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--linha); }
+.n-evento-faixa::-moz-range-track { height: 4px; border-radius: 4px; background: var(--linha); }
+.n-evento-faixa::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--pistD); border: 4px solid var(--papel); box-shadow: 0 0 0 1px var(--pistD); }
+.n-evento-faixa::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--pistD); border: 4px solid var(--papel); box-shadow: 0 0 0 1px var(--pistD); }
+.n-raiz .n-quiz-corpo li button.n-evento-fmt { min-height: 84px; padding: 14px 20px; }
+.n-evento-fmt > span { display: grid; gap: 5px; }
+.n-evento-fmt b { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 17px; }
+.n-evento-fmt b i { font-family: var(--mono); font-style: normal; font-weight: 500; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; background: #E5EBD3; color: var(--pistD); }
+.n-evento-fmt small { margin: 0; font-family: var(--sans); font-size: 13.5px; font-weight: 400; line-height: 1.45; color: var(--tinta2); }
+.n-raiz .n-quiz-corpo li button.n-evento-fmt:disabled { cursor: not-allowed; background: transparent; box-shadow: none; transform: none; border-color: var(--linha2); }
+.n-evento-fmt:disabled b { color: var(--tinta2); }
+.n-evento-total { display: grid; gap: 6px; }
+.n-evento-total p { font-size: 14px; color: var(--tinta2); }
+.n-evento-total b { font-size: clamp(38px, 7vw, 54px); font-weight: 500; letter-spacing: -.03em; line-height: 1; color: var(--tinta); }
+.n-evento-linhas { border-top: 1px solid var(--linha2); }
+.n-evento-linhas div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--linha2); font-size: 14.5px; }
+.n-evento-linhas dt { color: var(--tinta2); }
+.n-evento-linhas dd { text-align: right; font-weight: 600; }
+.n-evento-contato { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.n-campo-larga { grid-column: 1 / -1; }
+.n-evento-consent { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; font-size: 13px; line-height: 1.45; color: var(--tinta2); cursor: pointer; }
+.n-evento-consent input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--pistD); }
+.n-raiz .n-evento-consent a { color: var(--pistD); text-decoration: underline; text-underline-offset: 3px; }
+.n-evento-seguir { margin-left: auto; }
+.n-evento-fim { justify-items: start; }
+.n-evento-ok { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #E5EBD3; color: var(--pistD); }
+
+/* ---------- ponte com o WellPro ---------- */
+.n-wp-caixa { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(28px, 5vw, 72px); padding: clamp(28px, 5vw, 64px); border-radius: 36px; background: var(--noite); color: var(--claro); }
+.n-wp-txt { display: grid; gap: 18px; justify-items: start; }
+.n-wp-txt .n-h2 { font-size: clamp(32px, 4.4vw, 56px); }
+.n-wp-txt > p:not(.n-sobre) { max-width: 460px; font-size: 17px; line-height: 1.55; color: var(--nevoa); }
+.n-wp-trilha { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 16px); max-width: 420px; width: 100%; justify-self: end; }
+.n-wp-trilha li { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(184, 201, 122, .42); color: var(--pistL); font-size: 15px; }
+.n-wp-trilha .n-wp-vale { align-content: center; gap: 2px; border: 0; border-radius: 22px; background: linear-gradient(180deg, #f6e3a8 0%, #e3c46a 52%, #c9a24a 100%); color: #241a05; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+@media (max-width: 980px) {
+  .n-res-corpo, .n-wp-caixa { grid-template-columns: 1fr; }
+  .n-res-acao { position: static; }
+  .n-wp-trilha { justify-self: start; }
+}
+@media (max-width: 720px) {
+  .n-raiz button.n-res-item, .n-res-item { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; }
+  .n-raiz div.n-res-item { grid-template-columns: minmax(0, 1fr); }
+  .n-res-preco { grid-column: 2; text-align: left; }
+  .n-raiz div.n-res-item .n-res-preco { grid-column: 1; }
+  .n-res-acao { padding: 20px; border-radius: 22px; }
+  .n-evento-contato { grid-template-columns: 1fr; }
+  .n-evento .n-quiz-pe { flex-wrap: wrap; }
+  .n-wp-caixa { border-radius: 28px; }
+  .n-wp-trilha { max-width: none; }
+}
+
 @media (max-width: 980px) {
   .n-nav-links { display: none; }
   .n-hero { grid-template-columns: minmax(0, 1fr); padding-top: 104px; gap: 36px; }

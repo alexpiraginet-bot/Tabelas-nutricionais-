@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search, ArrowRight, ArrowUpRight, X, MapPin, ChevronLeft, ChevronRight, IceCream, Factory,
-  PartyPopper, ShoppingBag, MessageCircle, CornerDownLeft, FlaskConical, LayoutDashboard, Check, BookOpen,
+  PartyPopper, ShoppingBag, MessageCircle, CornerDownLeft, FlaskConical, LayoutDashboard, Check, BookOpen, Gift,
 } from "lucide-react";
 import { PRODUCTS, ALLERGENS, AVISO_POLIOL, sugarClaim, proteinClaim } from "../data.js";
 import { LOJAS } from "../lojas.js";
@@ -29,6 +29,11 @@ import { Helice, Chuva, Cadeia, Sintetizador, SEGREDOS, useSegredos, useTeclasSe
 import Painel from "./Painel.jsx";
 import Cardapio from "./Cardapio.jsx";
 import Quiz from "./Quiz.jsx";
+import Reservas from "./Reservas.jsx";
+import Evento from "./Evento.jsx";
+import WellPro from "./WellPro.jsx";
+import { RESERVAS } from "./reservas.js";
+import { WELLPRO } from "./wellpro.js";
 
 /* ---------- dados derivados (nada copiado) ---------- */
 /* Fotos dos gelatos: os 17 sabores em /novo/sabores, na mesma série (mesmo
@@ -55,8 +60,12 @@ const fotoAlta = (p) => { const k = FOTO_ALTA[p.id.replace(/-g$/, "")]; return k
    histórico (883, 554 e 156). Dentro das tabelas, a aba Bentôlé (46) é mais
    aberta que a de Gelatos (24). Ressalva: clique depende de onde o botão
    está hoje, então é uso medido, não preferência pura. Para reordenar, mude
-   as listas; o tamanho de cada bloco é do bloco (as linhas somam 12 colunas). */
-const ORDEM_PAGINA = ["atalhos", "sabores", "bentole", "lojas", "fabrica"];
+   as listas; o tamanho de cada bloco é do bloco (as linhas somam 12 colunas).
+   "reservas" (fim de ano) e "wellpro" não têm clique medido: são decisão do
+   dono em 03/12/2026. Reservas vem logo depois dos atalhos porque é a venda da
+   estação; cada um some com o `ativa: false` do próprio arquivo. */
+const ORDEM_PAGINA = ["atalhos", "reservas", "sabores", "bentole", "lojas", "wellpro", "fabrica"]
+  .filter((id) => (id !== "reservas" || RESERVAS.ativa) && (id !== "wellpro" || WELLPRO.ativa));
 const ORDEM_ATALHOS = ["cardapio", "pedir", "tabelas", "eventos", "bytes", "parceria", "studio", "proteina"];
 const GELATOS = PRODUCTS.filter((p) => p.category === "gelato");
 const MINIS = PRODUCTS.filter((p) => p.category === "bentole" && !p.id.endsWith("-g"));
@@ -78,6 +87,7 @@ const semAcento = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLo
 // um evento da página evita descer a mesma função por cinco componentes. O
 // href continua valendo sozinho (nova aba, sem JS): novo.html?cardapio.
 const abrirCardapio = (e) => { if (e && e.preventDefault) e.preventDefault(); window.dispatchEvent(new CustomEvent("novo:cardapio")); };
+const abrirEvento = (e, n) => { if (e && e.preventDefault) e.preventDefault(); window.dispatchEvent(new CustomEvent("novo:evento", { detail: n })); };
 const abrirQuiz = (e) => { if (e && e.preventDefault) e.preventDefault(); window.dispatchEvent(new CustomEvent("novo:quiz")); };
 const zap = (texto) => `https://wa.me/${ZAP}?text=${encodeURIComponent(texto)}`;
 const TABELA = [
@@ -150,6 +160,7 @@ function Proteina({ g, aoTocar, className = "" }) {
 // esquerda para a direita, na barra e na doca.
 const SECOES = [
   { id: "eventos", rotulo: "Eventos", Icone: PartyPopper },
+  ...(RESERVAS.ativa ? [{ id: "reservas", rotulo: "Reservas", titulo: "Pré-reservas de fim de ano", termos: ["encomenda", "fim de ano", "natal", "torta", "semifreddo", "aperol", "kit"], Icone: Gift }] : []),
   { id: "sabores", rotulo: "Sabores", Icone: IceCream },
   { id: "lojas", rotulo: "Lojas", Icone: MapPin },
   { id: "fabrica", rotulo: "Fábrica", Icone: Factory },
@@ -327,7 +338,7 @@ function Bento({ aoProteina, aoAbrir }) {
           </label>
           <p className="n-evento-saida"><span>{ev.formatoNome}</span><b className="n-mono">{brl(ev.total)}</b></p>
           <p className="n-evento-nota">{ev.servico}. Logística calculada à parte, no orçamento.</p>
-          <a className="n-btn n-btn-pist n-btn-seta" href="/?eventos"><span className="n-btn-dentro">Fazer orçamento <Seta /></span></a>
+          <a className="n-btn n-btn-pist n-btn-seta" href="?evento" onClick={(e) => abrirEvento(e, n)}><span className="n-btn-dentro">Orçamento em 3 passos <Seta reta /></span></a>
         </div>
       </Revela>
     ),
@@ -666,11 +677,11 @@ function Paleta({ aoFechar, aoAbrirSabor, aoSintese }) {
     const k = semAcento(q.trim());
     const bate = (...t) => !k || t.some((x) => semAcento(x).includes(k));
     const l = [];
-    for (const s of SECOES) if (bate(s.rotulo)) l.push({ tipo: "Seção", titulo: s.rotulo, Icone: s.Icone, fn: () => irPara(s.id) });
+    for (const s of SECOES) if (bate(s.rotulo, ...(s.termos || []))) l.push({ tipo: "Seção", titulo: s.titulo || s.rotulo, Icone: s.Icone, fn: () => irPara(s.id) });
     if (bate("quiz", "qual sabor", "meu sabor", "indicar", "sugestão", "não sei")) l.push({ tipo: "Ação", titulo: "Qual é o meu sabor? Quiz de 3 perguntas", Icone: IceCream, fn: () => abrirQuiz() });
     if (bate("cardápio", "menu", "preço", "valor", "shake", "café", "bebida")) l.push({ tipo: "Ação", titulo: "Ver cardápio e preços", Icone: BookOpen, fn: () => abrirCardapio() });
     if (bate("pedir", "entrega", "retirada", "comprar")) l.push({ tipo: "Ação", titulo: "Pedir agora", Icone: ShoppingBag, fn: () => { window.location.href = PEDIR_URL; } });
-    if (bate("evento", "orçamento", "festa", "casamento")) l.push({ tipo: "Ação", titulo: "Fazer orçamento de evento", Icone: PartyPopper, fn: () => { window.location.href = "/?eventos"; } });
+    if (bate("evento", "orçamento", "festa", "casamento")) l.push({ tipo: "Ação", titulo: "Orçamento de evento em 3 passos", Icone: PartyPopper, fn: () => abrirEvento() });
     if (bate("whatsapp", "falar", "contato", "equipe")) l.push({ tipo: "Ação", titulo: "Falar com a equipe no WhatsApp", Icone: MessageCircle, fn: () => { window.location.href = `https://wa.me/${ZAP}`; } });
     for (const lj of LOJAS) if (bate(lj.nome, lj.endereco, "loja")) l.push({ tipo: "Loja", titulo: lj.nome, sub: lj.bairro, Icone: MapPin, fn: () => irPara("lojas") });
     // Quem casa pelo nome vem antes de quem casa só pela descrição.
@@ -720,6 +731,8 @@ export default function Novo() {
   const [cardapio, setCardapio] = useState(() => { try { const u = new URL(window.location.href); return u.searchParams.has("cardapio") || u.hash === "#cardapio"; } catch { return false; } });
   useEffect(() => { const h = () => setCardapio(true); window.addEventListener("novo:cardapio", h); return () => window.removeEventListener("novo:cardapio", h); }, []);
   const [quiz, setQuiz] = useState(false);
+  const [evento, setEvento] = useState(() => { try { return new URLSearchParams(window.location.search).has("evento") ? {} : null; } catch { return null; } });
+  useEffect(() => { const h = (e) => setEvento({ n: e.detail }); window.addEventListener("novo:evento", h); return () => window.removeEventListener("novo:evento", h); }, []);
   useEffect(() => { const h = () => setQuiz(true); window.addEventListener("novo:quiz", h); return () => window.removeEventListener("novo:quiz", h); }, []);
   const [ficha, setFicha] = useState(null);
   const [linha, setLinha] = useState(LINHA_PADRAO.id);
@@ -800,6 +813,8 @@ export default function Novo() {
     bentole: <Historia key="bentole" aoProteina={aoProteina} aoAbrir={setFicha} />,
     fabrica: <Fabrica key="fabrica" idLinha={linha} aoTrocarLinha={setLinha} aoSintetizar={aoSintetizar} aoProteina={aoProteina} />,
     lojas: <Lojas key="lojas" />,
+    reservas: <Reservas key="reservas" />,
+    wellpro: <WellPro key="wellpro" />,
   };
 
   return (
@@ -816,6 +831,7 @@ export default function Novo() {
       {busca && <Paleta aoFechar={() => setBusca(false)} aoAbrirSabor={setFicha}
         aoSintese={(w) => { const p = sintetizar(w); achar("sintese"); avisar(`“${w}” como peptídeo`, `${p.formula} · ${p.tipo}, ${p.ligacoes} ${p.ligacoes === 1 ? "ligação peptídica" : "ligações peptídicas"}.`, w); const k = semAcento(w); if (k === "whey" || k === "gelato") palavra(k); }} />}
       {cardapio && <Cardapio aoFechar={() => setCardapio(false)} />}
+      {evento && <Evento aoFechar={() => setEvento(null)} convidadosInicial={evento.n} />}
       {quiz && <Quiz aoFechar={() => setQuiz(false)} fotoDe={foto} aoFicha={(id) => { setQuiz(false); setFicha(id); }} />}
       {chuva && <Chuva letras={chuva.letras} dourada={chuva.dourada} aoFim={() => setChuva(null)} />}
       <div className="n-aviso-area" aria-live="polite">

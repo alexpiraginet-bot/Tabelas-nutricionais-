@@ -1,6 +1,7 @@
 // Trava as regras do site novo que não podem errar em silêncio: o cardápio
 // oficial (leitura da página do pedido, preço por sabor, texto que sai da
-// tela), a resposta de "dá para pedir agora" e o quiz de sabor.
+// tela), a resposta de "dá para pedir agora", o quiz de sabor, as pré-reservas
+// de fim de ano e o orçamento de evento em 3 passos.
 // Sem rede: a página é montada aqui, no mesmo formato que o totem entrega.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,6 +9,11 @@ import { extrairCatalogo, resumirCatalogo, cardapioDaPagina, infoSegura, centavo
 import { pedidoAgora, linhaLoja, agoraSP, hora } from "../src/novo/pedido-agora.js";
 import { PERGUNTAS, saborIdeal } from "../src/novo/quiz.js";
 import { PRODUCTS } from "../src/data.js";
+import { RESERVAS, ITENS_RESERVA, precoReserva, dataMinima, temAlcool, podeReservar, mensagemReserva, linkReserva } from "../src/novo/reservas.js";
+import { hojeSP, dataOk, convidadosOk, formatosPara, formatoSugerido, estimativa, contatoOk, leadEvento, mensagemEvento, linkWhatsEvento, EV_MAX_TELA } from "../src/novo/evento-passos.js";
+import { WELLPRO } from "../src/novo/wellpro.js";
+import { EV_PRECO_PESSOA, EV_MIN, calcEvento } from "../src/eventos-regras.js";
+import { ZAP } from "../src/ia/catalogo.js";
 
 let n = 0;
 const caso = (nome, fn) => { fn(); n++; console.log(`  ok  ${nome}`); };
@@ -150,5 +156,132 @@ caso("sorteio só desempata: nunca passa na frente de quem pontuou", () => {
   for (let i = 0; i < 50; i++) assert.ok(saborIdeal(["premium", "none", "comfort"]).moods.some((h) => h === "premium" || h === "comfort"));
 });
 caso("sempre devolve um sabor do catálogo", () => { for (const o of PERGUNTAS[0].opcoes) assert.ok(PRODUCTS.includes(saborIdeal([o.valor, "none", "surprise"]))); });
+
+/* ---------- pré-reservas de fim de ano ---------- */
+const DEZ3 = new Date("2026-12-03T12:00:00Z"); // 09h em São Paulo
+caso("reservas: preço em centavos inteiros; 'cerca de' nunca vira preço fechado", () => {
+  for (const i of ITENS_RESERVA) { assert.ok(Number.isInteger(i.centavos) && i.centavos > 0, i.id); assert.ok(i.nome && i.variante && Array.isArray(i.falta)); }
+  const por = Object.fromEntries(ITENS_RESERVA.map((i) => [i.id, precoReserva(i)]));
+  assert.equal(por["torta-p"], "R$ 89,90");
+  assert.equal(por["torta-g"], "R$ 189,90");
+  assert.equal(por["aperol-6"], "cerca de R$ 80");
+  assert.equal(por["aperol-caixa"], "cerca de R$ 80");
+  assert.equal(new Set(ITENS_RESERVA.map((i) => i.id)).size, ITENS_RESERVA.length);
+});
+caso("reservas: peso e sabor ainda não confirmados não vão para a tela", () => {
+  for (const i of ITENS_RESERVA) assert.ok(!/\d\s?g\b|sabor/i.test(`${i.nome} ${i.variante}`), i.id);
+  assert.equal(RESERVAS.confirmado, false);
+});
+caso("reservas: todo item com Aperol é tratado como bebida alcoólica", () => {
+  for (const i of ITENS_RESERVA) if (/aperol/i.test(`${i.nome} ${i.variante}`)) assert.equal(i.alcool, true, i.id);
+  assert.equal(temAlcool(["torta-p"]), false);
+  assert.equal(temAlcool(["torta-p", "aperol-caixa"]), true);
+});
+caso("reservas: data mínima = hoje em São Paulo + preparo, mesmo perto da meia-noite", () => {
+  assert.equal(RESERVAS.preparoDias, 3);
+  assert.equal(dataMinima(DEZ3), "2026-12-06");
+  assert.equal(dataMinima(new Date("2026-12-04T02:30:00Z")), "2026-12-06"); // 23h30 do dia 3 em São Paulo
+  assert.equal(dataMinima(new Date("2026-12-30T15:00:00Z")), "2027-01-02"); // vira o ano
+});
+caso("reservas: sem item não reserva; álcool exige maioridade; data respeita o preparo", () => {
+  assert.equal(podeReservar({ itens: [], agora: DEZ3 }).ok, false);
+  assert.equal(podeReservar({ itens: ["nao-existe"], agora: DEZ3 }).ok, false);
+  assert.equal(podeReservar({ itens: ["torta-p"], agora: DEZ3 }).ok, true);
+  assert.equal(podeReservar({ itens: ["aperol-6"], agora: DEZ3 }).ok, false);
+  assert.equal(podeReservar({ itens: ["aperol-6"], maior: "sim", agora: DEZ3 }).ok, false);
+  assert.equal(podeReservar({ itens: ["aperol-6"], maior: true, agora: DEZ3 }).ok, true);
+  const cedo = podeReservar({ itens: ["torta-g"], data: "2026-12-05", agora: DEZ3 });
+  assert.equal(cedo.ok, false); assert.ok(cedo.motivo.includes("06/12/2026"));
+  assert.equal(podeReservar({ itens: ["torta-g"], data: "2026-12-06", agora: DEZ3 }).ok, true);
+  assert.equal(podeReservar({ itens: ["torta-g"], data: "06/12/2026", agora: DEZ3 }).ok, false);
+});
+caso("reservas: a mensagem leva itens, loja, data e a declaração de maioridade", () => {
+  const m = mensagemReserva({ itens: ["torta-p", "aperol-caixa"], loja: "praia-do-canto", data: "2026-12-20" });
+  assert.ok(m.includes("Torta semifreddo (Pequena) · R$ 89,90"));
+  assert.ok(m.includes("Caixa Aperol") && m.includes("cerca de R$ 80"));
+  assert.ok(m.includes("Praia do Canto · 20/12/2026"));
+  assert.ok(m.includes("18 anos"));
+  const s = mensagemReserva({ itens: ["torta-g"] });
+  assert.ok(s.includes("loja a combinar · data a combinar")); assert.ok(!s.includes("18 anos"));
+});
+caso("reservas: sem endereço do pedido online, o botão é o WhatsApp da loja; com endereço, é só ele", () => {
+  assert.equal(RESERVAS.url, null);
+  assert.equal(RESERVAS.whats, ZAP);
+  const l = linkReserva({ itens: ["torta-p"] });
+  assert.ok(l.startsWith(`https://wa.me/${ZAP}?text=`));
+  assert.ok(decodeURIComponent(l.split("text=")[1]).includes("Torta semifreddo"));
+  const antes = RESERVAS.url;
+  try { RESERVAS.url = "https://totem.bentogelateria.com/pedir?colecao=fim-de-ano"; assert.equal(linkReserva({ itens: [] }), RESERVAS.url); }
+  finally { RESERVAS.url = antes; }
+});
+
+/* ---------- orçamento de evento em 3 passos ---------- */
+caso("evento: data de hoje em diante, no fuso de São Paulo", () => {
+  assert.equal(hojeSP(new Date("2026-12-04T02:30:00Z")), "2026-12-03");
+  assert.equal(dataOk("2026-12-03", DEZ3), true);
+  assert.equal(dataOk("2026-12-02", DEZ3), false);
+  assert.equal(dataOk("", DEZ3), false);
+  assert.equal(dataOk("03/12/2026", DEZ3), false);
+});
+caso("evento: convidados do mínimo da regra até o teto da tela, só inteiros", () => {
+  assert.equal(convidadosOk(EV_MIN), true); assert.equal(convidadosOk(EV_MIN - 1), false);
+  assert.equal(convidadosOk(EV_MAX_TELA), true); assert.equal(convidadosOk(EV_MAX_TELA + 1), false);
+  assert.equal(convidadosOk(NaN), false); assert.equal(convidadosOk(60.5), false);
+});
+caso("evento: só cabe o formato que a regra aceita, e o sugerido sempre cabe", () => {
+  const cabe = (n) => formatosPara(n).filter((f) => f.cabe).map((f) => f.id);
+  assert.deepEqual(cabe(20), ["caixa"]);
+  assert.deepEqual(cabe(45), ["caixa", "balcao"]);
+  assert.deepEqual(cabe(80), ["balcao"]);
+  assert.deepEqual(cabe(81), ["carrinho"]);
+  for (const n of [20, 30, 60, 61, 80, 81, 300, 500]) assert.ok(cabe(n).includes(formatoSugerido(n)), String(n));
+  assert.ok(formatosPara(50).find((f) => f.id === "carrinho").faixa.includes("81"));
+});
+caso("evento: a estimativa é a do calcEvento, sem logística; formato que não cabe não tem preço", () => {
+  const q = estimativa(60, "balcao");
+  assert.deepEqual(q, calcEvento(60, "Mix (gelatos + picolés)", [], null, "balcao"));
+  assert.equal(q.total, 60 * EV_PRECO_PESSOA); assert.equal(q.logistica, null);
+  assert.equal(estimativa(60, "carrinho"), null);
+  assert.equal(estimativa(100, "caixa"), null);
+  assert.equal(estimativa(10, "caixa"), null);
+  assert.equal(estimativa(60, "inexistente"), null);
+});
+caso("evento: contato exige nome, WhatsApp com DDD e autorização", () => {
+  assert.equal(contatoOk({ nome: "Ana Lima", zap: "(27) 99999-0000", consent: true }), true);
+  assert.equal(contatoOk({ nome: "An", zap: "(27) 99999-0000", consent: true }), false);
+  assert.equal(contatoOk({ nome: "Ana Lima", zap: "99999-0000", consent: true }), false);
+  assert.equal(contatoOk({ nome: "Ana Lima", zap: "(27) 99999-0000", consent: false }), false);
+});
+caso("evento: o lead usa os campos que /api/lead grava e diz de onde veio", () => {
+  const l = leadEvento({ nome: " Ana Lima ", zap: "(27) 99999-0000", local: "Vila Velha", data: "2026-12-20", n: 60, formatoId: "balcao" });
+  assert.equal(l.stage, "orçamento"); assert.equal(l.nome, "Ana Lima"); assert.equal(l.phone, "(27) 99999-0000");
+  assert.equal(l.data, "2026-12-20"); assert.equal(l.convidados, 60); assert.equal(l.formato, "Balcão Bentô");
+  assert.equal(l.total, 1620); assert.equal(l.base, 1620); assert.equal(l.km, null); assert.equal(l.logistica, null);
+  assert.ok(/site novo/i.test(l.obs));
+  const aceitos = fs.readFileSync(new URL("../api/lead.js", import.meta.url), "utf8");
+  for (const k of Object.keys(l)) assert.ok(new RegExp(`\\b${k}:`).test(aceitos), `/api/lead não grava "${k}"`);
+  assert.equal(leadEvento({ nome: "Ana Lima", zap: "27999990000", data: "2026-12-20", n: 60, formatoId: "carrinho" }), null);
+});
+caso("evento: o resumo do WhatsApp traz data, convidados, formato e valor", () => {
+  const dados = { nome: "Ana Lima", local: "", data: "2026-12-20", n: 60, formatoId: "balcao" };
+  const m = mensagemEvento(dados);
+  assert.ok(m.includes("20/12/2026") && m.includes("*Convidados:* 60") && m.includes("Balcão Bentô") && m.includes("R$ 1.620,00"));
+  assert.ok(!m.includes("*Local:*"));
+  assert.ok(linkWhatsEvento(dados).startsWith(`https://wa.me/${ZAP}?text=`));
+});
+
+/* ---------- WellPro ---------- */
+caso("wellpro: 7 check-ins; link do app só existe se for https de verdade", () => {
+  assert.equal(WELLPRO.checkins, 7);
+  assert.ok(WELLPRO.url === null || /^https:\/\/[^\s]+$/.test(WELLPRO.url));
+});
+caso("telas novas não trazem o item que saiu do site nem citam IA", () => {
+  for (const f of ["reservas.js", "Reservas.jsx", "evento-passos.js", "Evento.jsx", "wellpro.js", "WellPro.jsx"]) {
+    const t = fs.readFileSync(new URL(`../src/novo/${f}`, import.meta.url), "utf8");
+    assert.ok(!/magn[eé]sio|inositol|relief/i.test(t), f);
+    // "IA" só em maiúsculas: o caminho de import "../ia/catalogo.js" não é menção.
+    assert.ok(!/\bIA\b/.test(t) && !/claude|intelig[eê]ncia artificial/i.test(t), f);
+  }
+});
 
 console.log(`\nSite novo: ${n} casos passaram.`);

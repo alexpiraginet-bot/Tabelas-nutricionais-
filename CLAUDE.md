@@ -213,6 +213,29 @@ abria "cardápio" para pedir se perdia ali.
   domingo**, fuso de São Paulo) só diz quando abre. Sem resposta, não afirma.
 - `npm run test:novo` trava tudo isso e o quiz de sabor (`src/novo/quiz.js`).
 
+## Pré-reservas, evento em 3 passos e WellPro (site novo)
+
+Três blocos do `/novo.html` pedidos pelo dono em 03/12/2026. Cada um tem um
+arquivo de regras sem JSX, e é só nele que se mexe em preço, prazo ou link.
+
+- **Pré-reservas de fim de ano** (`src/novo/reservas.js`): tortas semifreddo e
+  kits de Aperol. **O pagamento é do totem**, nunca do site: quando o totem
+  tiver a pré-venda, o endereço entra em `RESERVAS.url` e a seção só leva até
+  lá. Enquanto for `null`, o botão abre o WhatsApp com o pedido escrito. Preço
+  "cerca de" (`aprox`) nunca vira preço fechado na tela; peso e sabores não
+  aparecem até o dono confirmar (`falta`, `confirmado: false` mostra o aviso de
+  prévia). Item com Aperol é bebida alcoólica: sem a pessoa declarar 18 anos o
+  botão não sai. Sem foto: não existe foto real e não se inventa produto.
+- **Orçamento em 3 passos** (`src/novo/evento-passos.js`): data, convidados,
+  formato. Faixa e preço são de `eventos-regras.js`; o contato vai para o mesmo
+  `/api/lead` (um teste confere que todo campo enviado é gravado lá). Não pede
+  endereço, então **não calcula logística nem confere se é no ES** — a tela diz
+  isso, e o orçamento completo (`/?eventos`) segue a um toque.
+- **WellPro** (`src/novo/wellpro.js`): 7 check-ins, um vale. Sem `url` o bloco
+  fica sem botão; não invente link de app.
+- Teste de envio de lead é com a rota simulada no navegador: a prévia da Vercel
+  grava no banco de verdade e avisa o dono no Telegram.
+
 ## Config editável (`/api/site-config`)
 
 Documento no Redis (`site:config`) editado na aba **🎛️ Site** do painel: horário das
@@ -324,7 +347,7 @@ npm run test:home-banners  # trava a sincronia da lista de banners
 npm run test:eventos       # trava preço, faixa e equipe dos três formatos
 npm run test:geocode       # trava a decisão de dentro/fora do ES e o User-Agent
 npm run test:ia            # trava a Bentô IA: cards só com id real, alegações, evento, entrega
-npm run test:novo          # trava o cardápio oficial, o "dá para pedir agora" e o quiz do site novo
+npm run test:novo          # trava cardápio oficial, "dá para pedir agora", quiz, pré-reservas e evento em 3 passos
 npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de rede até o totem)
 ```
 
