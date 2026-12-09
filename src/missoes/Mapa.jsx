@@ -214,13 +214,15 @@ const Mapa = forwardRef(function Mapa({ inicio, desenhar, onToque, className = "
       onPointerUp={aoSubir}
       onPointerCancel={aoSubir}
     >
-      <div className="mx-blocos" aria-hidden="true">
-        {blocos.map((b) => (
-          <img key={b.k} src={b.src} alt="" draggable={false} decoding="async"
-            style={{ left: b.left, top: b.top, width: b.size + 0.5, height: b.size + 0.5 }} />
-        ))}
+      <div className="mx-fundo" aria-hidden="true">
+        <div className="mx-blocos">
+          {blocos.map((b) => (
+            <img key={b.k} src={b.src} alt="" draggable={false} decoding="async"
+              style={{ left: b.left, top: b.top, width: b.size + 0.5, height: b.size + 0.5 }} />
+          ))}
+        </div>
+        <div className="mx-tinta" />
       </div>
-      <div className="mx-tinta" aria-hidden="true" />
       {geo && desenhar && (
         <svg className="mx-camada" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>{desenhar(geo)}</svg>
       )}

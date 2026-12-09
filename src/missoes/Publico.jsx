@@ -7,6 +7,8 @@ import { api, contagem, desenharArea, distanciaTexto, linkRota, quando, reduzirF
 
 const CHAVE_INTRO = "bento:missoes:intro";
 const EH_DEMO = typeof location !== "undefined" && new URLSearchParams(location.search).has("demo");
+// Visual do mapa em teste (a = neon noite, b = pôr do sol vivo, c = roxo com água ciano).
+const VISUAL = (() => { try { const v = new URLSearchParams(location.search).get("visual"); return ["a", "b", "c"].includes(v) ? v : "a"; } catch { return "a"; } })();
 
 export default function Publico() {
   const [dados, setDados] = useState(null);
@@ -82,7 +84,7 @@ export default function Publico() {
   const distancia = atual && eu ? Math.max(0, distanciaM(eu, atual.centro) - atual.raioM) : null;
 
   return (
-    <div className="mx-tela">
+    <div className="mx-tela" data-visual={VISUAL}>
       <Mapa ref={mapa} inicio={CENTRO_MAPA} desenhar={desenhar} rotulo="Mapa das missões" />
 
       <header className="mx-hud-topo">

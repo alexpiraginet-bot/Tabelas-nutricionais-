@@ -30,16 +30,32 @@ a { color: var(--mx-lilas); }
 /* ---------- mapa ---------- */
 .mx-mapa { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: #120a26; outline: none; }
 .mx-mapa:active { cursor: grabbing; }
-.mx-blocos { position: absolute; inset: 0; filter: invert(1) hue-rotate(180deg) saturate(.35) brightness(.82) contrast(1.2); }
+/* Fundo do mapa = blocos + tinta, isolados: a tinta pinta os blocos (blend
+   "color", que mantém claro e escuro do mapa) e o filtro do .mx-fundo aviva o
+   resultado depois da pintura. Três visuais em teste: ?visual=a|b|c. */
+.mx-fundo { position: absolute; inset: 0; isolation: isolate; }
+.mx-blocos { position: absolute; inset: 0; }
 .mx-blocos img { position: absolute; max-width: none; pointer-events: none; }
-/* Tinta por cima dos blocos (já invertidos e quase sem cor): a primeira camada
-   pinta tudo de violeta (blend "color" mantém o claro e o escuro do mapa); a
-   vinheta das bordas fica em .mx-mapa::after, fora do blend. Vale para qualquer provedor claro. */
-.mx-tinta { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(165deg, #b04dff 0%, #7a3cff 45%, #ff4fb8 100%);
-  mix-blend-mode: color; opacity: .78; }
+.mx-tinta { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; }
 .mx-mapa::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(130% 95% at 50% 42%, transparent 50%, rgba(11, 6, 24, .7) 100%); }
+  background: radial-gradient(130% 95% at 50% 42%, transparent 55%, rgba(11, 6, 24, .55) 100%); }
+
+/* A · Neon noite: cidade escura em violeta, ruas acesas em lilás e magenta. */
+[data-visual="a"] .mx-blocos { filter: invert(1) grayscale(1) contrast(1.45) brightness(.95); }
+[data-visual="a"] .mx-tinta { background: linear-gradient(160deg, #c04dff, #8a3cff 50%, #ff3fbf); }
+[data-visual="a"] .mx-fundo { filter: saturate(2.1) brightness(1.15); }
+
+/* B · Pôr do sol vivo: mapa claro todo em rosa, lilás e violeta, como um pôster. */
+[data-visual="b"] .mx-blocos { filter: grayscale(1) contrast(1.35) brightness(.9); }
+[data-visual="b"] .mx-tinta { background: linear-gradient(175deg, #ff5fb0 0%, #c04dff 45%, #6a3cff 100%); }
+[data-visual="b"] .mx-fundo { filter: saturate(1.9) contrast(1.05); }
+[data-visual="b"] .mx-mapa::after { background: radial-gradient(130% 95% at 50% 42%, transparent 60%, rgba(40, 10, 70, .45) 100%); }
+
+/* C · Roxo profundo com água azul-ciano: terra roxa, mar que se destaca. */
+[data-visual="c"] .mx-blocos { filter: invert(1) hue-rotate(180deg) contrast(1.3) brightness(1.05); }
+[data-visual="c"] .mx-tinta { background: #9b4dff; opacity: .55; mix-blend-mode: color; }
+[data-visual="c"] .mx-fundo { filter: saturate(2.2) brightness(1.1); }
+
 .mx-camada { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: visible; }
 .mx-camada .mx-alvo { pointer-events: auto; cursor: pointer; }
 .mx-zoom { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: grid; gap: 6px; z-index: 3; }
