@@ -79,10 +79,11 @@ await caso("repintura: água some, avenida azul-noite, rua lilás, nome e textur
   assert.deepEqual(px(liso([224, 223, 223]), 7, 7).slice(0, 3), PALETA.terra, "área urbana vira terra lisa");
   assert.deepEqual(px(liso([217, 208, 201]), 7, 7).slice(0, 3), PALETA.terra, "prédios viram terra lisa");
   assert.deepEqual(px(liso([173, 209, 158]), 7, 7).slice(0, 3), PALETA.mata, "mata");
-  // Rua de 5 px fica; contorno de letra de 1 px some.
-  const misto = repintar(bloco((x, y) => (y >= 5 && y <= 9) || x === 2 ? [255, 255, 255] : [242, 239, 233]));
-  assert.deepEqual(px(misto, 10, 7).slice(0, 3), PALETA.rua, "rua larga fica");
-  assert.deepEqual(px(misto, 2, 1).slice(0, 3), PALETA.terra, "traço fino some");
+  // Rua fina fica; contorno branco colado numa letra escura some.
+  const misto = repintar(bloco((x, y) => (y === 7 ? [255, 255, 255] : x === 2 && y < 4 ? [30, 30, 30] : x === 3 && y < 4 ? [255, 255, 255] : [242, 239, 233])));
+  assert.deepEqual(px(misto, 10, 7).slice(0, 3), PALETA.rua, "rua de 1 px fica");
+  assert.deepEqual(px(misto, 3, 1).slice(0, 3), PALETA.terra, "contorno de letra some");
+  assert.deepEqual(px(misto, 2, 1).slice(0, 3), PALETA.terra, "letra some");
   assert.deepEqual(px(liso([40, 40, 40]), 7, 7).slice(0, 3), PALETA.terra, "texto escuro some");
 });
 

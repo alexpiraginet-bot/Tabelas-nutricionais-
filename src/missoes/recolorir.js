@@ -19,23 +19,29 @@ export const PALETA = {
 //   ruas            → lilás claro (as linhas brancas)
 //   matas e parques → um tom de terra mais escuro, para orientar
 //   resto           → terra
-// O contorno branco dos nomes também é branco: uma "abertura" (erosão e
-// dilatação de 1 px) apaga o que é fino como letra e mantém o que é largo como rua.
+// O contorno branco dos nomes também é branco: o que encosta numa letra some.
+// Matas passam por uma "abertura" (erosão e dilatação) para não virar pontilhado.
 export function repintar(dados) {
   const d = dados.data;
   const w = dados.width || 256;
   const h = dados.height || Math.round(d.length / 4 / w);
   const n = w * h;
   const tipo = new Uint8Array(n); // 0 terra, 1 rua, 2 avenida, 3 água, 4 mata
+  const escuro = new Uint8Array(n); // letras e ícones
   for (let p = 0, i = 0; p < n; p++, i += 4) {
     const r = d[i], g = d[i + 1], b = d[i + 2];
     if (b - r > 24 && b > 150) tipo[p] = 3;
     else if (r - b > 60) tipo[p] = 2;
     else if (r >= 246 && g >= 246 && b >= 240) tipo[p] = 1;
     else if (g - r > 12 && g - b > 8) tipo[p] = 4;
+    if (r * 77 + g * 150 + b * 29 < 120 * 256) escuro[p] = 1;
   }
-  abrir(tipo, w, h, 1);
-  abrir(tipo, w, h, 2);
+  // O contorno branco das letras encosta nelas: branco a até 2 px de letra
+  // vira terra. Rua comum encosta no contorno cinza, que não é escuro.
+  const perto = dilatar(escuro, w, h, 2);
+  for (let p = 0; p < n; p++) if (tipo[p] === 1 && perto[p]) tipo[p] = 0;
+  abrir(tipo, w, h, 4);
+  abrir(tipo, w, h, 4);
   const cor = [PALETA.terra, PALETA.rua, PALETA.noite, PALETA.terra, PALETA.mata];
   for (let p = 0, i = 0; p < n; p++, i += 4) {
     const c = cor[tipo[p]];
@@ -43,6 +49,18 @@ export function repintar(dados) {
     d[i + 3] = tipo[p] === 3 ? 0 : 255;
   }
   return dados;
+}
+
+function dilatar(m, w, h, raio) {
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!m[y * w + x]) continue;
+    for (let dy = -raio; dy <= raio; dy++) for (let dx = -raio; dx <= raio; dx++) {
+      const yy = y + dy, xx = x + dx;
+      if (yy >= 0 && yy < h && xx >= 0 && xx < w) out[yy * w + xx] = 1;
+    }
+  }
+  return out;
 }
 
 // Abertura morfológica 3×3 do tipo `t`: o que não sobrevive vira terra.
