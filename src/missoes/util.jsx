@@ -57,7 +57,7 @@ export async function reduzirFoto(arquivo) {
 // Desenho das áreas no mapa, igual no site e na prévia do painel.
 export function desenharArea(geo, m, { sel, onSel, rotulo = true } = {}) {
   const c = geo.proj(m.centro.lat, m.centro.lng);
-  if (c.x < -400 || c.y < -400 || c.x > geo.w + 400 || c.y > geo.h + 400) return null;
+  if (!geo.semCorte && (c.x < -400 || c.y < -400 || c.x > geo.w + 400 || c.y > geo.h + 400)) return null;
   const r = Math.max(6, geo.px(m.raioM, m.centro.lat));
   const st = m.status || "ativa";
   const ativa = st === "ativa";

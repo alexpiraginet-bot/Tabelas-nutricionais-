@@ -166,3 +166,10 @@ a { color: var(--mx-lilas); }
 .mx-toggle { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-weight: 700; }
 .mx-toggle input { width: 22px; height: 22px; accent-color: var(--mx-magenta); }
 .mx-faixa { width: 100%; accent-color: var(--mx-magenta); min-height: 44px; }
+
+/* Google Maps: o próprio Google cuida dos gestos; a camada das áreas fica num
+   painel dele, em coordenadas do mapa (por isso o SVG de 1 px com overflow). */
+.mx-google { cursor: auto; touch-action: auto; }
+.mx-google::after { display: none; }
+.mx-google-caixa { position: absolute; inset: 0; }
+.mx-camada-google { position: absolute; inset: auto; left: 0; top: 0; overflow: visible; pointer-events: none; }

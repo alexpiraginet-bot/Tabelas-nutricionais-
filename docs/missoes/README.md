@@ -53,9 +53,34 @@ esse formato e não usam "prêmio" nem "sorteio".
 - Se os cartões físicos trazem o número impresso (série BG + número). Se trazem, a
   missão fecha sozinha. Se não, a equipe confere cada foto.
 - As regras de resgate atuais (validade, uso parcial, quais lojas), para a tela de regras.
-- O provedor do mapa.
-  - Hoje os blocos vêm do OpenStreetMap, com crédito na tela. Para muito acesso, o
-    certo é um provedor com chave (por exemplo, MapTiler ou Stadia).
-  - A troca é por variável de ambiente, sem mexer no código: `VITE_MISSOES_TILES` e
-    `VITE_MISSOES_TILES_CREDITO`.
+- O mapa do Google (decisão do Alex, 09/12/2026): ver a seção abaixo.
 - Se quiser uma página de regras completa, o link entra no painel, no campo "Link do regulamento" (opcional).
+
+## Mapa do Google
+
+O site usa o Google Maps quando existe a variável `VITE_GOOGLE_MAPS_KEY`. Sem
+ela, ou se o Google recusar a chave, fica o mapa próprio sobre o OpenStreetMap
+(o pôr do sol com textura). O estilo (sem nomes nem ícones, mar rosa, terra roxa,
+ruas lilás, avenidas azul-noite) está em `src/missoes/estilo-google.js` e vai na
+opção `styles` do mapa.
+
+Passos do dono, no Google Cloud (console.cloud.google.com):
+
+1. Crie um projeto (ex.: "Bentô Mapas") e ative o faturamento com o cartão da empresa.
+2. Em **APIs e serviços → Biblioteca**, ative a **Maps JavaScript API**.
+3. Em **APIs e serviços → Credenciais**, crie uma **Chave de API** e restrinja:
+   - **Restrições de aplicativo → Sites (referenciadores HTTP):**
+     `https://bentogelateria.com/*`, `https://*.bentogelateria.com/*` e, para a
+     prévia, `https://*-lexprojects.vercel.app/*`.
+   - **Restrições de API:** só a Maps JavaScript API.
+4. Em **Cotas**, limite as cargas de mapa por dia, para não passar da faixa grátis
+   (10 mil por mês) sem perceber.
+5. Na Vercel, projeto **tabelas-nutricionais → Settings → Environment Variables**,
+   crie `VITE_GOOGLE_MAPS_KEY` com a chave, marcando Production e Preview, e faça
+   um novo deploy (a variável entra no build).
+
+A chave fica visível no código do site: é assim com todo mapa do Google, e a
+restrição por domínio do passo 3 é o que impede o uso por outros sites.
+
+Opcional: `VITE_GOOGLE_MAPS_MAP_ID`, para usar um estilo montado na nuvem do
+Google em vez do `styles` do código (com Map ID, o `styles` é ignorado).
