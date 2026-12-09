@@ -125,7 +125,7 @@ export default function Publico() {
                   <span className="mx-card-topo"><span>{m.liberadaEm ? "No ar desde " + quando(m.liberadaEm) : "Missão"}</span><span className={"mx-status " + m.status}>{rotuloStatus(m)}</span></span>
                   <h3>{m.codinome}</h3>
                   <p>{m.bairro || "Grande Vitória"} · área de <span className="mx-num">{m.raioM} m</span></p>
-                  {m.status === "ativa" && <p>Recompensa <span className="mx-premio">{dados.recompensa}</span></p>}
+                  {m.status === "ativa" && <p>Voucher de <span className="mx-premio">{dados.recompensa}</span></p>}
                   {m.status === "encontrada" && <p>{m.achador ? "Achada por " + m.achador : "Já encontrada"}{m.encontradaEm ? " · " + quando(m.encontradaEm) : ""}</p>}
                 </button>
               ))}
@@ -164,7 +164,7 @@ function Detalhe({ m, dados, distancia, onFechar, onAchei, onRegras }) {
       <dl className="mx-fatos">
         <div><dt>Bairro</dt><dd>{m.bairro || "Grande Vitória"}</dd></div>
         <div><dt>Área</dt><dd>{m.raioM} m de raio</dd></div>
-        <div><dt>Recompensa</dt><dd className="mx-premio">{dados.recompensa}</dd></div>
+        <div><dt>Voucher</dt><dd className="mx-premio">{dados.recompensa}</dd></div>
         {distancia !== null && <div><dt>Você está a</dt><dd>{distancia === 0 ? "dentro da área" : distanciaTexto(distancia)}</dd></div>}
       </dl>
       {m.dica && <p className="mx-dica">{m.dica}</p>}
@@ -213,9 +213,9 @@ function Regras({ dados, onFechar }) {
         <ol className="mx-passos">
           <li><span><b>Participação gratuita.</b>Não precisa comprar nada para participar.</span></li>
           <li><span><b>Maiores de 18 anos.</b>Quem achar precisa ter 18 anos ou mais.</span></li>
-          <li><span><b>Um cartão, um ganhador.</b>Vale o primeiro registro confirmado pela equipe. O crédito é usado nas lojas da Bentô e não é trocado por dinheiro.</span></li>
+          <li><span><b>Um cartão, uma pessoa.</b>Vale o primeiro registro confirmado pela equipe. O crédito é usado nas lojas da Bentô e não é trocado por dinheiro.</span></li>
           <li><span><b>Só lugar público.</b>Os cartões ficam em lugares públicos e de acesso livre. Não entre em área fechada, não suba em nada e não danifique nada.</span></li>
-          <li><span><b>Seus dados.</b>Nome e foto servem para confirmar quem achou e entregar o prêmio. A foto é apagada em até 180 dias. O nome só aparece no mapa (primeiro nome e inicial) se você autorizar.</span></li>
+          <li><span><b>Seus dados.</b>Nome e foto servem para confirmar quem achou o cartão. A foto é apagada em até 180 dias. O nome só aparece no mapa (primeiro nome e inicial) se você autorizar.</span></li>
         </ol>
         {dados && dados.regulamento
           ? <a className="mx-btn" href={dados.regulamento} target="_blank" rel="noreferrer">Regulamento completo</a>
@@ -285,16 +285,16 @@ function Achei({ m, dados, onFechar, onPronto, onRegras }) {
                 <small>É o número impresso no cartão. Não digite o código de resgate.</small></label>
             )}
             <label className="mx-campo"><span>WhatsApp (opcional)</span><input value={f.whats} onChange={muda("whats")} inputMode="tel" autoComplete="tel" placeholder="(27) 9…" />
-              <small>Só para a equipe falar com você sobre o prêmio.</small></label>
+              <small>Só para a equipe falar com você sobre o voucher.</small></label>
             <label className="mx-campo"><span>Instagram (opcional)</span><input value={f.instagram} onChange={muda("instagram")} placeholder="@" autoCapitalize="none" /></label>
             <label className="mx-check"><input type="checkbox" checked={f.maior18} onChange={muda("maior18")} /><span>Tenho 18 anos ou mais.</span></label>
             <label className="mx-check"><input type="checkbox" checked={f.regulamento} onChange={muda("regulamento")} />
-              <span>Li e aceito as <button type="button" onClick={onRegras} style={{ background: "none", border: 0, padding: 0, color: "var(--mx-lilas)", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>regras</button>. Meu nome e minha foto servem para confirmar o achado e entregar o prêmio.</span></label>
+              <span>Li e aceito as <button type="button" onClick={onRegras} style={{ background: "none", border: 0, padding: 0, color: "var(--mx-lilas)", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>regras</button>. Meu nome e minha foto servem para confirmar que eu achei o cartão.</span></label>
             <label className="mx-check"><input type="checkbox" checked={f.mostrarNome} onChange={muda("mostrarNome")} /><span>Pode mostrar meu primeiro nome e a inicial no mapa. (opcional)</span></label>
             <label className="mx-check"><input type="checkbox" checked={f.usarImagem} onChange={muda("usarImagem")} /><span>Autorizo a Bentô a usar esta foto nas redes da marca. Posso pedir para tirar quando quiser. (opcional)</span></label>
             {erro && <p className="mx-erro" role="alert">{erro}</p>}
             <button type="submit" className="mx-btn prim" disabled={enviando || lendo}>{enviando ? "Enviando…" : "Confirmar que achei"}</button>
-            <p className="mx-miudo">Recompensa {dados && dados.recompensa}. Vale o primeiro registro confirmado.</p>
+            <p className="mx-miudo">Voucher de {dados && dados.recompensa}. Vale o primeiro registro confirmado.</p>
           </form>
         )}
       </div>

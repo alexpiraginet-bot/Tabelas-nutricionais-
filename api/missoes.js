@@ -250,7 +250,7 @@ async function post(req, res) {
   }
 
   if (body.action === "apagarAchado") {
-    // LGPD: apagar a pedido do participante (ou depois da entrega do prêmio).
+    // LGPD: apagar a pedido do participante (ou depois de usado o voucher).
     const id = String(body.achadoId || "");
     const a = parse(await cmd(["HGET", K_ACHADOS, id]));
     await pipeline([["HDEL", K_ACHADOS, id], ["DEL", kFoto(id)]]);

@@ -84,7 +84,7 @@ function Campanha({ campanha, chave, onSalvo }) {
         {c.ativa ? "No ar no site (mapa e aviso na home)" : "Fora do ar: o site não mostra nada"}</label>
       <div className="mx-linha2">
         <label className="mx-campo"><span>Nome da campanha</span><input value={c.titulo} onChange={(e) => setC({ ...c, titulo: e.target.value })} /></label>
-        <label className="mx-campo"><span>Recompensa</span><input value={c.recompensa} onChange={(e) => setC({ ...c, recompensa: e.target.value })} /></label>
+        <label className="mx-campo"><span>Valor do voucher</span><input value={c.recompensa} onChange={(e) => setC({ ...c, recompensa: e.target.value })} /></label>
         <label className="mx-campo"><span>Link do regulamento</span><input value={c.regulamento} onChange={(e) => setC({ ...c, regulamento: e.target.value })} placeholder="https://" /></label>
       </div>
       <div className="mx-acoes">
