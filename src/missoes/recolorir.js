@@ -42,7 +42,9 @@ export function repintar(dados) {
   for (let p = 0; p < n; p++) if (tipo[p] === 1 && perto[p]) tipo[p] = 0;
   abrir(tipo, w, h, 4);
   abrir(tipo, w, h, 4);
-  const cor = [PALETA.terra, PALETA.rua, PALETA.noite, PALETA.terra, PALETA.mata];
+  // Mata no mesmo tom da terra: em tom próprio, os símbolos de mangue e
+  // brejo do mapa padrão viravam pontilhado.
+  const cor = [PALETA.terra, PALETA.rua, PALETA.noite, PALETA.terra, PALETA.terra];
   for (let p = 0, i = 0; p < n; p++, i += 4) {
     const c = cor[tipo[p]];
     d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
