@@ -84,12 +84,14 @@ const Mapa = forwardRef(function Mapa({ inicio, desenhar, onToque, className = "
     anim.current = requestAnimationFrame(passo);
   }, []);
 
-  // Enquadra um círculo (centro + raio em metros) com folga.
-  const enquadrar = useCallback((centro, raioM, folga = 2.6) => {
+  // Enquadra um círculo (centro + raio em metros) com folga. `subir` (0 a 1)
+  // empurra o círculo para cima, para não ficar atrás de um painel no rodapé.
+  const enquadrar = useCallback((centro, raioM, { folga = 2.6, subir = 0 } = {}) => {
     if (!tam.w || !tam.h) { voar(centro, 16); return; }
-    const alvoPx = Math.min(tam.w, tam.h) / folga;
-    const z = Math.log2((156543.03392 * Math.cos((centro.lat * Math.PI) / 180) * alvoPx) / (raioM * 2));
-    voar(centro, Math.min(17.5, z));
+    const alvoPx = Math.min(tam.w, tam.h * (1 - subir)) / folga;
+    const z = Math.min(17.5, Math.log2((156543.03392 * Math.cos((centro.lat * Math.PI) / 180) * alvoPx) / (raioM * 2)));
+    const c = paraMundo(centro.lat, centro.lng, z);
+    voar(doMundo(c.x, c.y + (tam.h * subir) / 2, z), z);
   }, [tam, voar]);
 
   useImperativeHandle(ref, () => ({ voar, enquadrar, vista: () => vistaRef.current }), [voar, enquadrar]);

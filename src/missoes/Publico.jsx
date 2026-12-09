@@ -36,7 +36,7 @@ export default function Publico() {
   useEffect(() => {
     if (focou.current || !atual || !mapa.current) return;
     focou.current = true;
-    mapa.current.enquadrar(atual.centro, atual.raioM);
+    mapa.current.enquadrar(atual.centro, atual.raioM, { subir: 0.45 });
   }, [atual]);
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export default function Publico() {
   const escolher = (id) => {
     setSel(id);
     const m = missoes.find((x) => x.id === id);
-    if (m && mapa.current) mapa.current.enquadrar(m.centro, m.raioM);
+    if (m && mapa.current) mapa.current.enquadrar(m.centro, m.raioM, { subir: 0.45 });
     try { const u = new URL(location.href); u.searchParams.set("m", id); history.replaceState(null, "", u); } catch { /* */ }
   };
 
