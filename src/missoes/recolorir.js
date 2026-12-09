@@ -12,36 +12,52 @@ export const PALETA = {
   cidade: hex("#8a86cc"), // quarteirões e áreas urbanas
   rua: hex("#d2ccfa"), // ruas
 };
-// Rampa pela luminância do bloco original. Não é monotônica de propósito: no
-// mapa padrão a área urbana (#e0dfdf) é mais escura que a terra (#f2efe9), e
-// aqui ela tem de sair mais clara, como no mapa de referência.
-const RAMPA = [
-  [0.0, PALETA.noite], [0.56, PALETA.noite], [0.7, PALETA.mata], [0.8, PALETA.mata],
-  [0.84, PALETA.cidade], [0.895, PALETA.cidade], [0.915, PALETA.terra], [0.972, PALETA.terra],
-  [0.992, PALETA.rua], [1.01, PALETA.rua],
-];
-const LUT = new Uint8ClampedArray(256 * 3);
-for (let i = 0; i < 256; i++) {
-  const l = i / 255;
-  let k = 0;
-  while (k < RAMPA.length - 2 && RAMPA[k + 1][0] <= l) k++;
-  const [l0, c0] = RAMPA[k], [l1, c1] = RAMPA[k + 1];
-  const t = l1 > l0 ? Math.min(1, Math.max(0, (l - l0) / (l1 - l0))) : 0;
-  for (let c = 0; c < 3; c++) LUT[i * 3 + c] = c0[c] + (c1[c] - c0[c]) * t;
-}
-
+// Estilo "mapa limpo": só mar, terra, ruas e avenidas. Tudo o mais do mapa
+// padrão (nomes, ícones, prédios, contornos, texturas) vira terra lisa.
+//   água            → transparente (aparece o degradê do mar)
+//   avenidas        → azul-noite (as linhas alaranjadas do mapa padrão)
+//   ruas            → lilás claro (as linhas brancas)
+//   matas e parques → um tom de terra mais escuro, para orientar
+//   resto           → terra
+// O contorno branco dos nomes também é branco: uma "abertura" (erosão e
+// dilatação de 1 px) apaga o que é fino como letra e mantém o que é largo como rua.
 export function repintar(dados) {
   const d = dados.data;
-  const [nr, ng, nb] = PALETA.noite;
-  for (let i = 0; i < d.length; i += 4) {
+  const w = dados.width || 256;
+  const h = dados.height || Math.round(d.length / 4 / w);
+  const n = w * h;
+  const tipo = new Uint8Array(n); // 0 terra, 1 rua, 2 avenida, 3 água, 4 mata
+  for (let p = 0, i = 0; p < n; p++, i += 4) {
     const r = d[i], g = d[i + 1], b = d[i + 2];
-    const azul = b - r;
-    if (azul > 24 && b > 150) { d[i + 3] = azul > 40 ? 0 : 255 - ((azul - 24) / 16) * 255; } // água some (borda suave)
-    if (r - b > 60) { d[i] = nr; d[i + 1] = ng; d[i + 2] = nb; continue; } // avenidas
-    const l = (r * 77 + g * 150 + b * 29) >> 8;
-    d[i] = LUT[l * 3]; d[i + 1] = LUT[l * 3 + 1]; d[i + 2] = LUT[l * 3 + 2];
+    if (b - r > 24 && b > 150) tipo[p] = 3;
+    else if (r - b > 60) tipo[p] = 2;
+    else if (r >= 246 && g >= 246 && b >= 240) tipo[p] = 1;
+    else if (g - r > 12 && g - b > 8) tipo[p] = 4;
+  }
+  abrir(tipo, w, h, 1);
+  abrir(tipo, w, h, 2);
+  const cor = [PALETA.terra, PALETA.rua, PALETA.noite, PALETA.terra, PALETA.mata];
+  for (let p = 0, i = 0; p < n; p++, i += 4) {
+    const c = cor[tipo[p]];
+    d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+    d[i + 3] = tipo[p] === 3 ? 0 : 255;
   }
   return dados;
+}
+
+// Abertura morfológica 3×3 do tipo `t`: o que não sobrevive vira terra.
+function abrir(tipo, w, h, t) {
+  const n = w * h;
+  const er = new Uint8Array(n);
+  const em = (x, y) => tipo[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))] === t;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    er[y * w + x] = em(x, y) && em(x - 1, y) && em(x + 1, y) && em(x, y - 1) && em(x, y + 1) ? 1 : 0;
+  }
+  const de = (x, y) => er[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))] === 1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = y * w + x;
+    if (tipo[p] === t && !(de(x, y) || de(x - 1, y) || de(x + 1, y) || de(x, y - 1) || de(x, y + 1))) tipo[p] = 0;
+  }
 }
 
 // Cache dos blocos já repintados (endereço → URL do blob). Limite para não
