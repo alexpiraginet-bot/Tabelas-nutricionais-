@@ -67,6 +67,18 @@ await caso("nome público é o primeiro nome e a inicial", () => {
   assert.equal(primeiroNome("ana maria souza"), "Ana S."); assert.equal(primeiroNome("Bruno"), "Bruno");
 });
 
+await caso("repintura: água some, avenida vira azul-noite, rua e cidade ficam lilás", async () => {
+  const { repintar, PALETA } = await import("../src/missoes/recolorir.js");
+  const px = (r, g, b) => { const d = { data: new Uint8ClampedArray([r, g, b, 255]) }; repintar(d); return [...d.data]; };
+  assert.equal(px(170, 211, 223)[3], 0, "água do OSM fica transparente");
+  assert.deepEqual(px(252, 214, 164).slice(0, 3), PALETA.noite, "avenida primária");
+  assert.deepEqual(px(232, 146, 162).slice(0, 3), PALETA.noite, "rodovia");
+  assert.deepEqual(px(242, 239, 233).slice(0, 3), PALETA.terra, "terra");
+  assert.deepEqual(px(224, 223, 223).slice(0, 3), PALETA.cidade, "área urbana");
+  assert.deepEqual(px(255, 255, 255).slice(0, 3), PALETA.rua, "rua");
+  assert.equal(px(242, 239, 233)[3], 255);
+});
+
 // ---------- API com Redis falso ----------
 const db = new Map();
 const exec = (c) => {

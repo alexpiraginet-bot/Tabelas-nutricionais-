@@ -32,7 +32,7 @@ export default function Painel() {
   const acao = async (corpo) => { await api("POST", { corpo, chave }); await carregar(); };
 
   return (
-    <main className="mx-painel" data-visual="a">
+    <main className="mx-painel">
       <h1>Caça aos vouchers · painel</h1>
       {erro && <p className="mx-erro" role="alert">{erro}</p>}
       {!dados ? <p>Carregando…</p> : (

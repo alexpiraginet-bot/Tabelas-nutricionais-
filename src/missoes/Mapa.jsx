@@ -6,11 +6,15 @@
 // visual de HUD sai melhor com a camada toda nossa. O provedor dos blocos fica
 // em TILES (trocável por env sem mexer no código).
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, forwardRef } from "react";
+import { blocoPintado, jaPintado } from "./recolorir.js";
 
 export const TILES = {
   url: import.meta.env.VITE_MISSOES_TILES || "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   credito: import.meta.env.VITE_MISSOES_TILES_CREDITO || "© OpenStreetMap",
   creditoUrl: "https://www.openstreetmap.org/copyright",
+  // A repintura lê as cores do mapa padrão do OpenStreetMap. Outro provedor
+  // com outras cores: VITE_MISSOES_REPINTAR=0 e o bloco entra com o filtro CSS.
+  repintar: import.meta.env.VITE_MISSOES_REPINTAR !== "0",
   zMin: 3,
   zMax: 19,
 };
@@ -216,12 +220,8 @@ const Mapa = forwardRef(function Mapa({ inicio, desenhar, onToque, className = "
     >
       <div className="mx-fundo" aria-hidden="true">
         <div className="mx-blocos">
-          {blocos.map((b) => (
-            <img key={b.k} src={b.src} alt="" draggable={false} decoding="async"
-              style={{ left: b.left, top: b.top, width: b.size + 0.5, height: b.size + 0.5 }} />
-          ))}
+          {blocos.map((b) => <Bloco key={b.k} src={b.src} style={{ left: b.left, top: b.top, width: b.size + 0.5, height: b.size + 0.5 }} />)}
         </div>
-        <div className="mx-tinta" />
       </div>
       {geo && desenhar && (
         <svg className="mx-camada" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>{desenhar(geo)}</svg>
@@ -237,3 +237,17 @@ const Mapa = forwardRef(function Mapa({ inicio, desenhar, onToque, className = "
 });
 
 export default Mapa;
+
+// Um bloco do mapa já repintado. Enquanto pinta, fica vazio (aparece o mar);
+// se o provedor não deixar ler os pixels, mostra o bloco cru com filtro.
+function Bloco({ src, style }) {
+  const [p, setP] = useState(() => (TILES.repintar ? jaPintado(src) : { cru: true }));
+  useEffect(() => {
+    if (p || !TILES.repintar) return undefined;
+    let vivo = true;
+    blocoPintado(src).then((r) => { if (vivo) setP(r); });
+    return () => { vivo = false; };
+  }, [src, p]);
+  if (!p || p.falhou) return null;
+  return <img src={p.url || src} alt="" draggable={false} decoding="async" className={p.cru ? "mx-cru" : undefined} style={style} />;
+}
