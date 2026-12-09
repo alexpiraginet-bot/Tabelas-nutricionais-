@@ -75,6 +75,7 @@ await caso("repintura: água some, avenida azul-noite, rua lilás, nome e textur
   const liso = (c) => repintar(bloco(() => c));
   assert.equal(px(liso([170, 211, 223]), 7, 7)[3], 0, "água do OSM fica transparente");
   assert.deepEqual(px(liso([252, 214, 164]), 7, 7).slice(0, 3), PALETA.noite, "avenida primária");
+  assert.equal(px(liso([170, 224, 203]), 7, 7)[3], 255, "quadra esportiva não vira mar");
   assert.deepEqual(px(liso([242, 239, 233]), 7, 7).slice(0, 3), PALETA.terra, "terra");
   assert.deepEqual(px(liso([224, 223, 223]), 7, 7).slice(0, 3), PALETA.terra, "área urbana vira terra lisa");
   assert.deepEqual(px(liso([217, 208, 201]), 7, 7).slice(0, 3), PALETA.terra, "prédios viram terra lisa");

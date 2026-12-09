@@ -30,7 +30,7 @@ export function repintar(dados) {
   const escuro = new Uint8Array(n); // letras e ícones
   for (let p = 0, i = 0; p < n; p++, i += 4) {
     const r = d[i], g = d[i + 1], b = d[i + 2];
-    if (b - r > 24 && b > 150) tipo[p] = 3;
+    if (b - r > 24 && b > 150 && b >= g) tipo[p] = 3; // água (quadra esportiva é verde-água: g > b)
     else if (r - b > 60) tipo[p] = 2;
     else if (r >= 246 && g >= 246 && b >= 240) tipo[p] = 1;
     else if (g - r > 12 && g - b > 8) tipo[p] = 4;
