@@ -40,11 +40,11 @@ await caso("editar só o texto não move o círculo; mudar o ponto move", () => 
   assert.notDeepEqual(c.centro, a.centro);
 });
 await caso("o público não recebe ponto exato, número do cartão nem dados de quem achou", () => {
-  const m = montarMissao({ ...PONTO, codinome: "Farol", numeroCartao: "0042", status: "ativa" }, null, { novoId: "m1" }).missao;
+  const m = montarMissao({ ...PONTO, codinome: "Farol", numeroCartao: "BG 987654", status: "ativa" }, null, { novoId: "m1" }).missao;
   const p = missaoPublica({ ...m, achadoPor: "a1", status: "encontrada", achadorPublico: "Ana S." });
   const txt = JSON.stringify(p);
   assert.ok(!("lat" in p) && !("lng" in p) && !("numeroCartao" in p) && !("achadoPor" in p));
-  assert.ok(!txt.includes(String(PONTO.lat)) && !txt.includes("42"));
+  assert.ok(!txt.includes(String(PONTO.lat)) && !txt.includes("987654"));
 });
 await caso("campanha desligada não mostra nada; agendada só conta", () => {
   const agora = 1_000_000;
