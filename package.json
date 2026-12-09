@@ -31,7 +31,8 @@
     "test:ia": "node scripts/test-ia.mjs",
     "test:peptideo": "node scripts/test-peptideo.mjs",
     "test:novo": "node scripts/test-novo.mjs",
-    "cardapio:oficial": "node scripts/cardapio-oficial.mjs"
+    "cardapio:oficial": "node scripts/cardapio-oficial.mjs",
+    "test:missoes": "node scripts/test-missoes.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.109.1",

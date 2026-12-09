@@ -73,6 +73,14 @@
   ],
   "rewrites": [
     {
+      "source": "/missoes",
+      "destination": "/missoes.html"
+    },
+    {
+      "source": "/missoes/:resto*",
+      "destination": "/missoes.html"
+    },
+    {
       "source": "/franqueados",
       "destination": "https://bento-franquiados.vercel.app"
     },

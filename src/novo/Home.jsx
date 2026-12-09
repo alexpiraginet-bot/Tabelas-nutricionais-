@@ -7,11 +7,13 @@
 import { Analytics } from "@vercel/analytics/react";
 import "./novo.css";
 import Novo from "./Novo.jsx";
+import AvisoMissoes from "./AvisoMissoes.jsx";
 
 export default function Home() {
   return (
     <>
       <Novo />
+      <AvisoMissoes />
       <Analytics />
     </>
   );

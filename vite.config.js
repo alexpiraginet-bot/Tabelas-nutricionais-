@@ -28,6 +28,8 @@ export default defineConfig({
         proto: aqui('proto.html'),
         ui: aqui('ui.html'),
         novo: aqui('novo.html'),
+        // caça aos vouchers: mapa público (/missoes) e painel (/missoes/painel)
+        missoes: aqui('missoes.html'),
       },
       output: {
         manualChunks: {
