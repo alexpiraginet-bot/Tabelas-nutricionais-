@@ -33,14 +33,14 @@ a { color: var(--mx-lilas); }
 .mx-blocos { position: absolute; inset: 0; filter: invert(1) hue-rotate(180deg) saturate(.35) brightness(.82) contrast(1.2); }
 .mx-blocos img { position: absolute; max-width: none; pointer-events: none; }
 /* Tinta por cima dos blocos (já invertidos e quase sem cor): a primeira camada
-   pinta tudo de violeta (blend "color" mantém o claro e o escuro do mapa), a
-   segunda escurece as bordas como um HUD. Vale para qualquer provedor claro. */
+   pinta tudo de violeta (blend "color" mantém o claro e o escuro do mapa); a
+   vinheta das bordas fica em .mx-mapa::after, fora do blend. Vale para qualquer provedor claro. */
 .mx-tinta { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(165deg, #b04dff 0%, #7a3cff 45%, #ff4fb8 100%);
   mix-blend-mode: color; opacity: .78; }
-.mx-tinta::after { content: ""; position: absolute; inset: 0;
+.mx-mapa::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: radial-gradient(130% 95% at 50% 42%, transparent 50%, rgba(11, 6, 24, .7) 100%); }
-.mx-camada { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.mx-camada { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: visible; }
 .mx-camada .mx-alvo { pointer-events: auto; cursor: pointer; }
 .mx-zoom { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: grid; gap: 6px; z-index: 3; }
 .mx-zoom button { width: 44px; height: 44px; border: 1px solid var(--mx-linha); background: var(--mx-vidro); backdrop-filter: blur(8px); font-size: 22px; line-height: 1; clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%); cursor: pointer; }
