@@ -67,25 +67,16 @@ await caso("nome público é o primeiro nome e a inicial", () => {
   assert.equal(primeiroNome("ana maria souza"), "Ana S."); assert.equal(primeiroNome("Bruno"), "Bruno");
 });
 
-await caso("repintura: água some, avenida azul-noite, rua lilás, nome e textura viram terra", async () => {
+await caso("repintura: água some, avenida vira azul-noite, rua e cidade ficam lilás", async () => {
   const { repintar, PALETA } = await import("../src/missoes/recolorir.js");
-  const W = 15;
-  const bloco = (pinta) => { const d = new Uint8ClampedArray(W * W * 4); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const c = pinta(x, y); d.set([...c, 255], (y * W + x) * 4); } return { data: d, width: W, height: W }; };
-  const px = (img, x, y) => [...img.data.slice((y * W + x) * 4, (y * W + x) * 4 + 4)];
-  const liso = (c) => repintar(bloco(() => c));
-  assert.equal(px(liso([170, 211, 223]), 7, 7)[3], 0, "água do OSM fica transparente");
-  assert.deepEqual(px(liso([252, 214, 164]), 7, 7).slice(0, 3), PALETA.noite, "avenida primária");
-  assert.equal(px(liso([170, 224, 203]), 7, 7)[3], 255, "quadra esportiva não vira mar");
-  assert.deepEqual(px(liso([242, 239, 233]), 7, 7).slice(0, 3), PALETA.terra, "terra");
-  assert.deepEqual(px(liso([224, 223, 223]), 7, 7).slice(0, 3), PALETA.terra, "área urbana vira terra lisa");
-  assert.deepEqual(px(liso([217, 208, 201]), 7, 7).slice(0, 3), PALETA.terra, "prédios viram terra lisa");
-  assert.deepEqual(px(liso([173, 209, 158]), 7, 7).slice(0, 3), PALETA.terra, "mata no tom da terra");
-  // Rua fina fica; contorno branco colado numa letra escura some.
-  const misto = repintar(bloco((x, y) => (y === 7 ? [255, 255, 255] : x === 2 && y < 4 ? [30, 30, 30] : x === 3 && y < 4 ? [255, 255, 255] : [242, 239, 233])));
-  assert.deepEqual(px(misto, 10, 7).slice(0, 3), PALETA.rua, "rua de 1 px fica");
-  assert.deepEqual(px(misto, 3, 1).slice(0, 3), PALETA.terra, "contorno de letra some");
-  assert.deepEqual(px(misto, 2, 1).slice(0, 3), PALETA.terra, "letra some");
-  assert.deepEqual(px(liso([40, 40, 40]), 7, 7).slice(0, 3), PALETA.terra, "texto escuro some");
+  const px = (r, g, b) => { const d = { data: new Uint8ClampedArray([r, g, b, 255]) }; repintar(d); return [...d.data]; };
+  assert.equal(px(170, 211, 223)[3], 0, "água do OSM fica transparente");
+  assert.equal(px(170, 224, 203)[3], 255, "quadra esportiva não vira mar");
+  assert.deepEqual(px(252, 214, 164).slice(0, 3), PALETA.noite, "avenida primária");
+  assert.deepEqual(px(232, 146, 162).slice(0, 3), PALETA.noite, "rodovia");
+  assert.deepEqual(px(242, 239, 233).slice(0, 3), PALETA.terra, "terra");
+  assert.deepEqual(px(224, 223, 223).slice(0, 3), PALETA.cidade, "área urbana");
+  assert.deepEqual(px(255, 255, 255).slice(0, 3), PALETA.rua, "rua");
 });
 
 // ---------- API com Redis falso ----------
