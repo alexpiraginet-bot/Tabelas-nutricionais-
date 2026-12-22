@@ -157,6 +157,12 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
   // Isso vale para o ORÇAMENTO antigo e para contrato já emitido (snapshot 1).
   // Contrato novo (versão 2) não tem padrão: o que não foi informado não aparece.
   const v2=!!somenteLeitura&&Number(d.versao)>=2;
+  // Pagamento combinado manda na cláusula 4ª inteira: o botão de "Pix integral
+  // −7%" oferecia desconto que ninguém combinou. E contrato quitado não pede Pix.
+  const pagCombinado=v2&&!!d.pagamento;
+  // Só a frase fechada de quitação conta. "Saldo quitado até 7 dias antes" e "ainda
+  // não está quitado" falam de dinheiro devido: na dúvida, o Pix continua na tela.
+  const quitado=pagCombinado&&/\bcontrato está quitado: não há (?:entrada, sinal nem )?saldo a pagar\b/i.test(d.pagamento);
   const fmtNome=d.formatoNome||"Carrinho Bentô";
   const fmtServico=d.servico||(Number(d.promotoras)>0?"estrutura montada no local com equipe":"itens pré-envasados e selados");
   const precoPax=Number(d.preco)>0?Number(d.preco)
@@ -215,11 +221,12 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
       <div className="ct-bar" style={{maxWidth:760,margin:"0 auto 14px",display:"flex",gap:10,flexWrap:"wrap",alignItems:"center"}}>
         <button onClick={()=>window.print()} style={{background:"#C9A86A",border:"none",borderRadius:6,padding:"12px 20px",fontSize:14,fontWeight:700,cursor:"pointer"}}>🖨️ Imprimir / Salvar PDF</button>
         <button onClick={exportICS} style={{background:"transparent",border:"1px solid #C9A86A",borderRadius:6,padding:"12px 16px",fontSize:13,fontWeight:600,color:"#F1ECDD",cursor:"pointer"}}>📅 Agenda (.ics)</button>
-        <button onClick={exportJSON} style={{background:"transparent",border:"1px solid #C9A86A",borderRadius:6,padding:"12px 16px",fontSize:13,fontWeight:600,color:"#F1ECDD",cursor:"pointer"}}>⬇️ Dados (JSON)</button>
+        {/* Botões da equipe: o cliente que assina (versão 2) não vê. */}
+        {v2?null:<><button onClick={exportJSON} style={{background:"transparent",border:"1px solid #C9A86A",borderRadius:6,padding:"12px 16px",fontSize:13,fontWeight:600,color:"#F1ECDD",cursor:"pointer"}}>⬇️ Dados (JSON)</button>
         <button onClick={avisarEquipe} style={{background:"#0F7F42",border:"none",borderRadius:6,padding:"12px 16px",fontSize:13,fontWeight:700,color:"#fff",cursor:"pointer"}}>📣 Avisar equipe</button>
-        <button onClick={enviarControle} style={{background:"#3A4528",border:"none",borderRadius:6,padding:"12px 16px",fontSize:13,fontWeight:700,color:"#F1ECDD",cursor:"pointer"}}>🏭 Enviar p/ Controle Indústria</button>
+        <button onClick={enviarControle} style={{background:"#3A4528",border:"none",borderRadius:6,padding:"12px 16px",fontSize:13,fontWeight:700,color:"#F1ECDD",cursor:"pointer"}}>🏭 Enviar p/ Controle Indústria</button></>}
         <a href="/" style={{color:"#F1ECDD",fontSize:13,textDecoration:"underline"}}>← Voltar ao site</a>
-        <span style={{color:"#D9D2BD",fontSize:11.5,flexBasis:"100%"}}>Uso interno · campos amarelos editáveis. <strong>Fluxo de assinatura:</strong> a Bentô assina primeiro (conferência) e, em seguida, o cliente. Modelo automático — recomendamos validação jurídica.</span>
+        {v2?null:<span style={{color:"#D9D2BD",fontSize:11.5,flexBasis:"100%"}}>Uso interno · campos amarelos editáveis. <strong>Fluxo de assinatura:</strong> a Bentô assina primeiro (conferência) e, em seguida, o cliente. Modelo automático — recomendamos validação jurídica.</span>}
         {/* Registrar daqui mesmo: a equipe já está com o documento na frente, e
             mandá-la ao painel para redigitar seria o erro que já cometemos uma vez.
             O que sobe é o que está na tela — desconto e pagamento inclusive. */}
@@ -333,16 +340,16 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
             </tbody>
           </table>}
           <div style={{marginTop:8,border:"1px solid #C9A86A",borderRadius:6,padding:"10px 12px",fontSize:11,lineHeight:1.7,background:"#FCFAF2"}}>
-            <div style={{fontWeight:700,letterSpacing:"0.04em",marginBottom:3}}>DADOS PARA PAGAMENTO</div>
+            <div style={{fontWeight:700,letterSpacing:"0.04em",marginBottom:3}}>{quitado?"DADOS BANCÁRIOS DA CONTRATADA":"DADOS PARA PAGAMENTO"}</div>
             Titular: <strong>ABB GELATERIA LTDA</strong><br/>
             <strong>Pix (CNPJ):</strong> 61.590.463/0002-26 <span style={{fontWeight:400}}>— filial da CONTRATADA, mesma pessoa jurídica (raiz de CNPJ 61.590.463); o pagamento a esta chave quita a obrigação.</span><br/>
             Banco: <strong>Sicoob</strong> · Agência: <strong>3010</strong> · Conta corrente: <strong>292.558-3</strong>
-            <div className="noprint" style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:9}}>
+            {quitado?null:<><div className="noprint" style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:9}}>
               <button onClick={()=>copyTxt(pixKey,"Chave Pix (CNPJ)")} style={{background:"#C9A86A",border:"none",borderRadius:5,padding:"8px 13px",fontSize:12,fontWeight:700,cursor:"pointer"}}>📋 Copiar chave Pix</button>
               <button onClick={()=>copyTxt(pixCode(),"Pix Copia e Cola")} style={{background:"#3A4528",color:"#F1ECDD",border:"none",borderRadius:5,padding:"8px 13px",fontSize:12,fontWeight:700,cursor:"pointer"}}>📲 Copiar Pix Copia e Cola</button>
-              {antecipadoOk&&<button onClick={()=>copyTxt(pixCodeAmount(integralDesc),"Pix integral com 7% de desconto")} style={{background:"#0F7F42",color:"#fff",border:"none",borderRadius:5,padding:"8px 13px",fontSize:12,fontWeight:700,cursor:"pointer"}}>💸 Copiar Pix integral −7% ({money(integralDesc)})</button>}
+              {antecipadoOk&&!pagCombinado&&<button onClick={()=>copyTxt(pixCodeAmount(integralDesc),"Pix integral com 7% de desconto")} style={{background:"#0F7F42",color:"#fff",border:"none",borderRadius:5,padding:"8px 13px",fontSize:12,fontWeight:700,cursor:"pointer"}}>💸 Copiar Pix integral −7% ({money(integralDesc)})</button>}
             </div>
-            <div className="noprint" style={{fontSize:9.5,color:"#A9831C",marginTop:5}}>O “Pix Copia e Cola” leva titular e chave — cole no app e digite o valor (entrada ou saldo). {antecipadoOk?<>O botão verde já vem com o <strong>valor integral e o 7% de desconto</strong> aplicado.</>:null}</div>
+            <div className="noprint" style={{fontSize:9.5,color:"#A9831C",marginTop:5}}>O “Pix Copia e Cola” leva titular e chave — cole no app e digite o valor {pagCombinado?"combinado acima":"(entrada ou saldo)"}. {antecipadoOk&&!pagCombinado?<>O botão verde já vem com o <strong>valor integral e o 7% de desconto</strong> aplicado.</>:null}</div></>}
           </div>
         </Clause>
         <Clause n="5ª" t="OBRIGAÇÕES DA CONTRATADA">Fornecer os produtos na quantidade e qualidade contratadas, dentro dos padrões sanitários; disponibilizar equipe uniformizada e treinada; montar e desmontar a estrutura; manter os produtos em temperatura adequada durante o serviço.</Clause>
