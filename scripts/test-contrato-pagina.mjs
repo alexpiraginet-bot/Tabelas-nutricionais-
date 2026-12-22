@@ -48,7 +48,11 @@ try {
     assert.match(com(""), /Copiar Pix integral/);
     assert.match(com("Metade agora, metade depois."), /Copiar chave Pix/);
     assert.doesNotMatch(com("Metade agora, metade depois."), /7%/);
-    assert.doesNotMatch(com("Valor já pago. Contrato quitado."), /Copiar|7%|DADOS PARA PAGAMENTO/);
+    // A frase é a do contrato real: quem quer a página sem Pix escreve assim.
+    assert.doesNotMatch(com("Valor total de R$ 1.620,00 já pago. O valor do contrato está quitado: não há entrada, sinal nem saldo a pagar."), /Copiar|7%|DADOS PARA PAGAMENTO/);
+    assert.doesNotMatch(com("O contrato está quitado: não há saldo a pagar."), /Copiar|DADOS PARA PAGAMENTO/);
+    for (const devido of ["50% na assinatura; saldo quitado até 7 dias antes do evento.", "O contrato ainda não está quitado.", "Será considerado quitado após o Pix do saldo."])
+      assert.match(com(devido), /DADOS PARA PAGAMENTO[\s\S]*Copiar chave Pix/, devido);
   });
 
   teste("equipe padrão acompanha o nº de convidados, e a informada vale mais", () => {

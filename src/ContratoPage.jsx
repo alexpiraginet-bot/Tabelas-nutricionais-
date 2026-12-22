@@ -160,7 +160,9 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
   // Pagamento combinado manda na cláusula 4ª inteira: o botão de "Pix integral
   // −7%" oferecia desconto que ninguém combinou. E contrato quitado não pede Pix.
   const pagCombinado=v2&&!!d.pagamento;
-  const quitado=pagCombinado&&/\bquitad[oa]\b/i.test(d.pagamento);
+  // Só a frase fechada de quitação conta. "Saldo quitado até 7 dias antes" e "ainda
+  // não está quitado" falam de dinheiro devido: na dúvida, o Pix continua na tela.
+  const quitado=pagCombinado&&/\bcontrato está quitado: não há (?:entrada, sinal nem )?saldo a pagar\b/i.test(d.pagamento);
   const fmtNome=d.formatoNome||"Carrinho Bentô";
   const fmtServico=d.servico||(Number(d.promotoras)>0?"estrutura montada no local com equipe":"itens pré-envasados e selados");
   const precoPax=Number(d.preco)>0?Number(d.preco)
