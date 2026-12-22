@@ -42,6 +42,15 @@ try {
     assert.match(t, /mínima de \[2 horas\] para montagem; disponibilizar ponto de energia elétrica \[220V\] próximo/);
   });
 
+  teste("equipe padrão acompanha o nº de convidados, e a informada vale mais", () => {
+    const eq = (formato, convidados, promotoras) => detalheDoServico({ formato, promotoras }, { convidados, subtotal: 1 }).promotoras;
+    assert.equal(eq("carrinho", 350), 2);
+    assert.equal(eq("carrinho", 60), 1);
+    assert.equal(eq("balcao", 70), 1);
+    assert.equal(eq("caixa", 40), 0);
+    assert.equal(eq("carrinho", 350, 1), 1);
+  });
+
   teste("personalização sem preço aparece como a combinar, nunca como contratada", () => {
     const pers = ["Potinhos ou rótulos personalizados", "Outra personalização"];
     const t = ler(novo({ formato: "Balcão Bentô", tipo: "Gelatos", preco: 27, potinhos: 84, pers, convidados: 70, subtotal: 1974, campos: {} }));
