@@ -42,6 +42,15 @@ try {
     assert.match(t, /mínima de \[2 horas\] para montagem; disponibilizar ponto de energia elétrica \[220V\] próximo/);
   });
 
+  teste("pagamento combinado não oferece os 7%, e contrato quitado não pede Pix", () => {
+    const daqui90 = new Date(Date.now() + 90 * 864e5).toLocaleDateString("pt-BR");
+    const com = (pagamento) => ler(novo({ formato: "Balcão Bentô", convidados: 60, subtotal: 1620, campos: { data: daqui90, pagamento } }));
+    assert.match(com(""), /Copiar Pix integral/);
+    assert.match(com("Metade agora, metade depois."), /Copiar chave Pix/);
+    assert.doesNotMatch(com("Metade agora, metade depois."), /7%/);
+    assert.doesNotMatch(com("Valor já pago. Contrato quitado."), /Copiar|7%|DADOS PARA PAGAMENTO/);
+  });
+
   teste("equipe padrão acompanha o nº de convidados, e a informada vale mais", () => {
     const eq = (formato, convidados, promotoras) => detalheDoServico({ formato, promotoras }, { convidados, subtotal: 1 }).promotoras;
     assert.equal(eq("carrinho", 350), 2);
@@ -72,7 +81,7 @@ try {
     assert.match(t, /energia elétrica 110V próximo/);
     assert.match(t, /com antecedência suficiente para montagem/);
     assert.doesNotMatch(t, /2 horas|ajuste o desconto/);
-    assert.doesNotMatch(t, /Carrinho|sem atendente|undefined|NaN|\[/);
+    assert.doesNotMatch(t, /Carrinho|sem atendente|undefined|NaN|\[|Avisar equipe|Controle Indústria|Uso interno/);
     assert.doesNotMatch(t, /Entrada \(sinal/);
   });
 
