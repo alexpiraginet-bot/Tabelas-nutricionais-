@@ -314,7 +314,7 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
               <tr><td style={{border:"1px solid #1a1a1a",padding:"7px 10px",fontWeight:700}}>TOTAL</td><td style={{border:"1px solid #1a1a1a",padding:"7px 10px",textAlign:"right",fontWeight:700,whiteSpace:"nowrap"}}>{money(total)}</td></tr>
             </tbody>
           </table>
-          <div className="ct-bar" style={{fontSize:9.5,color:"#A9831C",marginTop:5}}>Para preços negociados, ajuste o <strong>desconto</strong> (em R$) — o total recalcula sozinho. Deixe em 0 se não houver. Some o valor à descrição se preferir percentual.</div>
+          {v2?null:<div className="ct-bar" style={{fontSize:9.5,color:"#A9831C",marginTop:5}}>Para preços negociados, ajuste o <strong>desconto</strong> (em R$) — o total recalcula sozinho. Deixe em 0 se não houver. Some o valor à descrição se preferir percentual.</div>}
         </Clause>
         <Clause n="4ª" t="PAGAMENTO">
           {/* Pagamento ACORDADO com este cliente. O padrão 50/50 serve para a
@@ -346,7 +346,7 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
           </div>
         </Clause>
         <Clause n="5ª" t="OBRIGAÇÕES DA CONTRATADA">Fornecer os produtos na quantidade e qualidade contratadas, dentro dos padrões sanitários; disponibilizar equipe uniformizada e treinada; montar e desmontar a estrutura; manter os produtos em temperatura adequada durante o serviço.</Clause>
-        <Clause n="6ª" t="OBRIGAÇÕES DO CONTRATANTE">Garantir acesso ao local com antecedência mínima de <Ed>{v2?"2 horas":"[2 horas]"}</Ed> para montagem; disponibilizar ponto de energia elétrica {v2&&!d.energia?null:<><Ed campo="energia">{d.energia||"[220V]"}</Ed> </>}próximo ao local de instalação; informar com antecedência alterações de data, local ou número de convidados.</Clause>
+        <Clause n="6ª" t="OBRIGAÇÕES DO CONTRATANTE">Garantir acesso ao local com antecedência {v2?"suficiente":<>mínima de <Ed>[2 horas]</Ed></>} para montagem; disponibilizar ponto de energia elétrica {v2&&!d.energia?null:<><Ed campo="energia">{d.energia||"[220V]"}</Ed> </>}próximo ao local de instalação; informar com antecedência alterações de data, local ou número de convidados.</Clause>
         {/* Cláusulas negociadas com ESTE cliente. Entram numeradas na sequência,
             antes do cancelamento, para não empurrar a numeração das que já
             existem — o contrato assinado precisa manter as referências ("cláusula

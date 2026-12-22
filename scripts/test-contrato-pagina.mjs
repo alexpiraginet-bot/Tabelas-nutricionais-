@@ -42,6 +42,13 @@ try {
     assert.match(t, /mínima de \[2 horas\] para montagem; disponibilizar ponto de energia elétrica \[220V\] próximo/);
   });
 
+  teste("personalização sem preço aparece como a combinar, nunca como contratada", () => {
+    const pers = ["Potinhos ou rótulos personalizados", "Outra personalização"];
+    const t = ler(novo({ formato: "Balcão Bentô", tipo: "Gelatos", preco: 27, potinhos: 84, pers, convidados: 70, subtotal: 1974, campos: {} }));
+    assert.match(t, /Personalização contratada: Potinhos ou rótulos personalizados\./);
+    assert.match(t, /Outra personalizaçãoa combinar/);
+  });
+
   teste("balcão com promotora: formato, horário, equipe, sabores e valores", () => {
     const t = ler(novo({ formato: "Balcão Bentô", tipo: "Gelatos", sabores: 3, rend: "~11 L de gelato · 150 ml/pessoa", promotoras: 1,
       preco: 27, potinhos: 84, logistica: null, logisticaTexto: "inclusa no valor", energia: "110V", pers: ["Potinhos ou rótulos personalizados"],
@@ -54,6 +61,8 @@ try {
     assert.match(t, /Logística \(deslocamento\)inclusa no valor/);
     assert.match(t, /TOTALR\$ 1\.835/);
     assert.match(t, /energia elétrica 110V próximo/);
+    assert.match(t, /com antecedência suficiente para montagem/);
+    assert.doesNotMatch(t, /2 horas|ajuste o desconto/);
     assert.doesNotMatch(t, /Carrinho|sem atendente|undefined|NaN|\[/);
     assert.doesNotMatch(t, /Entrada \(sinal/);
   });
