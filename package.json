@@ -21,7 +21,7 @@
     "lineup:bentole": "node scripts/generate-bentole-lineup.mjs",
     "menu": "node scripts/menu-poster.mjs",
     "test:painel-horarios": "node scripts/check-painel-horarios.mjs",
-    "test:contrato": "node scripts/test-contrato.mjs",
+    "test:contrato": "node scripts/test-contrato.mjs && node scripts/test-contrato-pagina.mjs",
     "test:geocode": "node scripts/test-geocode.mjs",
     "test:eventos": "node scripts/test-eventos.mjs",
     "test:docvalida": "node scripts/test-docvalida.mjs",

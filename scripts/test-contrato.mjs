@@ -104,6 +104,17 @@ ok(r.status===200 && r.body.snapshot.total===1850, 'abre e o total vem CONGELADO
 ok(r.body.snapshot.entrada===925 && r.body.snapshot.saldo===925, 'entrada/saldo congelados (925/925)');
 ok(!('tokenHash' in r.body), 'tokenHash nao vaza para o cliente');
 
+// 3b. o detalhe do serviço entra no snapshot e sobrevive ao ajuste
+let sd = await chamar({method:'POST', auth:'senha-de-teste', body:{
+  acao:'criar', nome:'Festa Teste', convidados:60, subtotal:1320, formato:'carrinho', preco:22, tipo:'Sorvete', horario:'16:00' }});
+let sv = await chamar({query:{t:sd.body.token}});
+const det0 = sv.body.snapshot.detalhe;
+ok(sv.body.snapshot.versao===2 && det0.formatoNome==='Carrinho Bentô' && det0.preco===22 && det0.base===1320 && det0.promotoras===1,
+  'snapshot guarda formato, preço por pessoa e equipe');
+sd = await chamar({method:'POST', auth:'senha-de-teste', body:{acao:'aplicar-ajuste', id:sd.body.id, pagamento:'Integral.', formato:'caixa', detalhe:{preco:1}}});
+sv = await chamar({query:{t:sd.body.token}});
+ok(JSON.stringify(sv.body.snapshot.detalhe)===JSON.stringify(det0), 'ajuste mantém o detalhe e ignora o que vier no corpo');
+
 // 4. token errado
 r = await chamar({query:{t:'token-inventado'}});
 ok(r.status===404, 'token invalido -> 404');

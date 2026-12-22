@@ -26,6 +26,7 @@
 // assinatura por posse do link — muito melhor que hoje, e não é o suficiente
 // para um contrato de valor alto ser incontestável.
 import crypto from "node:crypto";
+import { detalheDoServico, VERSAO_SNAPSHOT } from "../lib/contrato-detalhe.js";
 
 function findKV() {
   let url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -120,8 +121,17 @@ function montaSnapshot(body) {
   // snapshot que o hash cobre. Duas fórmulas para o mesmo número é bug esperando.
   const entrada = Math.round(total / 2);
 
+  const convidados = numero(body.convidados, 0, 100000);
+  // Ajuste e reemissão partem de um snapshot pronto, que já traz `detalhe`:
+  // ele passa pelo mesmo saneamento, com os nomes de campo do detalhe.
+  const origem = body.detalhe && typeof body.detalhe === "object"
+    ? { ...body.detalhe, formato: body.detalhe.formatoNome } : body;
+  const detalhe = detalheDoServico(origem, { convidados, subtotal });
+
   return {
-    versao: 1,
+    // 2 = o contrato traz o detalhe do serviço e a página não usa padrões.
+    // Os emitidos como 1 continuam exibidos como sempre foram.
+    versao: VERSAO_SNAPSHOT,
     // partes
     nome: texto(body.nome, 160),
     doc: texto(body.doc, 32),
@@ -132,7 +142,8 @@ function montaSnapshot(body) {
     data: texto(body.data, 20),
     local: texto(body.local, 240),
     horario: texto(body.horario, 60),
-    convidados: numero(body.convidados, 0, 100000),
+    convidados,
+    ...(detalhe ? { detalhe } : {}),
     // Sabores escolhidos pelo cliente no orçamento. Só entra quando existe:
     // contrato sem escolha continua com o mesmo snapshot (e o mesmo hash) de antes.
     ...(texto(body.saboresEscolha, 600) ? { saboresEscolha: texto(body.saboresEscolha, 600) } : {}),
