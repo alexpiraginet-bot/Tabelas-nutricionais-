@@ -1028,8 +1028,12 @@ async function ctDoLead(ts, el){
         // "Sabores escolhidos" a partir do snapshot.
         saboresEscolha: lead.saboresEscolha || "",
         subtotal: lead.total || 0, desconto: 0,
-        // O contrato da API não tem campo de formato; sem isto, um contrato de
-        // caixa térmica nasceria sem dizer que é caixa térmica.
+        // O que o orçamento calculou vai congelado no contrato: é daqui que a
+        // página de assinatura tira formato, equipe, rendimento e valores.
+        formato: lead.formato || "", tipo: lead.tipo || "", sabores: lead.sabores,
+        rend: lead.rend || "", promotoras: lead.formato ? lead.promotoras : null,
+        logistica: lead.logistica, km: lead.km, loja: lead.loja || "",
+        potinhos: lead.potinhos, carrinho: lead.carrinho, pers: lead.pers || [],
         observacoes: (lead.formato ? "Formato: "+lead.formato+". " : "") + (lead.obs || ""),
         leadTs: lead.ts,
       }) });
@@ -1660,11 +1664,21 @@ var CT_CAMPOS = [
   ["nome","Nome do contratante *"],["doc","CPF / CNPJ"],["email","E-mail"],["zap","WhatsApp"],
   ["data","Data do evento (dd/mm/aaaa)"],["horario","Horário"],["local","Local do evento"],
   ["convidados","Nº de convidados"],["subtotal","Subtotal (R$) *"],["desconto","Desconto (R$)"],
-  ["descMotivo","Motivo do desconto"],["observacoes","Observações"]
+  ["descMotivo","Motivo do desconto"],
+  // Detalhe do serviço: é o que o cliente lê no contrato. Em branco, a página
+  // não afirma nada sobre o campo.
+  ["formato","Formato do evento",[["","Não informar"],["caixa","Caixa térmica"],["balcao","Balcão Bentô"],["carrinho","Carrinho Bentô"]]],
+  ["preco","Preço por pessoa (R$), se não for 27"],["tipo","Produtos (ex.: Gelatos)"],
+  ["saboresEscolha","Sabores escolhidos"],["logisticaTexto","Logística (ex.: inclusa no valor)"],
+  ["duracao","Duração do serviço"],["energia","Tomada (ex.: 110V)"],
+  ["pagamento","Pagamento combinado (em branco = 50% + 50%)"],["observacoes","Observações"]
 ];
 function ctDrawForm(){
   var el = $("#ctForm"); if(!el) return;
+  var est = 'style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px"';
   el.innerHTML = CT_CAMPOS.map(function(c){
+    if(c[2]) return '<label style="display:block"><span class="mono" style="font-size:9px;color:var(--soft);text-transform:uppercase">'+c[1]+'</span>'+
+      '<select id="ct_'+c[0]+'" '+est+'>'+c[2].map(function(o){ return '<option value="'+o[0]+'">'+o[1]+'</option>'; }).join("")+'</select></label>';
     return '<label style="display:block"><span class="mono" style="font-size:9px;color:var(--soft);text-transform:uppercase">'+c[1]+'</span>'+
       '<input id="ct_'+c[0]+'" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px"></label>';
   }).join("");

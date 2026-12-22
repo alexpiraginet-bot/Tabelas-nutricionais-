@@ -9,6 +9,7 @@
 // e aí ninguém saberia dizer o que de fato foi assinado.
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { T, tk } from "./shared.jsx";
+import { dadosDoContrato } from "./contrato-dados.js";
 
 const ContratoPage = lazy(() => import("./ContratoPage.jsx"));
 
@@ -129,7 +130,7 @@ export default function AssinaturaPage({ token }) {
               mesmo — é o formato dele desde sempre. Traduzir aqui, num lugar só,
               evita que o documento exibido mostre um valor e o snapshot afirme
               outro. O teste e2e trava exatamente isso. */}
-          <ContratoPage somenteLeitura data={{ ...dados.snapshot, total: dados.snapshot.subtotal }}
+          <ContratoPage somenteLeitura data={dadosDoContrato(dados.snapshot)}
             assinaturas={{ contratada: dados.assinaturaContratada, contratante: dados.assinatura }} />
         </Suspense>
       )}

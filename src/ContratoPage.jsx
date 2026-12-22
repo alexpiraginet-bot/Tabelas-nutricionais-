@@ -50,9 +50,21 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
         const t=el?el.textContent.trim():"";
         if(t&&!t.startsWith("50% (cinquenta por cento)")) pagamento=t;
       }catch{/* */}
+      // Campos amarelos que viajam para o contrato: só quando a equipe trocou o
+      // texto padrão (o que está entre colchetes ou "a confirmar").
+      const editado=(campo)=>{
+        const el=document.querySelector('[data-campo="'+campo+'"]');
+        const t=el?el.textContent.trim():"";
+        return !t||t.startsWith("[")||t==="a confirmar"?"":t;
+      };
       const r=await fetch("/api/contrato",{method:"POST",
         headers:{"Content-Type":"application/json",Authorization:"Bearer "+chave},
         body:JSON.stringify({acao:"criar",
+          // o detalhe que esta tela mostra é o que o cliente vai ler e assinar
+          formato:fmtNome,servico:fmtServico,preco:precoPax,tipo:d.tipo,sabores:d.sabores,rend:d.rend,
+          promotoras:Number(d.promotoras)||0,logistica:d.logistica,logisticaTexto:editado("logistica"),km:d.km,loja:d.loja,
+          potinhos:d.potinhos,carrinho:d.carrinho,pers:d.pers,persAC:d.persAC,
+          duracao:editado("duracao"),energia:editado("energia"),
           nome:d.nome,doc:d.doc,email:d.email,zap:d.zap,empresa:d.empresa,
           data:d.data,horario:d.hora,local:d.local,convidados:d.convidados,saboresEscolha:d.saboresEscolha||"",
           subtotal, desconto:descV, descMotivo:motivo, observacoes:d.obs, pagamento})});
@@ -141,6 +153,10 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
   // já impresso reabriria com "undefined" no objeto do contrato e "R$ NaN" na
   // tabela de valores — documento assinado que deixa de bater consigo mesmo.
   // Todo contrato antigo é, por definição, o carrinho a R$ 27.
+  //
+  // Isso vale para o ORÇAMENTO antigo e para contrato já emitido (snapshot 1).
+  // Contrato novo (versão 2) não tem padrão: o que não foi informado não aparece.
+  const v2=!!somenteLeitura&&Number(d.versao)>=2;
   const fmtNome=d.formatoNome||"Carrinho Bentô";
   const fmtServico=d.servico||(Number(d.promotoras)>0?"estrutura montada no local com equipe":"itens pré-envasados e selados");
   const precoPax=Number(d.preco)>0?Number(d.preco)
@@ -216,7 +232,7 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
             <div style={{color:"#D9D2BD",fontSize:11,marginTop:6,lineHeight:1.6,maxWidth:620}}>
               Grava o contrato com o texto congelado e devolve o link de assinatura do cliente.
               Vai o que está nesta tela, incluindo o desconto e a cláusula de pagamento se você editou.
-              Os demais campos amarelos servem só para a versão impressa.
+              Duração, energia e logística vão junto se você trocar o texto amarelo. Os demais servem só para a versão impressa.
             </div>
             {regErro&&<div role="alert" style={{color:"#F0C9C9",fontSize:12.5,marginTop:8,lineHeight:1.55,maxWidth:620}}>{regErro}</div>}
           </div>
@@ -261,18 +277,22 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
           <strong>CONTRATADA:</strong> ABB GELATERIA LTDA (nome fantasia <strong>Bentô Gelateria</strong>), CNPJ 61.590.463/0001-45, com sede na R. Joaquim Lírio, 455, Quiosque 02, Praia do Canto, Vitória — ES, CEP 29.055-460, WhatsApp (27) 99915-9995, e-mail bentogelateria@gmail.com.<br/>
           <strong>CONTRATANTE:</strong> {d.nome}, CPF/CNPJ {d.doc}{d.empresa?<> , representando <strong>{d.empresa}</strong></>:null}, e-mail {d.email}, WhatsApp {d.zap}.
         </div>
-        <Clause n="1ª" t="OBJETO">Prestação de serviço de gelateria para evento, no formato <strong>{fmtNome}</strong> ({fmtServico}), incluindo estrutura, produtos e equipe, a realizar-se em <strong>{d.data}</strong>{d.hora?<> com início previsto às <strong>{d.hora}</strong></>:null}, no endereço <strong>{d.local}</strong>, para aproximadamente <strong>{d.convidados} convidados</strong>.</Clause>
+        <Clause n="1ª" t="OBJETO">Prestação de serviço de gelateria para evento, {v2&&!d.formatoNome?null:<>no formato <strong>{fmtNome}</strong>{v2&&!d.servico?null:<> ({fmtServico})</>}, </>}incluindo estrutura, produtos e equipe, a realizar-se em <strong>{d.data}</strong>{d.hora?<> com início previsto às <strong>{d.hora}</strong></>:null}, no endereço <strong>{d.local}</strong>, para aproximadamente <strong>{d.convidados} convidados</strong>.</Clause>
         <Clause n="2ª" t="DETALHAMENTO DO SERVIÇO">
-          Produtos: <strong>{d.tipo}</strong>, com até <strong>{d.sabores} sabores</strong> ({d.rend}).{d.saboresEscolha?<> Sabores escolhidos: <strong>{d.saboresEscolha}</strong>.</>:null} Equipe: {Number(d.promotoras)>0
+          {v2
+            ?(d.tipo?<>Produtos: <strong>{d.tipo}</strong>{d.sabores?<>, com até <strong>{d.sabores} sabores</strong></>:null}{d.rend?<> ({d.rend})</>:null}.</>:null)
+            :<>Produtos: <strong>{d.tipo}</strong>, com até <strong>{d.sabores} sabores</strong> ({d.rend}).</>}{d.saboresEscolha?<> Sabores escolhidos: <strong>{d.saboresEscolha}</strong>.</>:null}{v2&&d.promotoras==null?null:<> Equipe: {Number(d.promotoras)>0
             ?<><strong>{d.promotoras} promotora{d.promotoras>1?"s":""}</strong> uniformizada{d.promotoras>1?"s":""} e treinada{d.promotoras>1?"s":""}</>
-            :<><strong>sem atendente no local</strong> — os produtos são entregues pré-envasados e selados</>}. {d.pers&&d.pers.length>0?<>Personalização contratada: <strong>{d.pers.join(", ")}</strong>. </>:null}
-          Duração do serviço: <Ed>[definir horário de início e término]</Ed>.
+            :<><strong>sem atendente no local</strong> — os produtos são entregues pré-envasados e selados</>}.</>} {d.pers&&d.pers.length>0?<>Personalização contratada: <strong>{d.pers.join(", ")}</strong>. </>:null}
+          {v2&&!d.duracao?null:<>Duração do serviço: <Ed campo="duracao">{d.duracao||"[definir horário de início e término]"}</Ed>.</>}
         </Clause>
         <Clause n="3ª" t="VALORES">
           <table style={{width:"100%",borderCollapse:"collapse",marginTop:6,fontSize:11}}>
             <tbody>
-              {[["Serviço de gelateria — "+fmtNome+" (R$ "+precoPax+" × "+d.convidados+" convidados)",money(d.base)],
-                d.logistica!=null?["Logística — ~"+d.km+" km · referência Bentô "+d.loja+" (ida e volta)",money(d.logistica)]:["Logística (deslocamento)","a confirmar"],
+              {[v2&&!(d.preco>0&&d.base>0)
+                  ?["Serviço de gelateria"+(d.formatoNome?" — "+d.formatoNome:""),money(subtotal-(d.logistica||0)-(d.potinhos||0)-(d.carrinho||0))]
+                  :["Serviço de gelateria — "+fmtNome+" (R$ "+precoPax+" × "+d.convidados+" convidados)",money(d.base)],
+                d.logisticaTexto?["Logística (deslocamento)",d.logisticaTexto]:d.logistica!=null?[v2&&!(d.km>0)?"Logística (deslocamento)":"Logística — ~"+d.km+" km · referência Bentô "+d.loja+" (ida e volta)",money(d.logistica)]:["Logística (deslocamento)",somenteLeitura?"a confirmar":<Ed campo="logistica">a confirmar</Ed>],
                 d.potinhos>0?["Potinhos ou rótulos personalizados (2 por pessoa)",money(d.potinhos)]:null,
                 d.carrinho>0?["Personalização da estrutura",money(d.carrinho)]:null,
                 d.persAC&&d.persAC.length>0?[d.persAC.join(", "),"a combinar"]:null,
@@ -294,7 +314,7 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
               <tr><td style={{border:"1px solid #1a1a1a",padding:"7px 10px",fontWeight:700}}>TOTAL</td><td style={{border:"1px solid #1a1a1a",padding:"7px 10px",textAlign:"right",fontWeight:700,whiteSpace:"nowrap"}}>{money(total)}</td></tr>
             </tbody>
           </table>
-          <div className="ct-bar" style={{fontSize:9.5,color:"#A9831C",marginTop:5}}>Para preços negociados, ajuste o <strong>desconto</strong> (em R$) — o total recalcula sozinho. Deixe em 0 se não houver. Some o valor à descrição se preferir percentual.</div>
+          {v2?null:<div className="ct-bar" style={{fontSize:9.5,color:"#A9831C",marginTop:5}}>Para preços negociados, ajuste o <strong>desconto</strong> (em R$) — o total recalcula sozinho. Deixe em 0 se não houver. Some o valor à descrição se preferir percentual.</div>}
         </Clause>
         <Clause n="4ª" t="PAGAMENTO">
           {/* Pagamento ACORDADO com este cliente. O padrão 50/50 serve para a
@@ -326,7 +346,7 @@ export default function ContratoPage({data:d,somenteLeitura,assinaturas}){
           </div>
         </Clause>
         <Clause n="5ª" t="OBRIGAÇÕES DA CONTRATADA">Fornecer os produtos na quantidade e qualidade contratadas, dentro dos padrões sanitários; disponibilizar equipe uniformizada e treinada; montar e desmontar a estrutura; manter os produtos em temperatura adequada durante o serviço.</Clause>
-        <Clause n="6ª" t="OBRIGAÇÕES DO CONTRATANTE">Garantir acesso ao local com antecedência mínima de <Ed>[2 horas]</Ed> para montagem; disponibilizar ponto de energia elétrica <Ed>[220V]</Ed> próximo ao local de instalação; informar com antecedência alterações de data, local ou número de convidados.</Clause>
+        <Clause n="6ª" t="OBRIGAÇÕES DO CONTRATANTE">Garantir acesso ao local com antecedência {v2?"suficiente":<>mínima de <Ed>[2 horas]</Ed></>} para montagem; disponibilizar ponto de energia elétrica {v2&&!d.energia?null:<><Ed campo="energia">{d.energia||"[220V]"}</Ed> </>}próximo ao local de instalação; informar com antecedência alterações de data, local ou número de convidados.</Clause>
         {/* Cláusulas negociadas com ESTE cliente. Entram numeradas na sequência,
             antes do cancelamento, para não empurrar a numeração das que já
             existem — o contrato assinado precisa manter as referências ("cláusula
