@@ -22,7 +22,7 @@ import { pedidoAgora, linhaLoja } from "./pedido-agora.js";
 import COPIA from "./cardapio-oficial.json";
 
 const REAIS = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-const reais = (centavos) => REAIS.format(centavos / 100);
+export const reais = (centavos) => REAIS.format(centavos / 100);
 const QUANDO = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const FOTO_DA_COPIA = new Map(COPIA.categorias.flatMap((c) => c.itens.map((i) => [i.id, i.foto])));
 const semMovimento = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
@@ -34,16 +34,18 @@ function valido(d) {
       && c.itens.every((i) => i && typeof i.nome === "string" && Number.isInteger(i.centavos) && i.centavos > 0));
 }
 
-function useCardapio() {
+/* `ligado`: quem mora no meio da página (Shakes.jsx) só consulta ao chegar perto. */
+export function useCardapio(ligado = true) {
   const [dados, setDados] = useState(COPIA);
   useEffect(() => {
+    if (!ligado) return;
     let vivo = true;
     fetch("/api/cardapio", { headers: { Accept: "application/json" } })
       .then((r) => (r.ok && /json/.test(r.headers.get("content-type") || "") ? r.json() : null))
       .then((d) => { if (vivo && valido(d)) setDados(d); })
       .catch(() => { /* fica a cópia conferida */ });
     return () => { vivo = false; };
-  }, []);
+  }, [ligado]);
   return dados;
 }
 

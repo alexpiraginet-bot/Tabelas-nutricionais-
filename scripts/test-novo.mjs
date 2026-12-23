@@ -16,6 +16,8 @@ import { hojeSP, dataOk, convidadosOk, formatosPara, formatoSugerido, estimativa
 import { WELLPRO } from "../src/novo/wellpro.js";
 import { EV_PRECO_PESSOA, EV_MIN, calcEvento } from "../src/eventos-regras.js";
 import { ZAP } from "../src/ia/catalogo.js";
+import { VITRINE, montarVitrine, distancia, indice, paradaDo, liquidoDa } from "../src/novo/shakes.js";
+import { SHAKES } from "../src/data.js";
 
 let n = 0;
 const caso = (nome, fn) => { fn(); n++; console.log(`  ok  ${nome}`); };
@@ -292,8 +294,72 @@ caso("wellpro: 7 check-ins; link do app só existe se for https de verdade", () 
   assert.equal(WELLPRO.checkins, 7);
   assert.ok(WELLPRO.url === null || /^https:\/\/[^\s]+$/.test(WELLPRO.url));
 });
+/* ---------- shakes ---------- */
+const COPIA_CARDAPIO = JSON.parse(fs.readFileSync(new URL("../src/novo/cardapio-oficial.json", import.meta.url), "utf8"));
+const base = (name, price, extra = {}) => ({ name, price: String(price), order: 0, show_in: tudo, ...extra });
+const grupoBase = (items, extra = {}) => ({ name: "BASE", is_flavor: false, flavor_pricing: "soma", min: 1, max: 1, show_in: tudo, items, ...extra });
+const umShake = (extra) => resumirCatalogo([{ name: "SHAKES", open: true, order: 0, show_in: tudo, products: [{ id: "s", name: "Shake", price: 33.9, order: 0, show_in: tudo, ...extra }] }]).categorias[0].itens[0];
+caso("shakes: a base sai do pedido com o acréscimo em centavos, da inclusa para a mais cara", () => {
+  const it = umShake({ complements: [grupoBase([base("LEITE INTEGRAL 150ml", 2, { order: 1 }), base("LEITE AMÊNDOAS 150ml", 5, { order: 2 }), base("ÁGUA 150ml", 0, { order: 3 }), base("Escondida", 1, { show_in: { app: false } })])] });
+  assert.deepEqual(it.bases, [{ nome: "Água", centavos: 0 }, { nome: "Leite integral", centavos: 200 }, { nome: "Leite amêndoas", centavos: 500 }]);
+  assert.equal(it.centavos, 3390); assert.equal(it.aPartir, undefined);
+  // Só vale como base a escolha única e obrigatória: "adicionais" não é base.
+  assert.equal(umShake({ complements: [grupoBase([base("Whey", 9.9)], { min: 0, max: 2 })] }).bases, undefined);
+  assert.equal(umShake({ complements: [grupoBase([base("Para viagem", 5.5)], { name: "Para viagem" })] }).bases, undefined);
+});
+caso("shakes: whey obrigatório que soma ao preço vira 'a partir de'; kit de sabores a R$ 0 não", () => {
+  const whey = (ps, min = 1) => umShake({ complements: [{ name: "Proteinas", is_flavor: true, flavor_pricing: "soma", min, max: 2, show_in: tudo, items: ps.map((p, i) => sabor(`w${i}`, p)) }] });
+  assert.deepEqual([whey([0, 5, 3]).centavos, whey([0, 5, 3]).aPartir], [3390, true]);
+  assert.deepEqual([whey([2, 5]).centavos, whey([2, 5]).aPartir], [3590, true]);
+  assert.equal(whey([0, 0]).aPartir, undefined);
+  assert.equal(whey([0, 5], 0).aPartir, undefined, "opcional não muda o preço do item");
+});
+caso("shakes: a vitrine casa com o cardápio (id, nome e preço); item fora do pedido sai", () => {
+  const v = montarVitrine(COPIA_CARDAPIO), itens = COPIA_CARDAPIO.categorias.flatMap((c) => c.itens);
+  assert.equal(v.length, VITRINE.length, "sabor da vitrine sem item na cópia do cardápio");
+  for (const x of v) {
+    const it = itens.find((i) => i.id === x.item);
+    assert.ok(it.nome.endsWith(x.nome), `${it.nome} ≠ ${x.nome}`);
+    assert.ok(x.bases.length >= 2);
+    // Um "a partir de" só, lido do pedido: o menor da linha com a base mais barata.
+    assert.equal(x.centavos, v[0].centavos);
+    if (!x.precoDaLinha) assert.ok(it.centavos + Math.min(...it.bases.map((b) => b.centavos)) >= x.centavos, x.nome);
+    assert.ok(x.bases.every((b) => !("centavos" in b) && !("acrescimo" in b)), "acréscimo de base não vai para a tela");
+  }
+  assert.equal(v[0].centavos, 3390, "o preço da linha mudou no pedido: confira com o dono antes de atualizar aqui");
+  const sem = { categorias: COPIA_CARDAPIO.categorias.map((c) => ({ ...c, itens: c.itens.filter((i) => i.id !== VITRINE[0].item) })) };
+  assert.deepEqual(montarVitrine(sem).map((x) => x.id), VITRINE.slice(1).map((x) => x.id));
+  assert.deepEqual(montarVitrine(null), []);
+});
+caso("shakes: caloria e proteína só com ficha, e a da base certa", () => {
+  for (const x of montarVitrine(COPIA_CARDAPIO)) {
+    const f = SHAKES.find((s) => s.id === x.ficha);
+    if (!x.ficha) { assert.ok(x.bases.every((b) => !("kcal" in b) && !("proteina" in b)), x.nome); assert.equal(x.alergicos, null); continue; }
+    assert.ok(f, `ficha ${x.ficha} não existe`); assert.match(x.alergicos, /LEITE/);
+    for (const b of x.bases) { const r = f.nutrition.find((l) => l.liquid === b.nome); assert.deepEqual([b.kcal, b.proteina], [r.kcal, r.prot], `${x.nome} com ${b.nome}`); }
+  }
+  // O Choco Power da ficha é outra receita (cacau 100%): não empresta a tabela.
+  assert.equal(VITRINE.find((x) => x.id === "creamy-chocolate").ficha, null);
+  assert.deepEqual(["ÁGUA 150ml", "Leite amêndoas", "Leite A2 integral", "Suco"].map(liquidoDa), ["Água", "Leite de amêndoas", "Leite integral", null]);
+});
+caso("shakes: a volta fecha no caminho curto e o arrasto anda no máximo um sabor", () => {
+  assert.deepEqual([distancia(0, 3, 4), distancia(3, 0, 4), distancia(1, 0, 4), distancia(0, 0, 4)], [1, -1, 1, 0]);
+  assert.deepEqual([indice(-1, 4), indice(4, 4), indice(2.4, 4)], [3, 0, 2]);
+  assert.equal(paradaDo(.2, 0, 0), 0); assert.equal(paradaDo(.6, 0, 0), 1); assert.equal(paradaDo(.2, 0, .004), 1);
+  assert.equal(paradaDo(2.7, 0, .01), 1); assert.equal(paradaDo(-.3, 0, -.004), -1);
+});
+caso("shakes: vêm logo depois dos picolés, com toda imagem no lugar e texto legível no fundo", () => {
+  const novo = fs.readFileSync(new URL("../src/novo/Novo.jsx", import.meta.url), "utf8");
+  assert.match(novo, /const ORDEM_PAGINA = \[[^\]]*"bentole", "shakes",/);
+  const lum = (c) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  for (const x of VITRINE) {
+    for (const arq of [x.id, `${x.id}-textura`, ...x.pecas.map((p) => p[0]), ...x.perto.map((p) => `${p}-perto`)]) assert.ok(fs.existsSync(new URL(`../public/novo/shakes/${arq}.webp`, import.meta.url)), arq);
+    const [a, b] = [lum(x.fundo), lum(x.tinta)]; assert.ok((a + .05) / (b + .05) >= 7, `${x.nome}: contraste ${((a + .05) / (b + .05)).toFixed(1)}`);
+  }
+});
+
 caso("telas novas não trazem o item que saiu do site nem citam IA", () => {
-  for (const f of ["reservas.js", "Reservas.jsx", "evento-passos.js", "Evento.jsx", "wellpro.js", "WellPro.jsx"]) {
+  for (const f of ["shakes.js", "Shakes.jsx", "reservas.js", "Reservas.jsx", "evento-passos.js", "Evento.jsx", "wellpro.js", "WellPro.jsx"]) {
     const t = fs.readFileSync(new URL(`../src/novo/${f}`, import.meta.url), "utf8");
     assert.ok(!/magn[eé]sio|inositol|relief/i.test(t), f);
     // "IA" só em maiúsculas: o caminho de import "../ia/catalogo.js" não é menção.

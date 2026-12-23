@@ -269,6 +269,32 @@ abria "cardápio" para pedir se perdia ali.
   domingo**, fuso de São Paulo) só diz quando abre. Sem resposta, não afirma.
 - `npm run test:novo` trava tudo isso e o quiz de sabor (`src/novo/quiz.js`).
 
+## Shakes (site novo)
+
+Vitrine arrastável em tela cheia, logo depois dos picolés, pedida pelo dono em
+23/12/2026 a partir de um vídeo de referência (fundo que muda de cor, palavra
+gigante atrás do copo, frutas soltas, "monte o seu").
+
+- `src/novo/shakes.js` diz **quais** sabores e com que cor, palavra e fruta.
+  Preço e bases vêm do cardápio do pedido (campo `bases` em
+  `lib/cardapio-oficial.js`), casados pelo id do item no totem: item que sai do
+  pedido sai da vitrine. Trocou o item no totem (id novo)? Atualize o `item`.
+- Preço só como "a partir de", sem o acréscimo de cada base: pedido do dono
+  ("a partir de 33,90", "todos"). É um valor só para a linha, lido do pedido; o
+  Creamy Chocolate custa menos lá (R$ 27,90) e mostra o da linha mesmo assim
+  (`precoDaLinha`), por decisão dele.
+- Caloria e proteína só com ficha em `SHAKES`, na base escolhida. **Framboesa
+  Duo e Creamy Chocolate não têm ficha**: ficam sem número e com "confirme com a
+  equipe" nos alérgicos. O "Choco Power" da ficha é outra receita (cacau 100%).
+- Uma posição contínua (`p`, em `Shakes.jsx`) comanda fundo, palavra, copo,
+  frutas e texto. É gesto de quem usa: não desliga com "Reduzir Movimento"; só
+  o balanço das frutas paradas desliga. O corte de três colunas é 1200px, igual
+  no JS (`LARGO`) e no `novo.css`.
+- Imagens em `public/novo/shakes/`: copos recortados das fotos do dono (a tampa
+  tem transparência real; trocar por foto nova exige recorte igual, 820×1400,
+  base do copo na linha 1388), frutas e chocolates gerados sem marca nem copo.
+  Os copos ainda trazem a assinatura antiga "Functional Nutrition".
+
 ## Pré-reservas, evento em 3 passos e WellPro (site novo)
 
 Três blocos do site novo pedidos pelo dono em 03/12/2026. Cada um tem um
@@ -444,7 +470,7 @@ npm run test:home-banners  # trava a sincronia da lista de banners
 npm run test:eventos       # trava preço, faixa e equipe dos três formatos
 npm run test:geocode       # trava a decisão de dentro/fora do ES e o User-Agent
 npm run test:ia            # trava a Bentô IA: cards só com id real, alegações, evento, entrega
-npm run test:novo          # trava cardápio oficial, "dá para pedir agora", quiz, pré-reservas e evento em 3 passos
+npm run test:novo          # trava cardápio oficial, "dá para pedir agora", quiz, pré-reservas, evento em 3 passos e shakes
 npm run test:seo           # trava JSON-LD das lojas, a página de busca local e os textos que contam ou listam lojas
 npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de rede até o totem)
 ```
@@ -470,6 +496,9 @@ npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de r
 - O `CARDAPIO` de `src/modals.jsx` está com preços diferentes dos do pedido. O
   link `/?cardapio` já abre o oficial; o antigo ainda aparece para quem abre o
   cardápio de dentro da home clássica (`/?classico`).
+- Shakes: ficha técnica do Framboesa Duo e do Creamy Chocolate; o cadastro do
+  totem diz "25g proteína" nos de fruta e a ficha dá de 21,1 a 28,6 g conforme a
+  base; a ficha do Açaí com Banana é de um item que o pedido não vende mais.
 - Pré-reservas e WellPro estão no ar com dado sem confirmação (selo "Prévia",
   kits de Aperol "cerca de", WellPro sem link): fechar em `reservas.js` e
   `wellpro.js` quando o dono mandar.
