@@ -311,7 +311,7 @@ export default function TrabalhePage() {
           </div>
         </div>
         <p className="fb" style={{ textAlign: "center", fontSize: 10.5, color: T.inkSoft, marginTop: 14, lineHeight: 1.5 }}>
-          Bentô Gelatos · ABB Gelateria Ltda · Vitória–ES — lojas em Jardim Camburi e Praia do Canto.
+          Bentô Gelatos · ABB Gelateria Ltda · Vitória–ES — lojas em Jardim Camburi, Praia do Canto e Shopping Vitória.
         </p>
       </div>
     </div>

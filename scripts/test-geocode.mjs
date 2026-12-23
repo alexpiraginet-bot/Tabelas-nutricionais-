@@ -64,6 +64,20 @@ await caso("endereço no ES devolve km e loja de referência", async () => {
   assert.ok(r.loja, "não disse de qual loja mediu");
 });
 
+await caso("a logística sai de loja com operação: evento no Shopping Vitória mede da Praia do Canto, não do ponto do shopping", async () => {
+  // O ponto do shopping (LOJAS, ponto: true) é balcão. Medir a partir dele daria
+  // ~0 km a um evento no próprio shopping e zeraria a logística.
+  const { LOJAS, LOJAS_OPERACAO } = await import("../src/lojas.js");
+  const ponto = LOJAS.find((l) => l.ponto);
+  assert.ok(ponto, "LOJAS não tem mais o ponto do shopping: reveja este caso");
+  assert.ok(!LOJAS_OPERACAO.some((l) => l.ponto), "ponto de venda entrou em LOJAS_OPERACAO");
+  RESPOSTAS = [[lugar("Shopping Vitória, Enseada do Suá, Vitória", "Espírito Santo", "building", ponto.lat, ponto.lng)]];
+  const r = await chamar("Shopping Vitória");
+  assert.equal(r.ok, true);
+  assert.equal(r.loja, "Praia do Canto", "mediu a partir de " + r.loja);
+  assert.ok(r.km >= 1, "mediu " + r.km + " km: saiu de dentro do shopping");
+});
+
 await caso("mede do lugar que a pessoa quis dizer, não do candidato mais perto de uma loja", async () => {
   // Cachoeiro no topo + uma rua em Vitória na mesma lista. Pegar "a mais perto"
   // devolveria ~1 km e cobraria deslocamento de bairro por um evento a 140 km.

@@ -9,7 +9,7 @@
    inventada de produto que ninguém viu vira promessa. */
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
-import { LOJAS } from "../lojas.js";
+import { LOJAS_OPERACAO } from "../lojas.js";
 import { tk } from "../shared.jsx";
 import { RESERVAS, ITENS_RESERVA, precoReserva, dataMinima, temAlcool, podeReservar, linkReserva } from "./reservas.js";
 
@@ -74,7 +74,7 @@ export default function Reservas() {
               <fieldset className="n-res-campo">
                 <legend>Loja de retirada</legend>
                 <div className="n-res-lojas">
-                  {LOJAS.map((l) => (
+                  {LOJAS_OPERACAO.map((l) => (
                     <button key={l.id} type="button" className={loja === l.id ? "is-marcado" : ""} aria-pressed={loja === l.id} onClick={() => setLoja((v) => (v === l.id ? "" : l.id))}>{l.nome}</button>
                   ))}
                 </div>

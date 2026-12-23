@@ -11,7 +11,7 @@
 // peso, sabores, prazo. Com `confirmado: false` a seção mostra o aviso de
 // prévia; trocar para true é o "pode ir ao ar". Módulo sem JSX: o teste importa.
 import { ZAP } from "../ia/catalogo.js";
-import { LOJAS } from "../lojas.js";
+import { LOJAS_OPERACAO } from "../lojas.js";
 
 export const RESERVAS = {
   ativa: true,        // some a seção sem deploy de código novo: false
@@ -71,7 +71,7 @@ export function podeReservar({ itens, maior, data, agora = new Date() }) {
 }
 
 export function mensagemReserva({ itens, loja, data }) {
-  const lj = LOJAS.find((l) => l.id === loja);
+  const lj = LOJAS_OPERACAO.find((l) => l.id === loja); // encomenda não se retira no ponto do shopping
   const linhas = ["*Pré-reserva de fim de ano*", "Olá! Quero reservar:"];
   for (const i of escolhidos(itens)) linhas.push(`• ${i.nome} (${i.variante}) · ${precoReserva(i)}`);
   linhas.push(`*Retirada:* ${lj ? lj.nome : "loja a combinar"}${dataBR(data) ? ` · ${dataBR(data)}` : " · data a combinar"}`);

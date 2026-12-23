@@ -292,6 +292,32 @@ arquivo de regras sem JSX, e é só nele que se mexe em preço, prazo ou link.
 - Teste de envio de lead é com a rota simulada no navegador: a prévia da Vercel
   grava no banco de verdade e avisa o dono no Telegram.
 
+## Lojas e o ponto do Shopping Vitória
+
+`src/lojas.js` é a fonte única. Desde 23/12/2026 são três: Praia do Canto,
+Jardim Camburi e **Shopping Vitória** (piso 2, em frente à Bio Mundo). O dono
+divulga o ponto do shopping como terceira loja, mas ele é **só balcão**
+(`ponto: true`): no totem é a loja `biomundo`, sem pedido online.
+
+- **`LOJAS`** (as três) é para mostrar: listas de lojas, mapa, "aberta agora",
+  card e texto da Bentô IA, JSON-LD, `llms.txt`, página de busca local.
+- **`LOJAS_OPERACAO`** (sem o ponto) é para o que só loja de verdade faz:
+  base da logística de evento (`api/geo.js`), retirada de pré-reserva e
+  entrega (`entregaPorLoja`, e o universo de "a entrega…" no filtro da IA).
+  Usar `LOJAS` ali manda a equipe de evento sair do shopping (logística zero
+  para quem está perto) e faz toda frase genérica de entrega ser cortada.
+- O horário do ponto no texto é o que o dono escreveu ("horário do shopping",
+  domingo 13h–21h). Para o "aberta agora", `dias` usa o horário de lojas do site
+  do shopping (10h–22h), e **`excecoes`** (data → horário ou `null`) cobre o
+  horário especial de fim de ano. `diasVigentes()` aplica a data por cima da
+  semana, inclusive por cima do painel. Serve para qualquer loja.
+- Texto escrito à mão que conta ou lista lojas (descrição da home, Bytes, "Onde
+  compro?", prompt da IA) é travado por `npm run test:seo`. O `llms.txt` e a
+  página de busca local contam a partir de `LOJAS`.
+- No filtro da IA, sujeito genérico de **status** ("as lojas", "nenhuma loja",
+  "a outra") são as três; com três, "a outra" vale só se valer para as duas que
+  sobram e "metade das lojas" nunca confere.
+
 ## Config editável (`/api/site-config`)
 
 Documento no Redis (`site:config`) editado na aba **🎛️ Site** do painel: horário das
@@ -404,10 +430,20 @@ npm run test:eventos       # trava preço, faixa e equipe dos três formatos
 npm run test:geocode       # trava a decisão de dentro/fora do ES e o User-Agent
 npm run test:ia            # trava a Bentô IA: cards só com id real, alegações, evento, entrega
 npm run test:novo          # trava cardápio oficial, "dá para pedir agora", quiz, pré-reservas e evento em 3 passos
+npm run test:seo           # trava JSON-LD das lojas, a página de busca local e os textos que contam ou listam lojas
 npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de rede até o totem)
 ```
 
 ## Pendências conhecidas
+
+- Feriado: só o ponto do Shopping Vitória tem data de exceção (as do shopping
+  para o fim de 2026). Praia do Canto e Jardim Camburi seguem no horário da
+  semana em 24, 25 e 31/12 e 01/01; o dono precisa dizer o horário dessas datas
+  para entrar em `excecoes`. A home nova não lê o horário do painel.
+- Sábado de Jardim Camburi: site 12h–20h, totem 11h–19h, Google 12h–19h. Sem
+  resposta do dono; por isso a loja segue sem horário no JSON-LD.
+- Não há ficha da Bentô no Google para o ponto do shopping: o mapa usa o
+  endereço do shopping e a coordenada da ficha da Bio Mundo.
 
 - Totem deve expor `horario: {abre, fecha}`; enquanto não expõe, 11h–20h está fixo
   em `src/lojas.js` (`JANELA_ENTREGA_PADRAO`) como padrão — site e Bentô IA leem dali.

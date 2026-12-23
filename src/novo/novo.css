@@ -457,7 +457,10 @@ a.n-tile:hover .n-tile-rotulo svg { transform: rotate(45deg); background: var(--
 @keyframes n-conta { from { transform: scale(.3); opacity: 0; } }
 
 /* ====================== LOJAS ====================== */
-.n-lojas { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+/* Foto + três lojas (Shopping Vitória entrou em 23/12/2026). Quatro colunas só
+   cabem com folga a partir de 1100px; abaixo disso a foto vira faixa e as lojas
+   vão em duas colunas, com a última ocupando a linha inteira. */
+.n-lojas { display: grid; grid-template-columns: minmax(0, .8fr) repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 .n-loja-foto { border-radius: 30px; overflow: hidden; min-height: 420px; }
 .n-loja-foto img { width: 100%; height: 100%; object-fit: cover; }
 .n-loja { display: flex; flex-direction: column; gap: 12px; padding: 26px; border-radius: 30px; background: var(--papel); border: 1px solid var(--linha); scroll-margin-top: 96px; box-shadow: inset 0 1px 0 #fff, 0 24px 50px -40px rgba(35, 38, 25, .5); }
@@ -613,9 +616,12 @@ a.n-tile:hover .n-tile-rotulo svg { transform: rotate(45deg); background: var(--
   .n-tile, .n-tile-tabela, .n-tile-evento, .n-tile-capa { grid-column: span 6; }
   .n-tile-foto, .n-tile-escuro { aspect-ratio: auto; min-height: 260px; }
   .n-bento .n-tile-foto, .n-bento .n-tile-escuro, .n-bento .n-tile-capa-larga { grid-column: span 6; }
+  .n-fabrica-lab { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1099px) {
   .n-lojas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .n-loja-foto { grid-column: 1 / -1; min-height: 0; height: 280px; }
-  .n-fabrica-lab { grid-template-columns: minmax(0, 1fr); }
+  .n-loja:last-child:nth-child(even) { grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {
   .n-nav { top: 10px; height: 56px; }

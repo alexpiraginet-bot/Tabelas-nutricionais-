@@ -25,7 +25,7 @@
 //   { ok:true,  km, loja, endereco }                  dentro do ES
 //   { ok:false, fora:true, uf, endereco, km, loja }   fora do ES (bloqueia)
 //   { ok:false }                                      não localizado (não bloqueia)
-import { LOJAS } from "../src/lojas.js";
+import { LOJAS_OPERACAO } from "../src/lojas.js";
 
 const UA = "BentoGelatos/1.0 (+https://bentogelateria.com; orcamento de eventos)";
 
@@ -99,9 +99,12 @@ const noES = (a) => {
 };
 // Loja mais próxima de uma coordenada — a logística sai sempre da loja que
 // estiver mais perto, que é como a operação realmente despacha.
+// Só lojas com operação (LOJAS_OPERACAO): o ponto do Shopping Vitória é balcão,
+// a equipe e a estrutura de evento não saem de lá — medir a partir dele
+// barateava a logística de quem está perto do shopping.
 function maisPerto(la, lo) {
   let best = null;
-  for (const st of LOJAS) {
+  for (const st of LOJAS_OPERACAO) {
     const km = haversine(la, lo, st.lat, st.lng);
     if (!best || km < best.km) best = { km, loja: st.nome };
   }
