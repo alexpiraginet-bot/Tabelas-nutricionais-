@@ -1,6 +1,6 @@
 {
  "fonte": "https://totem.bentogelateria.com/pedir",
- "conferidoEm": "2026-12-03T12:06:48.148Z",
+ "conferidoEm": "2026-12-23T23:27:24.882Z",
  "marcas": true,
  "categorias": [
   {
@@ -10,20 +10,20 @@
    "itens": [
     {
      "id": "c2047cd7-88c0-410e-81c5-ffb4d63382ca",
-     "nome": "BENTÔLÉ P Proteico 50g (Bistrô)",
+     "nome": "BENTÔLÉ P Proteico 55g (Bistrô)",
      "info": "Embalagem prateada · peso aprox. 55 g",
-     "centavos": 1490,
+     "centavos": 1590,
      "sabores": [
       "Brigadeiro belga",
-      "Pistache com Frutas Vermelhas",
       "Kinder Bueno",
-      "Doce de leite com Nibs Cacau",
+      "Pistache com Frutas Vermelhas",
       "Chocolate Dubai",
       "Framboesa Duo",
       "Nutella",
       "Snickers",
       "Opereta",
-      "Pistache"
+      "Pistache",
+      "Prestígio"
      ],
      "foto": "/novo/cardapio/c2047cd7-88c0-410e-81c5-ffb4d63382ca.webp"
     },
@@ -31,7 +31,7 @@
      "id": "357eb01f-1500-467d-a868-aff992f0b02f",
      "nome": "BENTÔLÉ MEGA 110g aprox.",
      "info": "",
-     "centavos": 2690,
+     "centavos": 2890,
      "sabores": [
       "Brigadeiro belga",
       "Kinder Bueno",
@@ -60,10 +60,45 @@
      "foto": "/novo/cardapio/11e20673-1286-4f07-a0a4-7fbc36f7dd73.webp"
     },
     {
+     "id": "f8003d20-0c6c-409d-89b6-add12015b4bc",
+     "nome": "Bentôlé Baby Frutas vermelhas",
+     "info": "Sem adoçante, adoçado somente com tâmara. Zero leite, sem glúten e sem lactose. Pode haver contaminação cruzada; não indicado para alérgicos.",
+     "centavos": 690,
+     "foto": "/novo/cardapio/f8003d20-0c6c-409d-89b6-add12015b4bc.webp"
+    },
+    {
+     "id": "1c5dc278-294c-4175-96b3-5aef2507c5ff",
+     "nome": "Bentôlé Baby cacau tamara",
+     "info": "",
+     "centavos": 690,
+     "foto": "/novo/cardapio/1c5dc278-294c-4175-96b3-5aef2507c5ff.webp"
+    },
+    {
+     "id": "d067455e-9553-4acb-8e60-5812927c7336",
+     "nome": "Bentolé Baby Açaí com Banana",
+     "info": "Sem adoçante, adoçado somente com tâmara. Zero leite, sem glúten e sem lactose. Pode haver contaminação cruzada; não indicado para alérgicos.",
+     "centavos": 690,
+     "foto": "/novo/cardapio/d067455e-9553-4acb-8e60-5812927c7336.webp"
+    },
+    {
+     "id": "93a88026-d1c1-4960-8e8a-b3ca9db45d1b",
+     "nome": "Bentôle Aperol Spritz",
+     "info": "",
+     "centavos": 1490,
+     "foto": "/novo/cardapio/93a88026-d1c1-4960-8e8a-b3ca9db45d1b.webp"
+    }
+   ]
+  },
+  {
+   "id": "combos",
+   "nome": "Combos",
+   "curto": "Combos",
+   "itens": [
+    {
      "id": "0d35d844-1a65-4274-994a-ca073093c68f",
      "nome": "Kit 4 picolés proteicos Mega",
-     "info": "Cada unidade sai a R$ 24,00",
-     "centavos": 9600,
+     "info": "Cada unidade sai a R$ 24,95",
+     "centavos": 9990,
      "sabores": [
       "Brigadeiro belga",
       "Kinder Bueno",
@@ -81,40 +116,58 @@
      "id": "a7ab6844-2019-4d32-989a-e658ab5e01c5",
      "nome": "Kit Pague 5 e Leve 6 (55g bistrô)",
      "info": "No kit, cada unidade sai a R$ 13,00",
-     "centavos": 7450,
+     "centavos": 7950,
      "sabores": [
       "Brigadeiro belga",
-      "Pistache com Frutas Vermelhas",
       "Kinder Bueno",
-      "Doce de leite com Nibs Cacau",
+      "Pistache com Frutas Vermelhas",
       "Chocolate Dubai",
       "Framboesa Duo",
       "Nutella",
       "Snickers",
       "Opereta",
-      "Pistache"
+      "Pistache",
+      "Prestígio"
      ],
      "foto": "/novo/cardapio/a7ab6844-2019-4d32-989a-e658ab5e01c5.webp"
     },
     {
-     "id": "f8003d20-0c6c-409d-89b6-add12015b4bc",
-     "nome": "Bentôlé Baby Frutas vermelhas",
-     "info": "",
-     "centavos": 690,
-     "foto": "/novo/cardapio/f8003d20-0c6c-409d-89b6-add12015b4bc.webp"
+     "id": "043b920c-0144-4d0f-8da7-9a6125b9efd7",
+     "nome": "Kit 8 picolés (55g bistrô)",
+     "info": "No kit, cada picolé sai a R$ 14,36",
+     "centavos": 11490,
+     "sabores": [
+      "Brigadeiro belga",
+      "Kinder Bueno",
+      "Pistache com Frutas Vermelhas",
+      "Chocolate Dubai",
+      "Framboesa Duo",
+      "Nutella",
+      "Snickers",
+      "Opereta",
+      "Pistache",
+      "Prestígio"
+     ],
+     "foto": "/novo/cardapio/043b920c-0144-4d0f-8da7-9a6125b9efd7.webp"
     },
     {
-     "id": "1c5dc278-294c-4175-96b3-5aef2507c5ff",
-     "nome": "Bentôlé Baby cacau tamara",
-     "info": "",
-     "centavos": 690,
-     "foto": "/novo/cardapio/1c5dc278-294c-4175-96b3-5aef2507c5ff.webp"
-    },
-    {
-     "id": "d067455e-9553-4acb-8e60-5812927c7336",
-     "nome": "Bentolé Baby Açaí com Banana",
-     "info": "",
-     "centavos": 690
+     "id": "7c0fe7d4-c118-4f5a-aec5-55e392c9bc07",
+     "nome": "Kit 10 picolés (55g bistrô)",
+     "info": "No kit, cada picolé sai a R$ 12,50",
+     "centavos": 12500,
+     "sabores": [
+      "Brigadeiro belga",
+      "Kinder Bueno",
+      "Pistache com Frutas Vermelhas",
+      "Chocolate Dubai",
+      "Framboesa Duo",
+      "Nutella",
+      "Snickers",
+      "Opereta",
+      "Pistache",
+      "Prestígio"
+     ],
+     "foto": "/novo/cardapio/7c0fe7d4-c118-4f5a-aec5-55e392c9bc07.webp"
     }
    ]
   },
@@ -127,13 +180,16 @@
      "id": "fafb08ef-2df6-4029-9af0-8db14f2944ff",
      "nome": "Gelato Box 700ml",
      "info": "Até 3 Sabores",
-     "centavos": 8990,
-     "centavosDe": 9900,
+     "centavos": 9990,
      "sabores": [
       "Framboesa com Pistache",
+      "Doce de leite",
       "Iorgute com morango",
-      "Kinder",
+      "Ferrero Rocher",
+      "Pistache",
       "Snickers",
+      "Opereta",
+      "Kinder",
       "Chocolate extra dark",
       "Chocolate Dubai",
       "Ninho com Nutella",
@@ -142,6 +198,50 @@
       "Pistache com frutas vermelhas"
      ],
      "foto": "/novo/cardapio/fafb08ef-2df6-4029-9af0-8db14f2944ff.webp"
+    },
+    {
+     "id": "dea4174c-d138-4bcb-beb8-3a4e6266c4b4",
+     "nome": "Limão Siciliano com Uva Verde (Sanctvm & Bentô) 200 ml",
+     "info": "Gelato com gin Alma, pote de 200 ml. Contém 1,8% de álcool. Venda proibida para menores de 18 anos.",
+     "centavos": 2990,
+     "foto": "/novo/cardapio/dea4174c-d138-4bcb-beb8-3a4e6266c4b4.webp"
+    },
+    {
+     "id": "3bacc642-ade9-4059-94c4-ae2fe81d7535",
+     "nome": "Tangerina com Manjericão (Sanctvm & Bentô) 200 ml",
+     "info": "Gelato com gin Alma, pote de 200 ml. Contém 1,8% de álcool. Venda proibida para menores de 18 anos.",
+     "centavos": 2990,
+     "foto": "/novo/cardapio/3bacc642-ade9-4059-94c4-ae2fe81d7535.webp"
+    },
+    {
+     "id": "28b0f256-ec7f-441d-95ce-c3dc649e5e32",
+     "nome": "Gelato sabor Aperol Spritz 200 ml",
+     "info": "Gelato sabor Aperol Spritz, pote de 200 ml. Contém álcool. Venda proibida para menores de 18 anos.",
+     "centavos": 2990,
+     "foto": "/novo/cardapio/28b0f256-ec7f-441d-95ce-c3dc649e5e32.webp"
+    },
+    {
+     "id": "6bd77f1a-addc-46fd-915f-de27ace949ea",
+     "nome": "Gelato Box 1,3 L",
+     "info": "Até 3 Sabores",
+     "centavos": 16900,
+     "sabores": [
+      "Framboesa com Pistache",
+      "Doce de leite",
+      "Iorgute com morango",
+      "Ferrero Rocher",
+      "Pistache",
+      "Snickers",
+      "Opereta",
+      "Kinder",
+      "Chocolate extra dark",
+      "Chocolate Dubai",
+      "Ninho com Nutella",
+      "Pistache salatto",
+      "Tangerina com manjericão",
+      "Pistache com frutas vermelhas"
+     ],
+     "foto": "/novo/cardapio/6bd77f1a-addc-46fd-915f-de27ace949ea.webp"
     }
    ]
   },
@@ -217,28 +317,84 @@
      "id": "6b7bd7a9-05e6-4442-836d-cb3384f5691b",
      "nome": "Shake Proteico Framboesa Duo",
      "info": "Shake 350ml · 25g proteína",
-     "centavos": 2890,
+     "centavos": 3390,
+     "bases": [
+      {
+       "nome": "Água",
+       "centavos": 0
+      },
+      {
+       "nome": "Leite integral",
+       "centavos": 200
+      },
+      {
+       "nome": "Leite amêndoas",
+       "centavos": 500
+      }
+     ],
      "foto": "/novo/cardapio/6b7bd7a9-05e6-4442-836d-cb3384f5691b.webp"
     },
     {
      "id": "8f71f350-6e31-4e3f-bed1-62744f3caf07",
      "nome": "Shake Proteico Morango com Maracujá",
      "info": "Whey True Yummy Milk Isolado com 200g de morangos e maracujá, com base a sua escolha. Copo 350ml e 25g proteína.",
-     "centavos": 2890,
+     "centavos": 3390,
+     "bases": [
+      {
+       "nome": "Água",
+       "centavos": 0
+      },
+      {
+       "nome": "Leite integral",
+       "centavos": 200
+      },
+      {
+       "nome": "Leite amêndoas",
+       "centavos": 500
+      }
+     ],
      "foto": "/novo/cardapio/8f71f350-6e31-4e3f-bed1-62744f3caf07.webp"
     },
     {
      "id": "1e4927e6-1d62-4c4f-8497-9c1101459858",
-     "nome": "Shake Proteico Açaí com Banana",
-     "info": "Whey True Ice Cream Coconut Hidrolisado com 200g de açaí com banana, com base a sua escolha. Copo 350ml e 25g proteína.",
-     "centavos": 2890,
+     "nome": "Shake Proteico Açaí Tâmara Vibows",
+     "info": "Whey Isolado com 200g de açaí in natura Vibows, com base a sua escolha. Copo 380ml e 27g proteína.",
+     "centavos": 3390,
+     "bases": [
+      {
+       "nome": "Água",
+       "centavos": 0
+      },
+      {
+       "nome": "Leite integral",
+       "centavos": 200
+      },
+      {
+       "nome": "Leite amêndoas",
+       "centavos": 500
+      }
+     ],
      "foto": "/novo/cardapio/1e4927e6-1d62-4c4f-8497-9c1101459858.webp"
     },
     {
      "id": "8fd32105-508e-4de3-8cb2-496fa1307b43",
      "nome": "Shake Proteico Frutas Vermelhas",
      "info": "Whey True Fior di Latte Hidrolisado com 200g de frutas vermelhas e base de sua escolha. Copo 350ml e 25g proteína.",
-     "centavos": 2890,
+     "centavos": 3390,
+     "bases": [
+      {
+       "nome": "Água",
+       "centavos": 0
+      },
+      {
+       "nome": "Leite integral",
+       "centavos": 200
+      },
+      {
+       "nome": "Leite amêndoas",
+       "centavos": 500
+      }
+     ],
      "foto": "/novo/cardapio/8fd32105-508e-4de3-8cb2-496fa1307b43.webp"
     },
     {
@@ -246,10 +402,25 @@
      "nome": "Shake Proteico Creamy Chocolate",
      "info": "Whey True Creamy Chocolate isolado com 200g de gelo e pedaços de chocolate zero açucar.",
      "centavos": 2790,
+     "aPartir": true,
      "sabores": [
       "Creamy Chocolate",
       "Dark Chocolate (Hidro)",
       "Chocolate com avelã (vegan)"
+     ],
+     "bases": [
+      {
+       "nome": "Água",
+       "centavos": 0
+      },
+      {
+       "nome": "Leite integral",
+       "centavos": 0
+      },
+      {
+       "nome": "Leite amêndoas",
+       "centavos": 300
+      }
      ],
      "foto": "/novo/cardapio/97f6451e-eb51-407a-906b-0bdb0a34eeca.webp"
     },
@@ -299,7 +470,7 @@
      "id": "ba39cbda-1da8-4447-9d83-2481ede1e318",
      "nome": "Água Mineral",
      "info": "Água Mineral sem gás",
-     "centavos": 499,
+     "centavos": 690,
      "foto": "/novo/cardapio/ba39cbda-1da8-4447-9d83-2481ede1e318.webp"
     },
     {
@@ -317,17 +488,18 @@
      "foto": "/novo/cardapio/867b4784-e974-4acb-9e2b-40ace6704584.webp"
     },
     {
+     "id": "131cd70a-17a4-46cc-af8f-b4eecec6acaf",
+     "nome": "Monster",
+     "info": "Sabores variados",
+     "centavos": 1490,
+     "foto": "/novo/cardapio/131cd70a-17a4-46cc-af8f-b4eecec6acaf.webp"
+    },
+    {
      "id": "80f9a33c-22f0-41f7-a1e0-4aa2c347e37c",
      "nome": "Red Bull",
      "info": "Sabores variados",
      "centavos": 1490,
      "foto": "/novo/cardapio/80f9a33c-22f0-41f7-a1e0-4aa2c347e37c.webp"
-    },
-    {
-     "id": "131cd70a-17a4-46cc-af8f-b4eecec6acaf",
-     "nome": "Monster",
-     "info": "Sabores variados",
-     "centavos": 1490
     },
     {
      "id": "4b307999-5f45-46f4-9d16-85328cf260f4",
@@ -353,20 +525,6 @@
    ]
   },
   {
-   "id": "suplementos",
-   "nome": "Suplementos",
-   "curto": "Suplementos",
-   "itens": [
-    {
-     "id": "6267c712-084d-4d49-9081-b26243220e74",
-     "nome": "TRUE Morning Cappuccino",
-     "info": "Café proteico funcional premium em sachê de 20g. 11g de proteína, 110mg de cafeína, 100mg de L-teanina e fibra prebiótica Fibregum.",
-     "centavos": 1990,
-     "foto": "/novo/cardapio/6267c712-084d-4d49-9081-b26243220e74.webp"
-    }
-   ]
-  },
-  {
    "id": "salgados",
    "nome": "Salgados",
    "curto": "Salgados",
@@ -377,6 +535,20 @@
      "info": "4 pães de queijo, cerca de 25 g cada.",
      "centavos": 1590,
      "foto": "/novo/cardapio/00c685be-da8e-45c1-a40c-b9e2e86e0a76.webp"
+    },
+    {
+     "id": "cfb1b374-bb83-4d7f-a521-8c460f5802ca",
+     "nome": "Mini Quibe de Quinoa (5 un)",
+     "info": "5 mini quibes de quinoa com carne bovina (patinho). Contém glúten.",
+     "centavos": 1990,
+     "foto": "/novo/cardapio/cfb1b374-bb83-4d7f-a521-8c460f5802ca.webp"
+    },
+    {
+     "id": "f288f201-1fe3-48e9-82a3-b397aba65a19",
+     "nome": "Mini Hambúrguer Fit de Patinho",
+     "info": "1 mini hambúrguer de carne bovina (patinho) com queijo e molho.",
+     "centavos": 1590,
+     "foto": "/novo/cardapio/f288f201-1fe3-48e9-82a3-b397aba65a19.webp"
     }
    ]
   }

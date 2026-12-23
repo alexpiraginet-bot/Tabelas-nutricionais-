@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search, ArrowRight, ArrowUpRight, X, MapPin, ChevronLeft, ChevronRight, IceCream, Factory,
-  PartyPopper, ShoppingBag, MessageCircle, CornerDownLeft, FlaskConical, LayoutDashboard, Check, BookOpen, Gift,
+  PartyPopper, ShoppingBag, MessageCircle, CupSoda, CornerDownLeft, FlaskConical, LayoutDashboard, Check, BookOpen, Gift,
 } from "lucide-react";
 import { PRODUCTS, ALLERGENS, AVISO_POLIOL, sugarClaim, proteinClaim } from "../data.js";
 import { LOJAS } from "../lojas.js";
@@ -33,6 +33,7 @@ import Quiz from "./Quiz.jsx";
 import Reservas from "./Reservas.jsx";
 import Evento from "./Evento.jsx";
 import WellPro from "./WellPro.jsx";
+import Shakes from "./Shakes.jsx";
 import { RESERVAS } from "./reservas.js";
 import { WELLPRO } from "./wellpro.js";
 import { EV_CONVIDADOS_INICIAL } from "./evento-passos.js";
@@ -65,8 +66,9 @@ const fotoAlta = (p) => { const k = FOTO_ALTA[p.id.replace(/-g$/, "")]; return k
    as listas; o tamanho de cada bloco é do bloco (as linhas somam 12 colunas).
    "reservas" (fim de ano) e "wellpro" não têm clique medido: são decisão do
    dono em 03/12/2026. Reservas vem logo depois dos atalhos porque é a venda da
-   estação; cada um some com o `ativa: false` do próprio arquivo. */
-const ORDEM_PAGINA = ["atalhos", "reservas", "sabores", "bentole", "lojas", "wellpro", "fabrica"]
+   estação; cada um some com o `ativa: false` do próprio arquivo. "shakes" logo
+   depois dos picolés também é decisão do dono (23/12/2026). */
+const ORDEM_PAGINA = ["atalhos", "reservas", "sabores", "bentole", "shakes", "lojas", "wellpro", "fabrica"]
   .filter((id) => (id !== "reservas" || RESERVAS.ativa) && (id !== "wellpro" || WELLPRO.ativa));
 const ORDEM_ATALHOS = ["cardapio", "pedir", "tabelas", "eventos", "bytes", "parceria", "studio", "proteina"];
 const GELATOS = PRODUCTS.filter((p) => p.category === "gelato");
@@ -164,6 +166,7 @@ const SECOES = [
   { id: "eventos", rotulo: "Eventos", Icone: PartyPopper },
   ...(RESERVAS.ativa ? [{ id: "reservas", rotulo: "Reservas", titulo: "Pré-reservas de fim de ano", termos: ["encomenda", "fim de ano", "natal", "torta", "semifreddo", "aperol", "kit"], Icone: Gift }] : []),
   { id: "sabores", rotulo: "Sabores", Icone: IceCream },
+  { id: "shakes", rotulo: "Shakes", titulo: "Nossos shakes", termos: ["shake", "whey", "copo", "vitamina"], Icone: CupSoda },
   { id: "lojas", rotulo: "Lojas", Icone: MapPin },
   { id: "fabrica", rotulo: "Fábrica", Icone: Factory },
 ];
@@ -821,6 +824,7 @@ export default function Novo({ prototipo = false }) {
     sabores: <Explorador key="sabores" aoAbrir={setFicha} />,
     bentole: <Historia key="bentole" aoProteina={aoProteina} aoAbrir={setFicha} />,
     fabrica: <Fabrica key="fabrica" idLinha={linha} aoTrocarLinha={setLinha} aoSintetizar={aoSintetizar} aoProteina={aoProteina} />,
+    shakes: <Shakes key="shakes" />,
     lojas: <Lojas key="lojas" />,
     reservas: <Reservas key="reservas" />,
     wellpro: <WellPro key="wellpro" />,
