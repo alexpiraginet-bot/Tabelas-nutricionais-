@@ -659,6 +659,7 @@ function Rodape({ achados, prototipo }) {
           </div>
           <nav className="n-rodape-links" aria-label="Rodapé">
             <a href={PEDIR_URL}>Pedir</a><a href="?cardapio" onClick={abrirCardapio}>Cardápio</a><a href="/?tabelas">Tabelas nutricionais</a><a href="/?eventos">Eventos</a>
+            <a href="/sorvete-proteico-vitoria">Sorvete proteico em Vitória</a>
             <a href="/?parceria">Seja Bentô</a><a href="/?vagas">Trabalhe conosco</a><a href="/?privacidade">Privacidade</a><a href="/?termos">Termos</a>
             <a href="/?classico">Site anterior</a>
             {prototipo && <a href="?painel">Telas internas (protótipo)</a>}

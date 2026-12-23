@@ -20,7 +20,7 @@ const VIEWS = {
     image: "/og-share/tabelas.jpg",
   },
   cardapio: {
-    title: "Cardápio — Bentô Gelatos",
+    title: "Cardápio — gelato e picolé proteico sem adição de açúcar | Bentô Vitória",
     desc: "Gelatos e picolés proteicos sem adição de açúcares. Peça no site com entrega própria ou retire na loja.",
     image: "/og-share/cardapio.jpg",
   },
