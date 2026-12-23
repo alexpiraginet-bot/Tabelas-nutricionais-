@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run fichas && node scripts/generate-painel-padroes.mjs && node scripts/generate-llms-txt.mjs && node scripts/build-vite.mjs && node scripts/generate-share-pages.mjs && node scripts/check-movement-v2.mjs",
+    "build": "npm run fichas && node scripts/generate-painel-padroes.mjs && node scripts/generate-llms-txt.mjs && node scripts/build-vite.mjs && node scripts/generate-share-pages.mjs && node scripts/generate-seo-pages.mjs && node scripts/check-movement-v2.mjs",
     "preview": "vite preview",
     "lint": "eslint src/",
     "test": "node --test tests/*.test.mjs",
@@ -31,6 +31,7 @@
     "test:ia": "node scripts/test-ia.mjs",
     "test:peptideo": "node scripts/test-peptideo.mjs",
     "test:novo": "node scripts/test-novo.mjs",
+    "test:seo": "node scripts/check-seo-lojas.mjs",
     "cardapio:oficial": "node scripts/cardapio-oficial.mjs"
   },
   "dependencies": {

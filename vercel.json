@@ -141,6 +141,14 @@
       "destination": "/movimento/index.html"
     },
     {
+      "source": "/sorvete-proteico-vitoria",
+      "destination": "/sorvete-proteico-vitoria/index.html"
+    },
+    {
+      "source": "/sorvete-proteico-vitoria/",
+      "destination": "/sorvete-proteico-vitoria/index.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

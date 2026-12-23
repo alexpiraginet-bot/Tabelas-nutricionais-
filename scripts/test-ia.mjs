@@ -139,12 +139,12 @@ caso("lente de restrição: o card e o modelo recebem o mesmo veredito, calculad
 });
 
 caso("lojas: o card sabe qual abre primeiro (para dizer \"nenhuma aberta, X abre às…\")", async () => {
-  // Segunda 9h em Vitória: Praia do Canto abre às 10h (60 min); Jardim Camburi só amanhã às 11h.
+  // Segunda 9h em Vitória: Praia do Canto abre às 11h (120 min); Jardim Camburi só amanhã às 11h.
   const ls = lojasAgora(null, new Date("2026-10-05T12:00:00Z"));
-  assert.equal(ls.find((l) => l.id === "praia-do-canto").abre_em_min, 60);
+  assert.equal(ls.find((l) => l.id === "praia-do-canto").abre_em_min, 120);
   assert.equal(ls.find((l) => l.id === "jardim-camburi").abre_em_min, 26 * 60);
   const r = await executarFerramenta("lojas_agora", {}, { agora: new Date("2026-10-05T12:00:00Z"), carregarEntrega: async () => null });
-  assert.deepEqual(r.bloco.lojas.map((l) => l.abre_em_min), [60, 26 * 60]);
+  assert.deepEqual(r.bloco.lojas.map((l) => l.abre_em_min), [120, 26 * 60]);
 });
 
 caso("card além do limite não aparece, e o modelo fica sabendo", async () => {
@@ -1625,7 +1625,7 @@ caso("o orçamento de evento é o do motor oficial", async () => {
 });
 
 caso("sem resposta do totem a IA não afirma nada sobre entrega", async () => {
-  // Segunda-feira, 9h em Vitória: Praia do Canto abre às 10h; Jardim Camburi não abre segunda.
+  // Segunda-feira, 9h em Vitória: Praia do Canto abre às 11h; Jardim Camburi não abre segunda.
   const agora = new Date("2026-10-05T12:00:00Z");
   const r = await executarFerramenta("lojas_agora", {}, { agora, carregarEntrega: async () => { throw new Error("fora do ar"); } });
   const d = JSON.parse(r.resultado);
@@ -1633,7 +1633,7 @@ caso("sem resposta do totem a IA não afirma nada sobre entrega", async () => {
   assert.equal(r.bloco.entrega, null);
   const praia = d.lojas.find((l) => l.id === "praia-do-canto"), jc = d.lojas.find((l) => l.id === "jardim-camburi");
   assert.equal(praia.aberta, false);
-  assert.equal(praia.abre, "hoje às 10h");
+  assert.equal(praia.abre, "hoje às 11h");
   assert.equal(jc.hoje, "fechada hoje");
   assert.equal(jc.abre, "amanhã às 11h");
   // Com o totem respondendo: formato real (chaves com underscore, raio em km,
@@ -1651,8 +1651,11 @@ caso("sem resposta do totem a IA não afirma nada sobre entrega", async () => {
   assert.equal(fechada.gratis, false, "grátis anunciado com a loja fechada");
   assert.equal(fechada.horario_entrega, "11h às 20h");
   assert.match(fechada.agora_nao_porque, /loja fechada/);
-  // 10h30 de segunda: loja ABERTA (abre às 10h), mas antes da janela das 11h — o caso do Codex.
-  const cedo = await praiaAs("2026-10-05T13:30:00Z");
+  // 10h30 de segunda: loja ABERTA, mas antes da janela das 11h — o caso do Codex.
+  // No horário do código a Praia abre às 11h, junto com a janela; o caso segue
+  // existindo quando a equipe abre mais cedo pelo painel, e é assim que se testa.
+  const abreAs10 = { overridesLojas: { "praia-do-canto": { dias: { 1: [10, 19] } } } };
+  const cedo = await praiaAs("2026-10-05T13:30:00Z", abreAs10);
   assert.equal(cedo.entregando_agora, false, "entrega anunciada antes das 11h");
   assert.equal(cedo.gratis, false);
   assert.match(cedo.agora_nao_porque, /fora do horário de entrega/);
@@ -1663,7 +1666,7 @@ caso("sem resposta do totem a IA não afirma nada sobre entrega", async () => {
   });
   // Janela mandada pelo totem vale por cima do padrão (10h30 dentro de 10h–22h).
   const totemJanela = async () => ({ praia_do_canto: { entrega: true, horario: { abre: 10, fecha: 22 } } });
-  const r4 = JSON.parse((await executarFerramenta("lojas_agora", {}, { agora: new Date("2026-10-05T13:30:00Z"), carregarEntrega: totemJanela })).resultado);
+  const r4 = JSON.parse((await executarFerramenta("lojas_agora", {}, { agora: new Date("2026-10-05T13:30:00Z"), carregarEntrega: totemJanela, ...abreAs10 })).resultado);
   assert.equal(r4.entrega.find((x) => x.id === "praia-do-canto").entregando_agora, true);
   const jcEntrega = (await entregaAs("2026-10-07T15:00:00Z")).find((x) => x.id === "jardim-camburi");
   assert.deepEqual(jcEntrega, { id: "jardim-camburi", oferece_entrega: false, horario_entrega: null, entregando_agora: false, gratis: false, raio_km: null, pedido_minimo: null, prazo_min: null });
