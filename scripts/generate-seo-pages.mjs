@@ -19,7 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PRODUCTS, SHAKES, sugarClaim } from "../src/data.js";
 import { LOJAS } from "../src/lojas.js";
-import { faixaShake, PEDIR_URL, ZAP, ZAP_LABEL } from "../src/ia/catalogo.js";
+import { faixaShake, calculoShakeTexto, PEDIR_URL, ZAP, ZAP_LABEL } from "../src/ia/catalogo.js";
 
 const SITE = "https://bentogelateria.com";
 export const SORVETE_PATH = "/sorvete-proteico-vitoria";
@@ -63,11 +63,15 @@ const tabela = (titulo, itens) => `
           </table>
         </div>`;
 
+// A faixa do shake cobre só a troca de líquido, com a proteína da receita. Onde
+// a pessoa também escolhe a proteína (Açaí com Banana), a linha diz com qual os
+// números foram calculados — a mesma ressalva do llms.txt (calculoShakeTexto).
 const linhaShake = (s) => {
   const prot = faixaShake(s, "prot"), kcal = faixaShake(s, "kcal");
+  const ressalva = calculoShakeTexto(s);
   return `
             <tr>
-              <th scope="row">${esc(s.name)}<small>${esc(s.sub)}</small></th>
+              <th scope="row">${esc(s.name)}<small>${esc(s.sub)}</small>${ressalva ? `<small>${esc(ressalva.charAt(0).toUpperCase() + ressalva.slice(1))}.</small>` : ""}</th>
               <td>${n1(prot.min)} a ${n1(prot.max)}&nbsp;g</td>
               <td>${n1(kcal.min)} a ${n1(kcal.max)}</td>
             </tr>`;
@@ -200,7 +204,7 @@ abbr{text-decoration:none;color:var(--ouroT);margin-left:2px}
       </p>
       <div class="fatos">
         <div><b>${f.semAdicao} de ${f.todos.length}</b><span>sabores sem adição de açúcares</span></div>
-        <div><b>${n1(f.shakeMin)} a ${n1(f.shakeMax)}&nbsp;g</b><span>de proteína por shake, conforme o líquido</span></div>
+        <div><b>${n1(f.shakeMin)} a ${n1(f.shakeMax)}&nbsp;g</b><span>de proteína por shake na receita padrão, conforme o líquido</span></div>
         <div><b>${LOJAS.length}</b><span>lojas em Vitória</span></div>
       </div>
       <p class="nota">Contagem das tabelas nutricionais publicadas no site. A alegação vale sabor a sabor: os números de cada um estão abaixo e nas <a href="/?tabelas">tabelas nutricionais</a>.</p>
@@ -218,7 +222,7 @@ abbr{text-decoration:none;color:var(--ouroT);margin-left:2px}
 
     <section aria-labelledby="s-shake">
       <h2 id="s-shake">Shake proteico</h2>
-      <p>Batido na hora, com o líquido que você escolhe. Proteína e kcal mudam com o líquido.</p>
+      <p>Batido na hora, com o líquido que você escolhe. Proteína e kcal mudam com o líquido e, onde há escolha, com a proteína.</p>
         <div class="rolagem">
           <table>
             <caption>Shakes</caption>

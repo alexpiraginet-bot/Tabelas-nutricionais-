@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { LOJAS } from "../src/lojas.js";
 import { PRODUCTS, SHAKES, sugarClaim } from "../src/data.js";
+import { calculoShake, calculoShakeTexto } from "../src/ia/catalogo.js";
 import { montarSorveteProteico, fatosSorvete, SORVETE_PATH } from "./generate-seo-pages.mjs";
 
 const ler = (rel) => readFile(new URL(rel, import.meta.url), "utf8");
@@ -80,6 +81,15 @@ caso("toda tabela publicada aparece, com os números de src/data.js", () => {
   const semAdicao = PRODUCTS.filter((p) => sugarClaim(p) !== null).length;
   assert.ok(texto.includes(`${semAdicao} de ${PRODUCTS.length} sabores sem adição de açúcares`), "contagem da alegação de açúcares");
   for (const p of PRODUCTS) assert.ok(texto.includes(p.portionLabel), `sem a porção de ${p.name}`);
+});
+
+caso("shake com proteína à escolha diz com qual os números foram calculados", () => {
+  const comEscolha = SHAKES.filter((s) => calculoShake(s));
+  assert.ok(comEscolha.length >= 1, "nenhum shake com proteína à escolha em src/data.js: o caso deixou de conferir algo");
+  for (const s of comEscolha) {
+    const r = calculoShakeTexto(s);
+    assert.ok(texto.includes(r.charAt(0).toUpperCase() + r.slice(1)), `${s.name}: faixa sem a ressalva da proteína`);
+  }
 });
 
 caso("sem alegação de açúcar para a linha inteira, sem 'zero açúcar' e com o aviso de glúten", () => {
