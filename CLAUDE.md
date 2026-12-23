@@ -387,6 +387,13 @@ squash merge com o título terminando em `(#N)` → verificar produção por `cu
 bundle. O Codex acha bugs reais com frequência (já pegou regressão de aba apagada,
 relógio que não atualizava, promessa de entrega sem endpoint) — vale sempre rodar.
 
+## Skills
+
+As skills do projeto ficam em `.claude/skills/`, e o `skills-lock.json` guarda a origem, o
+commit e o hash de cada uma (`npx skills check` diz se a origem mudou). A `find-skills`
+veio de github.com/vercel-labs/skills em 23/12/2026, a pedido do dono: um arquivo de texto,
+sem script, licença MIT.
+
 ## Armadilhas do ambiente de teste
 
 Doeu horas descobrir; não repita:
