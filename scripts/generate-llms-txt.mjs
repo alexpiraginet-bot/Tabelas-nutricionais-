@@ -29,11 +29,14 @@ const linhaSabor = (p) => {
 // Alegação de açúcar e de proteína só na linha do sabor que a tem (fatosSabor):
 // nada de alegação para a linha inteira no resumo — Extra Dark, Maracujá e o
 // Chocolate Dubai levam açúcar adicionado. scripts/test-ia.mjs trava isso.
+// A contagem sai de LOJAS: texto escrito à mão ("duas lojas") ficou velho no
+// dia em que entrou a terceira.
+const QUANTAS_LOJAS = { 1: "uma loja", 2: "duas lojas", 3: "três lojas", 4: "quatro lojas" };
 export function montarLlmsTxt() {
   const out = [];
   out.push("# Bentô Gelatos");
   out.push("");
-  out.push("> Gelateria funcional de Vitória-ES (Bentô Functional Nutrition · ABB Gelateria Ltda, CNPJ 61.590.463/0001-45): gelatos, picolés Bentôlé e shakes proteicos, em duas lojas, com pedido online e serviço para eventos.");
+  out.push(`> Gelateria funcional de Vitória-ES (Bentô Functional Nutrition · ABB Gelateria Ltda, CNPJ 61.590.463/0001-45): gelatos, picolés Bentôlé e shakes proteicos, em ${QUANTAS_LOJAS[LOJAS.length] || LOJAS.length + " lojas"}, com pedido online e serviço para eventos.`);
   out.push("");
   out.push("Valores nutricionais por porção, das fichas técnicas publicadas. As alegações de açúcar e de proteína valem sabor por sabor, como aparecem em cada linha abaixo: sabor sem alegação na linha não tem alegação. Produção compartilhada: todos os sabores podem conter traços de alérgicos. A disponibilidade de sabores varia por loja e por dia.");
   out.push("");
@@ -42,7 +45,7 @@ export function montarLlmsTxt() {
   // Horário fora daqui de propósito: a equipe muda pelo painel (site:config) e
   // este arquivo é estático até o próximo deploy — buscador e assistente
   // repetiriam o horário velho. Vale o do site e o da Bentô IA, que leem o painel.
-  for (const l of LOJAS) out.push(`- Bentô ${l.nome}: ${l.endereco}. [Mapa](${l.maps})`);
+  for (const l of LOJAS) out.push(`- Bentô ${l.nome}: ${l.endereco}.${l.ponto ? " Ponto de venda de balcão, sem pedido online." : ""} [Mapa](${l.maps})`);
   out.push(`- Horário de hoje e se a loja está aberta agora: no [site](${SITE}) e na [Bentô IA](${SITE}/?ia=Quais%20lojas%20est%C3%A3o%20abertas%20agora%3F), que leem o horário atualizado pela equipe.`);
   out.push(`- WhatsApp da equipe: ${ZAP_LABEL}`);
   out.push(`- [Pergunte à Bentô IA](${SITE}/?ia): concierge do site, responde com o cardápio e as tabelas oficiais.`);

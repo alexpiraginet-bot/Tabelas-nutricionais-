@@ -11,6 +11,7 @@ import { pedidoAgora, linhaLoja, agoraSP, hora } from "../src/novo/pedido-agora.
 import { PERGUNTAS, saborIdeal } from "../src/novo/quiz.js";
 import { PRODUCTS } from "../src/data.js";
 import { RESERVAS, ITENS_RESERVA, precoReserva, dataMinima, temAlcool, podeReservar, mensagemReserva, linkReserva } from "../src/novo/reservas.js";
+import { LOJAS } from "../src/lojas.js";
 import { hojeSP, dataOk, convidadosOk, formatosPara, formatoSugerido, estimativa, contatoOk, leadEvento, mensagemEvento, linkWhatsEvento, EV_MAX_TELA, EV_CONVIDADOS_INICIAL } from "../src/novo/evento-passos.js";
 import { WELLPRO } from "../src/novo/wellpro.js";
 import { EV_PRECO_PESSOA, EV_MIN, calcEvento } from "../src/eventos-regras.js";
@@ -204,6 +205,15 @@ caso("reservas: a mensagem leva itens, loja, data e a declaração de maioridade
   assert.ok(m.includes("18 anos"));
   const s = mensagemReserva({ itens: ["torta-g"] });
   assert.ok(s.includes("loja a combinar · data a combinar")); assert.ok(!s.includes("18 anos"));
+});
+caso("reservas: a retirada é só em loja com operação — o ponto do shopping não entra", () => {
+  const tela = fs.readFileSync(new URL("../src/novo/Reservas.jsx", import.meta.url), "utf8");
+  assert.match(tela, /\{LOJAS_OPERACAO\.map\(/, "a tela de reservas tem de listar LOJAS_OPERACAO");
+  assert.doesNotMatch(tela, /\bLOJAS\b(?!_OPERACAO)/, "a tela de reservas voltou a usar LOJAS (com o ponto do shopping)");
+  const ponto = LOJAS.find((l) => l.ponto);
+  assert.ok(ponto, "LOJAS não tem mais ponto de venda: reveja este caso");
+  const m = mensagemReserva({ itens: ["torta-p"], loja: ponto.id, data: "2026-12-20" });
+  assert.ok(!m.includes(ponto.nome) && m.includes("loja a combinar"), "a mensagem aceitou retirada no ponto do shopping");
 });
 caso("reservas: sem endereço do pedido online, o botão é o WhatsApp da loja; com endereço, é só ele", () => {
   assert.equal(RESERVAS.url, null);

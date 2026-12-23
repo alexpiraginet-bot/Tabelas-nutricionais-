@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BentôBytes — Bentô Gelatos</title>
-<meta name="description" content="BentôBytes: esferas de gelato com cobertura crocante, 13 g de proteína, sem adição de açúcares e zero lactose. Criados pela Bentô Gelatos em Vitória–ES e vendidos nas nossas duas lojas.">
+<meta name="description" content="BentôBytes: esferas de gelato com cobertura crocante, 13 g de proteína, sem adição de açúcares e zero lactose. Criados pela Bentô Gelatos em Vitória–ES e vendidos nas nossas três lojas.">
 <meta name="theme-color" content="#F4F2EC">
 <meta property="og:type" content="website">
 <meta property="og:title" content="BentôBytes — Bentô Gelatos">
-<meta property="og:description" content="Esferas de gelato com cobertura crocante. 13 g de proteína, sem adição de açúcares e zero lactose. Nas lojas da Praia do Canto e de Jardim Camburi.">
+<meta property="og:description" content="Esferas de gelato com cobertura crocante. 13 g de proteína, sem adição de açúcares e zero lactose. Nas lojas da Praia do Canto, de Jardim Camburi e do Shopping Vitória.">
 <meta property="og:image" content="https://bentogelateria.com/bytes/img/hero.jpg">
 <meta property="og:url" content="https://bentogelateria.com/bytes/">
 <meta name="twitter:card" content="summary_large_image">
@@ -73,7 +73,7 @@ body{background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-
 
 /* lojas */
 .stores{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:620px){.stores{grid-template-columns:1fr 1fr}}
+@media(min-width:620px){.stores{grid-template-columns:1fr 1fr}.stores .store:last-child:nth-child(odd){grid-column:1/-1}}
 .store{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:18px}
 .store h3{font-family:'Fraunces',serif;font-weight:600;font-size:19px}
 .store .addr{font-family:'Space Mono',monospace;font-size:11px;color:var(--soft);margin:3px 0 14px}
@@ -153,7 +153,7 @@ a.a{background:transparent;color:var(--pistD)}
         <div class="fact"><div><span class="k">Lactose</span><span class="v">Zero lactose — feito para quem tem intolerância.</span></div></div>
         <div class="fact"><div><span class="k">Rótulo</span><span class="v">Rótulo limpo: ingrediente que você lê e reconhece, sem lista infinita.</span></div></div>
         <div class="fact"><div><span class="k">Como se come</span><span class="v">Direto do freezer, na mão. Cada byte é uma porção fechada.</span></div></div>
-        <div class="fact"><div><span class="k">Onde se compra</span><span class="v">Nas duas lojas Bentô, no balcão do freezer. Sabores giram conforme a produção.</span></div></div>
+        <div class="fact"><div><span class="k">Onde se compra</span><span class="v">Nas lojas Bentô da Praia do Canto, Jardim Camburi e Shopping Vitória, no balcão do freezer. Sabores giram conforme a produção.</span></div></div>
       </div>
       <p class="legal">Quer a ficha completa antes de provar? Nossas tabelas nutricionais estão em
       <a href="https://bentogelateria.com/?tabelas">bentogelateria.com</a> — ou é só perguntar no
@@ -228,6 +228,18 @@ a.a{background:transparent;color:var(--pistD)}
         </ul>
         <div class="btns">
           <a class="btn g" href="https://www.google.com/maps/search/?api=1&amp;query=Bent%C3%B4%20Gelatos%2C%20Rua%20Silvino%20Grecco%2C%20800%2C%20Loja%2017%20%E2%80%94%20Jardim%20Camburi%2C%20Vit%C3%B3ria%20%E2%80%93%20ES" target="_blank" rel="noopener">Ver no mapa</a>
+          <a class="btn a" href="https://wa.me/5527999159995" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+      <div class="store">
+        <h3>Shopping Vitória</h3>
+        <div class="addr">Piso 2, em frente à Bio Mundo — Av. Américo Buaiz, 200, Enseada do Suá, Vitória–ES</div>
+        <ul class="hrs">
+          <li><span>Segunda a sábado</span><b>horário do shopping</b></li>
+          <li><span>Domingo</span><b>13h–21h</b></li>
+        </ul>
+        <div class="btns">
+          <a class="btn g" href="https://www.google.com/maps/search/?api=1&amp;query=Shopping%20Vit%C3%B3ria%2C%20Av.%20Am%C3%A9rico%20Buaiz%2C%20200%20%E2%80%94%20Enseada%20do%20Su%C3%A1%2C%20Vit%C3%B3ria%20%E2%80%93%20ES" target="_blank" rel="noopener">Ver no mapa</a>
           <a class="btn a" href="https://wa.me/5527999159995" target="_blank" rel="noopener">WhatsApp</a>
         </div>
       </div>

@@ -14,6 +14,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { track } from "@vercel/analytics";
 import { tk, T, LOJAS, PEDIR_URL, ENTREGA_ESTADO_URL, distanciaM, DECK_URL, BentoLogo, GelatoSVG, PicoleSVG, ProductArt, MoodChip, Chip, MacroBar, useModal, onImgErr, IMG_FB, VD, br, orderIngredients } from "./shared.jsx";
 import { janelaEntrega as janelaDe } from "./lojas.js";
+import { diasVigentes } from "./lojas.js";
 import WorldFundo from "./WorldFundo.jsx";
 import EntradaIA, { useIAAtiva } from "./ia/EntradaIA.jsx";
 import { registrarFerramentasWebMCP } from "./ia/webmcp.js";
@@ -333,13 +334,13 @@ function resumoDeDias(dias){
 // Lojas com o horário do painel por cima do que está em shared.jsx
 function lojasComConfig(cfg){
   const over=cfg&&cfg.lojas;
-  if(!over) return LOJAS;
+  // `dias` sai com a data de exceção da loja por cima (feriado do shopping): é
+  // o que o "aberta agora" lê. O resumo segue sendo o da semana normal.
   return LOJAS.map(l=>{
-    const o=over[l.id];
-    if(!o) return l;
-    const dias=o.dias?{...l.dias,...o.dias}:l.dias;
-    const resumo=o.resumo||(o.dias?resumoDeDias(dias):l.resumo);
-    return {...l,dias,resumo};
+    const o=over&&over[l.id];
+    const dias=o&&o.dias?{...l.dias,...o.dias}:l.dias;
+    const resumo=o?(o.resumo||(o.dias?resumoDeDias(dias):l.resumo)):l.resumo;
+    return {...l,dias:diasVigentes(dias,l.excecoes),resumo};
   });
 }
 
@@ -736,7 +737,7 @@ function VisitSection(){
                 próprio totem. O iFood só aparece aqui na loja que NÃO tem entrega
                 nossa — para quem tem, ele surge apenas no resultado "fora da área"
                 do verificador, que é o papel combinado para o marketplace. */}
-            <a href={PEDIR_URL} target="_blank" rel="noopener" onClick={()=>tk("Visite · Pedido próprio · "+l.nome)} className="fm" style={btn(false)}>Pedir online</a>
+            {!l.ponto&&<a href={PEDIR_URL} target="_blank" rel="noopener" onClick={()=>tk("Visite · Pedido próprio · "+l.nome)} className="fm" style={btn(false)}>Pedir online</a>}
             {!temEntrega(estadoDaLoja(entregaEstado,l.id))&&l.ifood&&
               <a href={l.ifood} target="_blank" rel="noopener" onClick={()=>tk("Visite · iFood · "+l.nome)} className="fm" style={btn(false)}>iFood</a>}
           </div>

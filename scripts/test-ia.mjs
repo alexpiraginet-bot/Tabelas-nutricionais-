@@ -14,7 +14,8 @@ import {
   conversar, executarFerramenta, historicoParaMensagens, montarSistema, fraseSegura, filtroFrases, frasesSeguras,
   numerosDe, FERRAMENTAS, ErroConversa, sugerirSaboresEvento, sistemaSabores,
 } from "../lib/ia-motor.js";
-import { alegacoes, fichaSabor, fatosSabor, saborPorId, validarEscolhaSabores, limiteSabores, saboresEvento, vereditoFoco, FOCOS, lojasAgora, alergiasDasNotas, conflitosComAlergias } from "../src/ia/catalogo.js";
+import { alegacoes, fichaSabor, fatosSabor, saborPorId, validarEscolhaSabores, limiteSabores, saboresEvento, vereditoFoco, FOCOS, lojasAgora, entregaPorLoja, alergiasDasNotas, conflitosComAlergias } from "../src/ia/catalogo.js";
+import { LOJAS, LOJAS_OPERACAO, diasVigentes } from "../src/lojas.js";
 import { montarLlmsTxt } from "./generate-llms-txt.mjs";
 import { sugestaoEquilibrada } from "../src/ia/catalogo.js";
 const sugerirSaboresEventoRegra = (L) => sugestaoEquilibrada(L, { criancas: true });
@@ -139,12 +140,76 @@ caso("lente de restrição: o card e o modelo recebem o mesmo veredito, calculad
 });
 
 caso("lojas: o card sabe qual abre primeiro (para dizer \"nenhuma aberta, X abre às…\")", async () => {
-  // Segunda 9h em Vitória: Praia do Canto abre às 11h (120 min); Jardim Camburi só amanhã às 11h.
+  // Segunda 9h em Vitória: Praia do Canto abre às 11h (120 min); Jardim Camburi só amanhã às 11h;
+  // o ponto do Shopping Vitória abre às 10h (60 min) e é o primeiro a abrir.
   const ls = lojasAgora(null, new Date("2026-10-05T12:00:00Z"));
   assert.equal(ls.find((l) => l.id === "praia-do-canto").abre_em_min, 120);
   assert.equal(ls.find((l) => l.id === "jardim-camburi").abre_em_min, 26 * 60);
+  assert.equal(ls.find((l) => l.id === "shopping-vitoria").abre_em_min, 60);
   const r = await executarFerramenta("lojas_agora", {}, { agora: new Date("2026-10-05T12:00:00Z"), carregarEntrega: async () => null });
-  assert.deepEqual(r.bloco.lojas.map((l) => l.abre_em_min), [120, 26 * 60]);
+  assert.deepEqual(r.bloco.lojas.map((l) => l.abre_em_min), [120, 26 * 60, 60]);
+});
+
+caso("ponto do Shopping Vitória: entra no status com o horário do shopping e as datas de exceção; nunca em entrega", async () => {
+  const ponto = LOJAS.find((l) => l.ponto);
+  assert.equal(ponto && ponto.id, "shopping-vitoria");
+  assert.deepEqual(LOJAS_OPERACAO.map((l) => l.id), ["praia-do-canto", "jardim-camburi"], "loja com operação é só a que recebe pedido, retirada e evento");
+  const sv = (iso, over = null) => lojasAgora(over, new Date(iso)).find((l) => l.id === "shopping-vitoria");
+  // Terça 20h30 em Vitória: as duas lojas fecharam às 19h; o ponto segue até as 22h.
+  const noite = lojasAgora(null, new Date("2026-10-06T23:30:00Z"));
+  assert.deepEqual(noite.map((l) => l.aberta), [false, false, true]);
+  assert.equal(noite[2].fecha_as, "22h");
+  assert.match(noite[2].nota, /só balcão/, "o modelo recebe que o ponto não tem pedido online nem entrega");
+  assert.equal(noite[0].nota, undefined);
+  // Domingo: 13h às 21h (o horário que o dono informou).
+  assert.equal(sv("2026-10-04T15:30:00Z").aberta, false);   // 12h30
+  assert.equal(sv("2026-10-04T15:30:00Z").abre, "hoje às 13h");
+  assert.equal(sv("2026-10-04T16:30:00Z").aberta, true);    // 13h30
+  // Horário especial de fim de ano do shopping (lojas e stands): 23/12 até 23h,
+  // 24/12 e 31/12 até 18h, 25/12 e 01/01 fechado.
+  assert.equal(sv("2026-12-24T01:30:00Z").fecha_as, "23h", "23/12 às 22h30: aberto até as 23h");
+  assert.equal(sv("2026-12-24T20:00:00Z").fecha_as, "18h", "24/12 às 17h: fecha às 18h");
+  assert.equal(sv("2026-12-24T22:00:00Z").aberta, false, "24/12 às 19h: o shopping fechou às 18h");
+  assert.equal(sv("2026-12-24T22:00:00Z").abre, "sábado às 10h", "25/12 fechado: a próxima abertura é no dia 26");
+  assert.equal(sv("2026-12-25T18:00:00Z").aberta, false, "25/12 às 15h: lojas e stands fechados");
+  assert.equal(sv("2026-12-25T18:00:00Z").hoje, "fechada hoje");
+  assert.equal(sv("2026-12-25T18:00:00Z").abre, "amanhã às 10h");
+  assert.equal(sv("2026-12-26T18:00:00Z").aberta, true, "26/12: horário normal");
+  assert.equal(sv("2026-12-31T21:30:00Z").aberta, false, "31/12 às 18h30");
+  assert.equal(sv("2027-01-01T15:00:00Z").aberta, false, "01/01 ao meio-dia");
+  assert.equal(sv("2027-01-02T15:00:00Z").aberta, true, "02/01: horário normal");
+  // O horário salvo no painel entra na semana; a data de exceção continua por cima.
+  const painel = { "shopping-vitoria": { dias: { 5: [9, 21] } } };
+  assert.equal(sv("2026-12-25T18:00:00Z", painel).aberta, false);
+  assert.equal(sv("2026-12-18T12:30:00Z", painel).aberta, true, "sexta comum às 9h30 com o painel abrindo às 9h");
+  // Loja sem exceção não muda; a exceção não vaza para a semana seguinte.
+  const praia = LOJAS[0];
+  assert.equal(diasVigentes(praia.dias, praia.excecoes, new Date("2026-12-25T18:00:00Z")), praia.dias);
+  assert.deepEqual(diasVigentes(ponto.dias, ponto.excecoes, new Date("2027-01-05T15:00:00Z")), ponto.dias);
+  // Ferramenta: três lojas no status, entrega só das lojas com operação — mesmo
+  // que o totem mande uma chave para o ponto.
+  const r = await executarFerramenta("lojas_agora", {}, { agora: new Date("2026-10-06T17:00:00Z"),
+    carregarEntrega: async () => ({ praia_do_canto: { entrega: true, gratis: true, raioKm: 3 }, jardim_camburi: { entrega: false }, shopping_vitoria: { entrega: true, gratis: true } }) });
+  assert.deepEqual(r.bloco.lojas.map((l) => l.id), ["praia-do-canto", "jardim-camburi", "shopping-vitoria"]);
+  assert.deepEqual(r.bloco.entrega.map((e) => e.id), ["praia-do-canto", "jardim-camburi"]);
+  assert.deepEqual(entregaPorLoja({ shopping_vitoria: { entrega: true } }).map((e) => e.id), ["praia-do-canto", "jardim-camburi"]);
+  // Texto: status e horário do ponto conferem com o bloco, como os das lojas.
+  const N = new Set(), ctx = r.bloco && { lojas: r.bloco };
+  assert.equal(fraseSegura("O Shopping Vitória está aberto agora e fecha às 22h.", N, ctx), true);
+  assert.equal(fraseSegura("O Shopping Vitória fecha às 21h.", N, ctx), false);
+  assert.equal(fraseSegura("As três lojas estão abertas agora.", N, ctx), true);
+  assert.equal(fraseSegura("Só o Shopping Vitória está aberto agora.", N, ctx), false, "as três estão abertas");
+  assert.equal(fraseSegura("Só o Shopping Vitória está aberto agora.", N, { lojas: { tipo: "lojas", lojas: noite, entrega: null } }), true);
+  assert.equal(fraseSegura("Nenhuma loja está aberta agora.", N, { lojas: { tipo: "lojas", lojas: noite, entrega: null } }), false, "o ponto do shopping está aberto");
+  // Entrega: a frase genérica fala das lojas que entregam; a que nomeia o ponto sai sempre.
+  assert.equal(fraseSegura("Na Praia do Canto a entrega é grátis agora.", N, ctx), true);
+  for (const f of ["O Shopping Vitória oferece entrega.", "No Shopping Vitória a entrega é grátis agora.", "O Shopping Vitória está entregando agora.", "O Shopping Vitória não oferece entrega."])
+    assert.equal(fraseSegura(f, N, ctx), false, "passou: " + f);
+  // Prompt: três lojas, e o ponto descrito como balcão.
+  const sistema = JSON.stringify(montarSistema());
+  assert.match(sistema, /três lojas/);
+  assert.match(sistema, /shopping-vitoria \| Bentô Shopping Vitória[^"]*só balcão, sem pedido online/);
+  assert.doesNotMatch(sistema, /duas lojas/);
 });
 
 caso("card além do limite não aparece, e o modelo fica sabendo", async () => {
@@ -1095,13 +1160,21 @@ caso("alergia: menção à condição não é afirmação; sem nome, o sujeito s
   assert.equal(fraseSegura("A Praia do Canto não fecha às 19h.", N, lojas), false, "o contrário do card passou");
   // Duas lojas coordenadas por "e" são um sujeito só: o horário tem de valer para as duas.
   const duas = (praia, jardim) => ({ lojas: { tipo: "lojas", lojas: [{ id: "praia-do-canto", aberta: true, hoje: praia, abre: null, fecha_as: praia.split(" às ")[1] }, { id: "jardim-camburi", aberta: true, hoje: jardim, abre: null, fecha_as: jardim.split(" às ")[1] }], entrega: null } });
+  // Três lojas desde 23/12/2026: sujeito genérico ("as lojas", "nenhuma loja", "a
+  // outra") inclui o ponto do Shopping Vitória. `mais` põe o ponto no bloco, como
+  // a ferramenta devolve; bloco sem ele não confere frase que fale de todas.
+  const svAberta = (hoje = "10h às 22h") => ({ id: "shopping-vitoria", aberta: true, hoje, abre: null, fecha_as: hoje.split(" às ")[1] });
+  const svFechada = (abre = "amanhã às 10h") => ({ id: "shopping-vitoria", aberta: false, hoje: "10h às 22h", abre, fecha_as: null });
+  const mais = (ctx, sv) => ({ lojas: { ...ctx.lojas, lojas: [...ctx.lojas.lojas, sv] } });
   assert.equal(fraseSegura("A Praia do Canto e a Jardim Camburi abrem às 10h.", N, duas("11h às 19h", "10h às 19h")), false, "a primeira loja abre às 11h");
   assert.equal(fraseSegura("A Praia do Canto e a Jardim Camburi abrem às 10h.", N, duas("10h às 19h", "10h às 19h")), true);
   assert.equal(fraseSegura("A Praia do Canto abre às 10h e a Jardim Camburi abre às 11h.", N, duas("10h às 19h", "11h às 19h")), true);
   assert.equal(fraseSegura("A Praia do Canto abre às 10h e a Jardim Camburi abre às 11h.", N, duas("10h às 19h", "10h às 19h")), false);
   // Sujeito genérico ("as lojas", "abrimos") é todas as lojas, mesmo com outra oração nomeando uma.
   assert.equal(fraseSegura("As lojas abrem às 10h; a Praia do Canto está aberta agora.", N, duas("10h às 19h", "11h às 19h")), false, "a Jardim Camburi abre às 11h");
-  assert.equal(fraseSegura("As lojas abrem às 10h; a Praia do Canto está aberta agora.", N, duas("10h às 19h", "10h às 19h")), true);
+  assert.equal(fraseSegura("As lojas abrem às 10h; a Praia do Canto está aberta agora.", N, mais(duas("10h às 19h", "10h às 19h"), svAberta("10h às 22h"))), true);
+  assert.equal(fraseSegura("As lojas abrem às 10h; a Praia do Canto está aberta agora.", N, mais(duas("10h às 19h", "10h às 19h"), svAberta("13h às 21h"))), false, "o Shopping Vitória abre às 13h");
+  assert.equal(fraseSegura("As lojas abrem às 10h; a Praia do Canto está aberta agora.", N, duas("10h às 19h", "10h às 19h")), false, "bloco sem o Shopping Vitória não confere 'as lojas'");
   assert.equal(fraseSegura("Abrimos às 10h; a Praia do Canto está aberta agora.", N, duas("10h às 19h", "11h às 19h")), false);
   assert.equal(fraseSegura("As lojas estão abertas; a Praia do Canto fecha às 19h.", N, lojas), false, "a Jardim Camburi está fechada");
   assert.equal(fraseSegura("A Praia do Canto está aberta agora; abre às 10h.", N, duas("10h às 19h", "11h às 19h")), true, "sem sujeito, a oração fala da loja citada");
@@ -1113,7 +1186,9 @@ caso("alergia: menção à condição não é afirmação; sem nome, o sujeito s
   assert.equal(fraseSegura("A Jardim Camburi não está aberta agora.", N, lojas), true);
   assert.equal(fraseSegura("Nenhuma loja está aberta agora.", N, lojas), false, "a Praia do Canto está aberta");
   const todasFechadas = { lojas: { tipo: "lojas", lojas: [{ id: "praia-do-canto", aberta: false, hoje: "fechada hoje", abre: "amanhã às 10h", fecha_as: null }, { id: "jardim-camburi", aberta: false, hoje: "fechada hoje", abre: "amanhã às 11h", fecha_as: null }], entrega: null } };
-  assert.equal(fraseSegura("Nenhuma loja está aberta agora.", N, todasFechadas), true);
+  assert.equal(fraseSegura("Nenhuma loja está aberta agora.", N, mais(todasFechadas, svFechada())), true);
+  assert.equal(fraseSegura("Nenhuma loja está aberta agora.", N, mais(todasFechadas, svAberta())), false, "o Shopping Vitória está aberto");
+  assert.equal(fraseSegura("Nenhuma loja está aberta agora.", N, todasFechadas), false, "bloco sem o Shopping Vitória não confere 'nenhuma loja'");
   assert.equal(fraseSegura("A Praia do Canto não está mais aberta.", N, todasFechadas), true);
   // "Horário" sozinho não é pista de horário de loja.
   assert.equal(fraseSegura("O horário de retirada na Praia do Canto é às 10h.", N, lojas), false, "'horário de retirada' não é horário de loja");
@@ -1124,11 +1199,15 @@ caso("alergia: menção à condição não é afirmação; sem nome, o sujeito s
   assert.equal(fraseSegura("A Praia do Canto de forma alguma está aberta agora.", N, lojas), false);
   // "A outra loja" é a que a frase não nomeou; "a outra também/não" ecoa o status anterior.
   assert.equal(fraseSegura("A Praia do Canto está aberta agora; a outra loja abre às 10h.", N, duas("10h às 19h", "11h às 19h")), false, "'a outra loja' é a Jardim Camburi, que abre às 11h");
-  assert.equal(fraseSegura("A Praia do Canto está aberta agora; a outra loja abre às 11h.", N, duas("10h às 19h", "11h às 19h")), true);
-  assert.equal(fraseSegura("A Praia do Canto está aberta agora; a outra está fechada.", N, lojas), true);
-  assert.equal(fraseSegura("A Jardim Camburi está fechada hoje; a outra abre às 10h.", N, lojas), true);
+  // Com três lojas, "a outra" são as duas que a frase não nomeou: vale se valer para as duas.
+  assert.equal(fraseSegura("A Praia do Canto está aberta agora; a outra loja abre às 11h.", N, mais(duas("10h às 19h", "11h às 19h"), svAberta("11h às 22h"))), true);
+  assert.equal(fraseSegura("A Praia do Canto está aberta agora; a outra loja abre às 11h.", N, mais(duas("10h às 19h", "11h às 19h"), svAberta("10h às 22h"))), false, "o Shopping Vitória abre às 10h: 'a outra' não é só a Jardim Camburi");
+  assert.equal(fraseSegura("A Praia do Canto está aberta agora; a outra está fechada.", N, mais(lojas, svFechada())), true);
+  assert.equal(fraseSegura("A Praia do Canto está aberta agora; a outra está fechada.", N, mais(lojas, svAberta())), false, "o Shopping Vitória está aberto");
+  assert.equal(fraseSegura("A Jardim Camburi está fechada hoje; a outra abre às 10h.", N, mais(lojas, svAberta("10h às 22h"))), true);
   assert.equal(fraseSegura("A Jardim Camburi está fechada hoje; a outra também.", N, lojas), false, "a Praia do Canto está aberta");
-  assert.equal(fraseSegura("A Jardim Camburi está fechada hoje; a outra não.", N, lojas), true);
+  assert.equal(fraseSegura("A Jardim Camburi está fechada hoje; a outra não.", N, mais(lojas, svAberta())), true);
+  assert.equal(fraseSegura("A Jardim Camburi está fechada hoje; a outra não.", N, mais(lojas, svFechada())), false, "o Shopping Vitória também está fechado");
   // "Nenhuma loja" também nega o horário.
   assert.equal(fraseSegura("Nenhuma loja abre às 10h.", N, duas("10h às 19h", "10h às 19h")), false, "'nenhuma' nega o horário");
   assert.equal(fraseSegura("Nenhuma das lojas fecha às 19h.", N, duas("10h às 19h", "10h às 19h")), false);
@@ -1210,15 +1289,21 @@ caso("alergia: menção à condição não é afirmação; sem nome, o sujeito s
   assert.equal(fraseSegura("A Praia do Canto fecha daqui a pouco, às 19h.", N, lojas), true);
   // Parcial, cardinal e exclusiva no status e no horário das lojas.
   assert.equal(fraseSegura("Nem todas as lojas estão abertas agora.", N, lojas), true, "uma aberta e uma fechada: 'nem todas' é verdade");
-  assert.equal(fraseSegura("Nem todas as lojas estão abertas agora.", N, duas("10h às 19h", "11h às 19h")), false, "as duas abertas: 'nem todas' é falso");
+  assert.equal(fraseSegura("Nem todas as lojas estão abertas agora.", N, mais(duas("10h às 19h", "11h às 19h"), svAberta())), false, "as três abertas: 'nem todas' é falso");
+  assert.equal(fraseSegura("Nem todas as lojas estão abertas agora.", N, mais(duas("10h às 19h", "11h às 19h"), svFechada())), true, "duas abertas e o Shopping Vitória fechado");
   assert.equal(fraseSegura("Nem todas as lojas estão abertas agora.", N, todasFechadas), false);
   assert.equal(fraseSegura("Só uma das lojas está aberta agora.", N, lojas), true);
   assert.equal(fraseSegura("Só uma das lojas está aberta agora.", N, duas("10h às 19h", "11h às 19h")), false);
   assert.equal(fraseSegura("Exatamente duas lojas estão abertas agora.", N, duas("10h às 19h", "11h às 19h")), true, "contagem exata igual ao total é verdade");
   assert.equal(fraseSegura("Exatamente duas lojas estão abertas agora.", N, lojas), false);
   assert.equal(fraseSegura("Exatamente uma loja está aberta agora.", N, lojas), true);
-  assert.equal(fraseSegura("Só duas lojas estão abertas agora.", N, duas("10h às 19h", "11h às 19h")), false, "'só' pede sobra");
-  assert.equal(fraseSegura("Metade das lojas está aberta agora.", N, lojas), true, "proporção no status");
+  assert.equal(fraseSegura("Só duas lojas estão abertas agora.", N, mais(duas("10h às 19h", "11h às 19h"), svFechada())), true, "duas de três: há sobra");
+  assert.equal(fraseSegura("Só três lojas estão abertas agora.", N, mais(duas("10h às 19h", "11h às 19h"), svAberta())), false, "'só' pede sobra");
+  assert.equal(fraseSegura("Exatamente três lojas estão abertas agora.", N, mais(duas("10h às 19h", "11h às 19h"), svAberta())), true, "contagem exata igual ao total é verdade");
+  // Com três lojas não existe metade; a proporção que confere é a maioria (duas de três).
+  assert.equal(fraseSegura("Metade das lojas está aberta agora.", N, mais(lojas, svFechada())), false, "uma de três não é metade");
+  assert.equal(fraseSegura("A maioria das lojas está aberta agora.", N, mais(duas("10h às 19h", "11h às 19h"), svFechada())), true, "proporção no status");
+  assert.equal(fraseSegura("A maioria das lojas está aberta agora.", N, mais(lojas, svFechada())), false, "só uma de três aberta");
   assert.equal(fraseSegura("Metade das lojas está aberta agora.", N, duas("10h às 19h", "11h às 19h")), false);
   // Futuro ou modal sem data só confere com a próxima abertura do bloco.
   const fechadaHoje = { lojas: { tipo: "lojas", lojas: [{ id: "praia-do-canto", aberta: false, hoje: "10h às 19h", abre: "hoje às 10h", fecha_as: null }, { id: "jardim-camburi", aberta: false, hoje: "fechada hoje", abre: "amanhã às 11h", fecha_as: null }], entrega: null } };
@@ -1230,7 +1315,8 @@ caso("alergia: menção à condição não é afirmação; sem nome, o sujeito s
   assert.equal(fraseSegura("A Jardim Camburi vai abrir amanhã às 11h.", N, lojas), true);
   assert.equal(fraseSegura("A Praia do Canto vai fechar às 19h.", N, lojas), true);
   assert.equal(fraseSegura("A Praia do Canto vai fechar às 20h.", N, lojas), false);
-  assert.equal(fraseSegura("Só a Praia do Canto está aberta agora.", N, lojas), true);
+  assert.equal(fraseSegura("Só a Praia do Canto está aberta agora.", N, mais(lojas, svFechada())), true);
+  assert.equal(fraseSegura("Só a Praia do Canto está aberta agora.", N, mais(lojas, svAberta())), false, "o Shopping Vitória também está aberto");
   assert.equal(fraseSegura("Só a Praia do Canto está aberta agora.", N, duas("10h às 19h", "11h às 19h")), false);
   assert.equal(fraseSegura("No máximo uma das lojas está aberta agora.", N, lojas), true);
   assert.equal(fraseSegura("No máximo uma das lojas está aberta agora.", N, duas("10h às 19h", "11h às 19h")), false);

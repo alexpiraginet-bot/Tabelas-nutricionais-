@@ -354,10 +354,15 @@ const horaDe = (ms) => { try { return new Date(ms).toLocaleTimeString("pt-BR", {
 
 // A conclusão primeiro: quem pergunta "tem loja aberta?" não precisa comparar
 // dois cards para descobrir que não.
+const TODAS_ABERTAS = { 2: "As duas lojas estão abertas agora", 3: "As três lojas estão abertas agora" };
+const listaE = (xs) => (xs.length < 3 ? xs.join(" e ") : xs.slice(0, -1).join(", ") + " e " + xs[xs.length - 1]);
 function vereditoLojas(estado) {
   const nome = (s) => (LOJAS.find((l) => l.id === s.id) || {}).nome || s.nome;
   const abertas = estado.filter((s) => s && s.aberta);
-  if (abertas.length > 1) return { tom: "livre", texto: abertas.length === LOJAS.length && LOJAS.length === 2 ? "As duas lojas estão abertas agora" : abertas.map(nome).join(" e ") + " abertas agora" };
+  if (abertas.length > 1) {
+    const todas = abertas.length === LOJAS.length && TODAS_ABERTAS[LOJAS.length];
+    return { tom: "livre", texto: todas || listaE(abertas.map(nome)) + " abertas agora" };
+  }
   if (abertas.length === 1) return { tom: "livre", texto: `${nome(abertas[0])} aberta agora, até ${abertas[0].fecha_as}` };
   const prox = estado.filter((s) => s && s.abre && Number.isFinite(s.abre_em_min)).sort((a, b) => a.abre_em_min - b.abre_em_min)[0];
   return { tom: "confirmar", texto: prox ? `Nenhuma loja aberta agora · ${nome(prox)} abre ${prox.abre}` : "Nenhuma loja aberta agora" };
@@ -379,7 +384,8 @@ function Lojas({ bloco, acoes }) {
   const vivo = useLojasVivo(em);
   const estado = vivo && Array.isArray(bloco.lojas) ? bloco.lojas : [];
   const entrega = vivo && Array.isArray(bloco.entrega) ? bloco.entrega : [];
-  const algumaAberta = estado.some((s) => s && s.aberta);
+  // O ponto do shopping não recebe pedido online: aberto sozinho, não promove o botão.
+  const algumaAberta = estado.some((s) => s && s.aberta && !(LOJAS.find((l) => l.id === s.id) || {}).ponto);
   return (
     <div style={superficie}>
       {vivo && estado.length > 0 && <Veredito v={vereditoLojas(estado)} style={{ padding: "14px 16px 12px", borderBottom: linhaFina }} />}
@@ -397,6 +403,8 @@ function Lojas({ bloco, acoes }) {
               </div>
             )}
             <div className="fb" style={{ fontSize: 13, color: T.inkSoft, marginTop: 4, lineHeight: 1.5 }}>{l.endereco}</div>
+            {/* O ponto do shopping é balcão: dizer isso aqui evita a pessoa procurar o pedido online dele. */}
+            {l.ponto && <div className="fb" style={{ fontSize: 13, color: T.inkSoft, marginTop: 4, lineHeight: 1.5 }}>Venda no balcão, sem pedido online nem entrega.</div>}
             {e && e.oferece_entrega === true && (
               <div className="fb" style={{ display: "flex", alignItems: "flex-start", gap: 6, marginTop: 6, fontSize: 13, lineHeight: 1.45, color: e.entregando_agora ? T.pistacheDark : T.inkSoft }}>
                 <Truck {...ICONE} size={15} style={{ flexShrink: 0, marginTop: 1 }} /><span>{textoEntrega(e)}</span>

@@ -9,6 +9,9 @@
 //    para a linha inteira (Extra Dark, Maracujá e Chocolate Dubai levam
 //    açúcar adicionado).
 // 3. A rota e o sitemap apontam para a página.
+// 4. Os textos escritos à mão que contam ou listam as lojas (descrição da home,
+//    BentôBytes, "Onde compro?") citam toda loja de src/lojas.js e não voltam a
+//    dizer "duas lojas": foi o que ficou velho quando entrou a terceira.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { LOJAS } from "../src/lojas.js";
@@ -117,6 +120,25 @@ caso("rota, canônica, sitemap e link da home apontam para a página", () => {
   assert.ok(html.includes(`<link rel="canonical" href="https://bentogelateria.com${SORVETE_PATH}">`), "canônica da página");
   assert.ok(sitemap.includes(`<loc>https://bentogelateria.com${SORVETE_PATH}</loc>`), "sitemap sem a página");
   assert.ok(homeNova.includes(`href="${SORVETE_PATH}"`), "home nova sem o link para a página");
+});
+
+const bytes = await ler("../public/bytes/index.html");
+const modais = await ler("../src/modals.jsx");
+const motorIA = await ler("../lib/ia-motor.js");
+caso("texto escrito à mão cita toda loja e não diz mais 'duas lojas'", () => {
+  const desc = index.match(/<meta name="description" content="([^"]*)"/)[1];
+  const faq = modais.match(/\{q:"Onde compro\?",a:"([^"]*)"/)[1];
+  const prompt = motorIA.match(/const REGRAS = `([^\n]*)/)[1];
+  const ondeBytes = bytes.match(/<span class="k">Onde se compra<\/span><span class="v">([^<]*)</)[1];
+  for (const l of LOJAS) {
+    assert.ok(desc.includes(l.nome), `descrição da home sem ${l.nome}`);
+    assert.ok(faq.includes(l.nome), `"Onde compro?" sem ${l.nome}`);
+    assert.ok(ondeBytes.includes(l.nome), `"Onde se compra" dos Bytes sem ${l.nome}`);
+    assert.ok(bytes.includes(`<h3>${l.nome}</h3>`), `Bytes sem o cartão da loja ${l.nome}`);
+    for (const [, hora] of l.resumo) assert.ok(bytes.includes(`<b>${hora}</b>`), `Bytes: ${l.nome} sem "${hora}"`);
+  }
+  for (const [onde, t] of [["descrição da home", desc], ["Onde compro?", faq], ["Bytes", bytes], ["prompt da Bentô IA", prompt]])
+    assert.doesNotMatch(t, /\b(?:duas|2) lojas\b/i, `${onde} ainda diz "duas lojas"`);
 });
 
 console.log(`SEO das lojas travado: ${n} conferências, ${LOJAS.length} lojas, ${PRODUCTS.length} sabores.`);

@@ -8,7 +8,7 @@
 // Sem JSX e sem nada do navegador: este arquivo roda na função da API
 // (api/ia.js) e também no site (cards da conversa e ferramentas WebMCP).
 import { PRODUCTS, SHAKES, ALLERGENS, PODE_CONTER, AVISO_POLIOL, sugarClaim, proteinClaim } from "../data.js";
-import { LOJAS, janelaEntrega } from "../lojas.js";
+import { LOJAS, LOJAS_OPERACAO, janelaEntrega, diasVigentes } from "../lojas.js";
 import { EV_FORMATOS, EV_PRECO_PESSOA, EV_MIN, EV_SUGERE, EV_CABE, EV_PERS_ACRESCIMO, EV_PERS_GRANDE, EV_LIMITE_SABORES, calcEvento } from "../eventos-regras.js";
 
 export const PEDIR_URL = "https://totem.bentogelateria.com/pedir";
@@ -229,7 +229,7 @@ export function catalogoTexto() {
   linhas.push("");
   linhas.push("LOJAS (horário padrão; o horário de hoje e se está aberta vêm da ferramenta lojas_agora)");
   for (const l of LOJAS) {
-    linhas.push(`- ${l.id} | Bentô ${l.nome} | ${l.endereco} | ${l.resumo.map(([d, h]) => d + " " + h).join(", ")} | WhatsApp ${l.zapLabel}`);
+    linhas.push(`- ${l.id} | Bentô ${l.nome} | ${l.endereco} | ${l.resumo.map(([d, h]) => d + " " + h).join(", ")} | WhatsApp ${l.zapLabel}${l.ponto ? " | ponto de venda no shopping: só balcão, sem pedido online, entrega nem retirada de encomenda" : ""}`);
   }
   linhas.push("");
   linhas.push(`EVENTOS — R$ ${EV_PRECO_PESSOA} por pessoa em qualquer formato; logística e personalização são linhas à parte. Orçamento online a partir de ${EV_MIN} convidados.`);
@@ -261,7 +261,8 @@ export function lojasAgora(overrides, d = new Date()) {
   const { wd, cur } = agoraSP(d);
   return LOJAS.map((l) => {
     const o = overrides && overrides[l.id];
-    const dias = o && o.dias ? { ...l.dias, ...o.dias } : l.dias;
+    // Data de exceção da loja (feriado do shopping) vale por cima do horário da semana.
+    const dias = diasVigentes(o && o.dias ? { ...l.dias, ...o.dias } : l.dias, l.excecoes, d);
     const r = dias[wd];
     const aberta = !!(r && cur >= r[0] && cur < r[1]);
     let proxima = null, abreEmMin = null;
@@ -281,6 +282,7 @@ export function lojasAgora(overrides, d = new Date()) {
       fecha_as: aberta ? hh(r[1]) : null,
       abre: proxima, abre_em_min: abreEmMin,
       endereco: l.endereco, whatsapp: l.zapLabel,
+      ...(l.ponto ? { nota: "ponto de venda no shopping: só balcão, sem pedido online, entrega nem retirada de encomenda" } : {}),
     };
   });
 }
@@ -296,7 +298,9 @@ export function entregaPorLoja(cfg, { lojas = null, agora = new Date() } = {}) {
   const fonte = cfg.lojas || cfg.stores || cfg;
   const status = Array.isArray(lojas) ? lojas : lojasAgora(null, agora);
   const { cur } = agoraSP(agora);
-  return LOJAS.map((l) => {
+  // Só loja com operação: o ponto do shopping é balcão e não entrega. Sem linha
+  // dele aqui, frase de entrega que o nomeie não tem o que conferir e sai.
+  return LOJAS_OPERACAO.map((l) => {
     let e = null;
     if (Array.isArray(fonte)) e = fonte.find((x) => x && (chaveLoja(x.id) === l.id || chaveLoja(x.loja) === l.id)) || null;
     else { const k = Object.keys(fonte).find((k) => chaveLoja(k) === l.id); e = k ? fonte[k] : null; }
