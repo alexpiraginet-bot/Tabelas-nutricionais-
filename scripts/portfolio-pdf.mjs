@@ -30,7 +30,7 @@ const estilo = (f) => Object.entries(visualPicole(f.id).estilo).map(([k, v]) => 
 const alergicos = (f) => [
   `ALÉRGICOS: CONTÉM ${f.contem.join(", ")}`,
   `PODE CONTER ${f.podeConter.filter((x) => !f.contem.includes(x)).join(", ")}`,
-  f.emValidacao ? "GLÚTEN: EM CONFIRMAÇÃO COM OS FORNECEDORES" : f.gluten ? "CONTÉM GLÚTEN" : "NÃO CONTÉM GLÚTEN",
+  f.glutenAConfirmar ? "GLÚTEN: EM CONFIRMAÇÃO COM OS FORNECEDORES" : f.gluten ? "CONTÉM GLÚTEN" : "NÃO CONTÉM GLÚTEN",
   f.lactose ? "CONTÉM LACTOSE" : "NÃO CONTÉM LACTOSE",
 ].join(". ") + ".";
 const COR_POTE = { "chocolate-dubai": "is-ambar", pistache: "is-pist", "doce-de-leite": "is-aperol" };
@@ -94,7 +94,7 @@ const linhas = picoles.map((f) => {
   const t = f.tamanhos[0];
   return `<tr>${mini("", estilo(f), visualPicole(f.id).foto.slice(1))}
     <td><b>${esc(f.nome)}${f.situacao ? "*" : ""}</b><small>Picolé, ${f.tamanhos.map((x) => `${x.porcao} g`).join(" e ")}</small></td>
-    <td>${br(t.proteina)} g</td><td>${t.kcal}</td><td>${br(t.adicionados)} g</td><td>${br(t.fibras)} g</td><td>${f.emValidacao ? "A confirmar" : f.gluten ? "Contém" : "Não contém"}</td><td>${f.lactose ? "Contém" : "Não contém"}</td></tr>`;
+    <td>${br(t.proteina)} g</td><td>${t.kcal}</td><td>${br(t.adicionados)} g</td><td>${br(t.fibras)} g</td><td>${f.glutenAConfirmar ? "A confirmar" : f.gluten ? "Contém" : "Não contém"}</td><td>${f.lactose ? "Contém" : "Não contém"}</td></tr>`;
 }).concat(POTES.map((f) => `<tr>${mini(COR_POTE[f.id], "", `novo/sabores/${f.id}.jpg`, "foto")}
     <td><b>${esc(f.nome)}</b><small>Pote selado de 140 ml</small></td><td class="cond" colspan="6">${POTES_CONDICAO}</td></tr>`)).join("");
 

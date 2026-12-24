@@ -349,6 +349,11 @@ números do Pistache.
 - **Glúten "a confirmar"** é `flags.gluten = "confirmar"`, um valor verdadeiro de
   propósito: `!p.flags.gluten` é o filtro "sem glúten" do site todo, então o sabor
   nunca aparece ali. Texto na tela sai de `textoGluten(p)`, nunca de um ternário.
+- **`emRevisao`** (Chocolate Dubai e Framboesa Duo, 24/12/2026, com o sim do dono): a
+  ficha já foi publicada pela nutricionista, mas a receita do painel não bate mais com
+  ela. Vale tudo do `emValidacao`, com outro aviso (`avisoValidacao(p)`), porque "ainda
+  sem a conferência do RT" seria falso. O Dubai segue "contém glúten" (kadaif é trigo)
+  e sai da abertura até a ficha fechar, porque ali a tela diz "picolé proteico".
 - Ficha aprovada pelo RT e glúten declarado por todos os fornecedores: tire o
   `emValidacao`, confira os números, rode `npm run portfolio:pdf`.
 - Nome de marca de terceiro (Kinder Bueno, Nutella, Ninho, Snickers, Opereta,
@@ -605,7 +610,7 @@ npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de r
 
 ## Pendências conhecidas
 
-- **Ficha do Framboesa Duo e do Chocolate Dubai em dúvida**: a receita de 15/12/2026 no
+- **Ficha do Framboesa Duo e do Chocolate Dubai em dúvida** (marcadas `emRevisao`): a receita de 15/12/2026 no
   painel (`/fichas.html`, rascunho) tem muito mais cobertura do que a publicada. No
   Framboesa Duo a publicada usa 45 g de cobertura branca para ~100 picolés e não lista a
   escura; pelo rascunho a gordura saturada passa de 6 g por 100 g (lupa "ALTO EM") contra

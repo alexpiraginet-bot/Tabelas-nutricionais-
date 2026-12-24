@@ -3,7 +3,7 @@
 //   - public/ficha-tecnica.csv      : 1 linha por ingrediente, com colunas de custo p/ preencher
 //   - public/fichas-data.json       : base de dados do painel /fichas.html (nutri & P&D)
 // Uso: npm run fichas
-import { PRODUCTS, SHAKES, BASE, ALLERGENS, PODE_CONTER, sugarClaim, proteinClaim, lupaFrontal, AVISO_POLIOL, FRASE_ACUCARES_PROPRIOS } from "../src/data.js";
+import { PRODUCTS, SHAKES, BASE, ALLERGENS, PODE_CONTER, sugarClaim, proteinClaim, glutenAConfirmar, lupaFrontal, AVISO_POLIOL, FRASE_ACUCARES_PROPRIOS } from "../src/data.js";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -37,7 +37,7 @@ const nutRows = PRODUCTS.map((p) => {
   return [
     p.name, cat(p.category), p.portionLabel, p.yield,
     n.kcal, n.carbs, n.sugars, n.addedSugars, n.protein, n.fat, n.satFat,
-    n.transFat, n.fiber, n.sodium, p.emValidacao ? "a confirmar com os fornecedores" : p.flags.gluten ? "sim" : "não", p.flags.lactose ? "sim" : "não",
+    n.transFat, n.fiber, n.sodium, glutenAConfirmar(p) ? "a confirmar com os fornecedores" : p.flags.gluten ? "sim" : "não", p.flags.lactose ? "sim" : "não",
     (ALLERGENS[p.id] || []).join(", "),
     sc ? sc.label : p.emValidacao ? "NÃO ALEGAR (ficha em validação)" : "NÃO ALEGAR (contém açúcares adicionados)",
     sc && sc.note ? sc.note : "",
