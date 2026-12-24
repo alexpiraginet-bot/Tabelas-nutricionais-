@@ -1523,7 +1523,7 @@ export default function App(){
         </div>
       </footer>}
       {toastBadge&&!overlayAberto&&(()=>{const TI=toastBadge.icon;return(
-        <div className="rise no-print n-cor is-verde" role="status" data-flutuante="" style={{position:"fixed",top:74,left:"50%",transform:"translateX(-50%)",zIndex:400,display:"flex",alignItems:"center",gap:12,borderRadius:999,padding:"10px 20px",maxWidth:"calc(100vw - 30px)"}}>
+        <div className="rise no-print n-cor is-verde" role="status" data-flutuante="" style={{position:"fixed",top:74,left:0,right:0,margin:"0 auto",width:"fit-content",boxSizing:"border-box",zIndex:400,display:"flex",alignItems:"center",gap:12,borderRadius:999,padding:"10px 20px",maxWidth:"calc(100vw - 30px)"}}>
           {TI?<TI size={18} style={{flexShrink:0}}/>:null}
           <div className="fb" style={{textAlign:"left",minWidth:0}}>
             <div style={{fontSize:13,color:"var(--vt-suave)"}}>{toastBadge.kicker||"Conquista desbloqueada"}</div>
