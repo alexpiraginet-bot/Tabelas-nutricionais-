@@ -14,7 +14,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { track } from "@vercel/analytics";
 import { tk, T, LOJAS, PEDIR_URL, ENTREGA_ESTADO_URL, distanciaM, DECK_URL, BentoLogo, GelatoSVG, PicoleSVG, ProductArt, MoodChip, Chip, MacroBar, useModal, onImgErr, fotoSabor, frase, IMG_FB, VD, br, orderIngredients } from "./shared.jsx";
 import { janelaEntrega as janelaDe } from "./lojas.js";
-import { diasVigentes } from "./lojas.js";
+import { diasVigentes, datasEspeciais } from "./lojas.js";
 import WorldFundo from "./WorldFundo.jsx";
 import { visualPicole, imagem as imagemPicole } from "./novo/picoles.js";
 import "./classico.css";
@@ -318,13 +318,14 @@ function resumoDeDias(dias){
 // Lojas com o horário do painel por cima do que está em shared.jsx
 function lojasComConfig(cfg){
   const over=cfg&&cfg.lojas;
-  // `dias` sai com a data de exceção da loja por cima (feriado do shopping): é
-  // o que o "aberta agora" lê. O resumo segue sendo o da semana normal.
+  // `dias` sai com a data de exceção da loja por cima (feriado): é o que o
+  // "aberta agora" lê. O resumo é o da semana normal, com as datas especiais
+  // que ainda não passaram na frente.
   return LOJAS.map(l=>{
     const o=over&&over[l.id];
     const dias=o&&o.dias?{...l.dias,...o.dias}:l.dias;
     const resumo=o?(o.resumo||(o.dias?resumoDeDias(dias):l.resumo)):l.resumo;
-    return {...l,dias:diasVigentes(dias,l.excecoes),resumo};
+    return {...l,dias:diasVigentes(dias,l.excecoes),resumo:[...datasEspeciais(l.excecoes),...resumo]};
   });
 }
 

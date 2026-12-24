@@ -537,10 +537,11 @@ npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de r
 
 ## Pendências conhecidas
 
-- Feriado: só o ponto do Shopping Vitória tem data de exceção (as do shopping
-  para o fim de 2026). Praia do Canto e Jardim Camburi seguem no horário da
-  semana em 24, 25 e 31/12 e 01/01; o dono precisa dizer o horário dessas datas
-  para entrar em `excecoes`. A home nova não lê o horário do painel.
+- Feriado: as três lojas têm as datas do fim de 2026 em `excecoes` (Praia do
+  Canto e Jardim Camburi pelo comunicado do dono de 24/12/2026; o ponto, pelo
+  site do shopping). Data nova entra ali, e `datasEspeciais()` a mostra no cartão
+  até passar. A home nova não lê o horário do painel. O pedido online segue o
+  horário do totem, que não tem data de exceção, só a semana.
 - Sábado de Jardim Camburi: site 12h–20h, totem 11h–19h, Google 12h–19h. Sem
   resposta do dono; por isso a loja segue sem horário no JSON-LD.
 - Não há ficha da Bentô no Google para o ponto do shopping: o mapa usa o

@@ -184,7 +184,7 @@ caso("ponto do Shopping Vitória: entra no status com o horário do shopping e a
   assert.equal(sv("2026-12-18T12:30:00Z", painel).aberta, true, "sexta comum às 9h30 com o painel abrindo às 9h");
   // Loja sem exceção não muda; a exceção não vaza para a semana seguinte.
   const praia = LOJAS[0];
-  assert.equal(diasVigentes(praia.dias, praia.excecoes, new Date("2026-12-25T18:00:00Z")), praia.dias);
+  assert.equal(diasVigentes(praia.dias, undefined, new Date("2026-12-25T18:00:00Z")), praia.dias);
   assert.deepEqual(diasVigentes(ponto.dias, ponto.excecoes, new Date("2027-01-05T15:00:00Z")), ponto.dias);
   // Ferramenta: três lojas no status, entrega só das lojas com operação — mesmo
   // que o totem mande uma chave para o ponto.
