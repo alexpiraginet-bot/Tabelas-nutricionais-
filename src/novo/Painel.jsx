@@ -13,7 +13,7 @@ import {
   LayoutDashboard, PartyPopper, FileText, Package, Briefcase, Handshake, Gift, Crown, Sparkles,
   SlidersHorizontal, Link2, Search, ArrowLeft, IceCream, X,
 } from "lucide-react";
-import { PRODUCTS } from "../data.js";
+import { PRODUCTS, semTabela } from "../data.js";
 import { EV_PRECO_PESSOA, EV_FORMATOS, EV_SUGERE, calcEvento } from "../eventos-regras.js";
 import { lojasAgora } from "../ia/catalogo.js";
 import { br } from "../shared.jsx";
@@ -145,7 +145,7 @@ function Catalogo({ busca }) {
     const k = busca.trim().toLowerCase();
     const l = PRODUCTS.filter((p) => !k || p.name.toLowerCase().includes(k));
     const v = (p) => (ord.id === "name" ? p.name : p.nutrition[ord.id]);
-    return [...l].sort((a, b) => (ord.id === "name" ? String(v(a)).localeCompare(String(v(b)), "pt-BR") : v(a) - v(b)) * (ord.desc ? -1 : 1));
+    return [...l].sort((a, b) => (ord.id !== "name" && semTabela(a) - semTabela(b)) || (ord.id === "name" ? String(v(a)).localeCompare(String(v(b)), "pt-BR") : v(a) - v(b)) * (ord.desc ? -1 : 1));
   }, [busca, ord]);
   return (
     <div className="p-bloco">
@@ -165,10 +165,10 @@ function Catalogo({ busca }) {
           {linhas.map((p) => (
             <tr key={p.id}>
               <td><b>{p.name}</b><i>{p.category === "gelato" ? "Gelato" : "Bentôlé"}</i></td>
-              <td className="n-mono p-barra"><span style={{ "--w": `${(p.nutrition.protein / teto) * 100}%` }} />{br(p.nutrition.protein)}</td>
+              {semTabela(p) ? <td colSpan={4}>Tabela em revisão</td> : <><td className="n-mono p-barra"><span style={{ "--w": `${(p.nutrition.protein / teto) * 100}%` }} />{br(p.nutrition.protein)}</td>
               <td className="n-mono">{br(p.nutrition.kcal)}</td>
               <td className="n-mono">{br(p.nutrition.addedSugars)}</td>
-              <td className="n-mono">{br(p.nutrition.fiber)}</td>
+              <td className="n-mono">{br(p.nutrition.fiber)}</td></>}
               <td>{p.portionLabel}</td>
             </tr>
           ))}

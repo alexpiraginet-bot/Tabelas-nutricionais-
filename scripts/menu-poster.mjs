@@ -1,7 +1,7 @@
 // Gera pôsteres de cardápio (A4, alta resolução) a partir das fotos e dos dados.
 // Saída: /tmp/menu-gelatos.png e /tmp/menu-picoles.png
 import sharp from "sharp";
-import { PRODUCTS } from "../src/data.js";
+import { PRODUCTS, semTabela } from "../src/data.js";
 import { readFileSync } from "node:fs";
 
 const W = 1654, H = 2339;                  // A4 retrato @ ~200dpi
@@ -46,7 +46,7 @@ async function poster(items, { title, subtitle, cols, file }) {
     svg += `
     <text x="${cx}" y="${ty}" fill="${INK}" font-family="Georgia, serif" font-size="34" font-weight="600" text-anchor="middle">${esc(p.name)}</text>
     <text x="${cx}" y="${ty + 34}" fill="${SOFT}" font-family="sans-serif" font-size="22" text-anchor="middle">${esc(p.sub || "")}</text>
-    <text x="${cx}" y="${ty + 72}" fill="${OLIVE}" font-family="monospace" font-size="27" font-weight="bold" text-anchor="middle">${kcal} kcal · ${prot}g proteína</text>
+    <text x="${cx}" y="${ty + 72}" fill="${OLIVE}" font-family="monospace" font-size="27" font-weight="bold" text-anchor="middle">${semTabela(p) ? "tabela em revisão" : `${kcal} kcal · ${prot}g proteína`}</text>
     <text x="${cx}" y="${ty + 104}" fill="${GOLD}" font-family="monospace" font-size="18" text-anchor="middle" letter-spacing="2">${esc(tagStr)}</text>`;
   });
 

@@ -251,7 +251,7 @@ export const PRODUCTS = [
     nutrition:{kcal:95,carbs:13,sugars:3.1,addedSugars:0,protein:9.6,fat:4.5,satFat:1.7,transFat:0,fiber:0.5,sodium:52},
     flags:{gluten:false,lactose:false}, yield:"~100 picolés",
     description:"Picolé inspirado no Snickers. Amendoim real, doce de leite sem adição de açúcar, chocolate meio amargo. 9,6g de proteína." },
-  { id:"bentole-framboesa-duo", name:"Framboesa Duo", category:"bentole", sub:"Framboesa · cobertura branca e escura", emoji:"🫐", estimated:true, emValidacao:true, emRevisao:true,
+  { id:"bentole-framboesa-duo", name:"Framboesa Duo", category:"bentole", sub:"Framboesa · cobertura branca e escura", emoji:"🫐", estimated:true, emValidacao:true, emRevisao:true, tabelaOculta:true,
     moods:["refrescante"], palette:{base:"#D85A6E",mid:"#A8334A",deep:"#5C1422",swirl:"#F2E7D0",hl:"#FFB0BE"}, image:"/sabores/bentole-framboesa-duo.jpg",
     serving:55, portionLabel:"55 g (mini picolé)",
     ingredients:[{name:BASE_NOME,qty:"1.000 g",note:BASE},{name:"Água",qty:"2.500 mL"},{name:"Framboesa",qty:"2.000 g"},{name:"Colágeno Hidrolisado",qty:"80 g"},{name:"Cobertura sabor chocolate branco zero lactose",qty:"45 g",note:COBERTURA_ZERO_LACTOSE}],
@@ -290,6 +290,9 @@ export const PRODUCTS = [
   // `emRevisao` (Chocolate Dubai e Framboesa Duo, 24/12/2026) é o outro caso: a ficha já
   // foi publicada, mas a receita mudou e não bate mais com ela. Vale tudo de
   // `emValidacao`, com outro aviso, e a receita continua por batelada.
+  // `tabelaOculta` (Framboesa Duo, 24/12/2026, pedido do dono): pela receita nova a gordura
+  // saturada é muito maior que a publicada, então nenhum número dele sai no site, na IA,
+  // no llms.txt nem no PDF. Os valores ficam aqui só para o responsável técnico conferir.
   { id:"bentole-chocolate-belga", name:"Chocolate Belga", category:"bentole", sub:"Recheio de brigadeiro · cobertura ao leite", emoji:"🍫", estimated:true, emValidacao:true,
     moods:["indulgente","comfort"], palette:{base:"#5A3A28",mid:"#3E2618",deep:"#1E110A",swirl:"#8A5A3C",hl:"#E9D3B8"}, image:"/sabores/bentole-chocolate-belga.jpg",
     serving:55, portionLabel:"55 g (mini picolé)",
@@ -407,7 +410,12 @@ export const glutenAConfirmar = (p) => p.flags.gluten === GLUTEN_A_CONFIRMAR;
 export const textoGluten = (p) => glutenAConfirmar(p) ? "Glúten: confirme com a equipe" : p.flags.gluten ? "Contém glúten" : "Não contém glúten";
 export const AVISO_VALIDACAO = "Ficha em validação: valores calculados pela receita e pelos rótulos dos fornecedores, ainda sem a conferência do responsável técnico.";
 export const AVISO_REVISAO = "Ficha em validação: a receita deste sabor está em revisão e estes valores podem mudar. Em caso de dúvida, confirme com a equipe.";
-export const avisoValidacao = (p) => !p.emValidacao ? null : p.emRevisao ? AVISO_REVISAO : AVISO_VALIDACAO;
+// Sabor com a tabela fora do ar: toda tela que mostra, ordena, soma ou compara número
+// pergunta aqui antes. Alérgicos e ingredientes continuam à vista.
+export const semTabela = (p) => !!p.tabelaOculta;
+export const TABELA_EM_REVISAO = "Tabela nutricional em revisão";
+export const AVISO_SEM_TABELA = "Tabela nutricional em revisão: a receita deste sabor está sendo conferida, e os valores voltam quando a nova ficha for aprovada pelo responsável técnico.";
+export const avisoValidacao = (p) => !p.emValidacao ? null : semTabela(p) ? AVISO_SEM_TABELA : p.emRevisao ? AVISO_REVISAO : AVISO_VALIDACAO;
 
 // BASE dos picolés foi reformulada (sem maltitol/sorbitol). Substitui o 1º ingrediente
 // (a base) dos Bentôlé pela Base Funcional ZERO, mantendo a quantidade da receita.
@@ -440,6 +448,7 @@ export const POLIOL_IDS = PRODUCTS.filter(p => p.hasPolyols).map(p => p.id);
 // Rotulagem nutricional frontal (RDC 429/2020 — limites para sólidos, por 100 g):
 // açúcares adicionados ≥ 15 g · gordura saturada ≥ 6 g · sódio ≥ 600 mg.
 export function lupaFrontal(p){
+  if (semTabela(p)) return [];                                     // sem número confiável, nem lupa nem "não tem lupa"
   const f = 100 / p.serving, n = p.nutrition, out = [];
   if (n.addedSugars * f >= 15) out.push("AÇÚCAR ADICIONADO");
   if (n.satFat * f >= 6)       out.push("GORDURA SATURADA");

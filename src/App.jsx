@@ -9,7 +9,7 @@ import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } fro
 // Motion corta animação autônoma, não gesto do usuário (ver CLAUDE.md).
 import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from "motion/react";
 import { Bike, ArrowLeft, ChevronRight, Search, Leaf, Beaker, Filter, Heart, Scale, X, Sparkles, Target, Printer, Clock, ArrowUpRight } from "lucide-react";
-import { PRODUCTS, SHAKES, AVISO_POLIOL, avisoValidacao, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim, fiberClaim, textoGluten, glutenAConfirmar, avisoMarcas } from "./data.js";
+import { PRODUCTS, SHAKES, AVISO_POLIOL, avisoValidacao, semTabela, TABELA_EM_REVISAO, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim, fiberClaim, textoGluten, glutenAConfirmar, avisoMarcas } from "./data.js";
 import { Analytics } from "@vercel/analytics/react";
 import { track } from "@vercel/analytics";
 import { tk, T, LOJAS, PEDIR_URL, ENTREGA_ESTADO_URL, distanciaM, DECK_URL, BentoLogo, GelatoSVG, PicoleSVG, ProductArt, MoodChip, Chip, MacroBar, useModal, onImgErr, fotoSabor, frase, IMG_FB, VD, br, orderIngredients } from "./shared.jsx";
@@ -828,7 +828,7 @@ function ProductList({category,filtroInicial="all",onBack,onSelectProduct,compar
   const [filter,setFilter]=useState(filtroInicial);
   const [moodF,setMoodF]=useState(null);
   const allMoods=useMemo(()=>[...new Set(PRODUCTS.filter(p=>p.category===category).flatMap(p=>p.moods))],[category]);
-  const items=useMemo(()=>PRODUCTS.filter(p=>p.category===category).filter(p=>p.name.toLowerCase().includes(search.toLowerCase())).filter(p=>filter==="nogluten"?!p.flags.gluten:filter==="nolactose"?!p.flags.lactose:filter==="prot9"?p.nutrition.protein>=9:filter==="kcal100"?p.nutrition.kcal<100:true).filter(p=>moodF?p.moods.includes(moodF):true),[category,search,filter,moodF]);
+  const items=useMemo(()=>PRODUCTS.filter(p=>p.category===category).filter(p=>p.name.toLowerCase().includes(search.toLowerCase())).filter(p=>filter==="nogluten"?!p.flags.gluten:filter==="nolactose"?!p.flags.lactose:filter==="prot9"?!semTabela(p)&&p.nutrition.protein>=9:filter==="kcal100"?!semTabela(p)&&p.nutrition.kcal<100:true).filter(p=>moodF?p.moods.includes(moodF):true),[category,search,filter,moodF]);
   const meta=category==="gelato"?{title:"Gelatos",sub:"Os sabores da vitrine, com a ficha por porção."}:{title:"Bentôlé",sub:"Picolés em embalagem individual, com a ficha de cada um."};
   return(
     <section className="c-pagina fade">
@@ -884,7 +884,7 @@ function ProductCard({product:p,onClick,inCompare,canCompare,onToggleCompare}){
         <button onClick={onClick} className="c-cartao-nome">{p.name}</button>
         {p.sub&&<p className="c-cartao-sub">{p.sub}</p>}
       </div>
-      <p className="c-cartao-num"><b>{br(p.nutrition.protein)} g</b> de proteína, <b>{br(p.nutrition.kcal)}</b> kcal, porção {p.portionLabel}</p>
+      <p className="c-cartao-num">{semTabela(p)?TABELA_EM_REVISAO:<><b>{br(p.nutrition.protein)} g</b> de proteína, <b>{br(p.nutrition.kcal)}</b> kcal</>}, porção {p.portionLabel}</p>
       <div className="c-cartao-chips">
         <Chip tone={p.flags.gluten?"warn":"good"}>{textoGluten(p)}</Chip>
         {!p.flags.lactose&&<Chip tone="good">Zero lactose</Chip>}
@@ -991,7 +991,7 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
               </div>
             </div>
             {/* Calculadora */}
-            <div className="c-bloco n-cor is-ceu no-print">
+            {!semTabela(product)&&<div className="c-bloco n-cor is-ceu no-print">
               <h3>Quanto dá a sua meta de proteína?</h3>
               <label style={{display:"flex",alignItems:"center",gap:14,fontSize:16}}>
                 <span style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>Meta diária de proteína em gramas</span>
@@ -999,7 +999,7 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
                 <b className="fm" style={{minWidth:58,textAlign:"right"}}>{protGoal} g</b>
               </label>
               <p style={{fontSize:16,lineHeight:1.5,color:"var(--vt-suave)"}}><b style={{color:"var(--vt-tinta)"}}>{units} {product.category==="gelato"?(units===1?"porção":"porções"):(units===1?"picolé":"picolés")}</b> somam {br(Math.round(n.protein*units))} g de proteína e {Math.round(n.kcal*units).toLocaleString("pt-BR")} kcal. É conta, não recomendação de consumo.</p>
-            </div>
+            </div>}
           </div>
           {/* DIREITA */}
           <div className="c-coluna">
@@ -1009,7 +1009,7 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
                 <h2>Informação nutricional</h2>
                 <p>Porções por embalagem: {product.category==="gelato"?"variável (granel)":"1"}. Porção: {product.portionLabel}.</p>
               </div>
-              <div style={{padding:"8px 26px"}}>
+              {!semTabela(product)&&<div style={{padding:"8px 26px"}}>
                 <div className="c-tab-linha" style={{color:T.inkSoft,fontSize:14}}><span>Nutriente</span><span>100 g</span><span>Porção</span><span>%VD*</span></div>
                 {ROWS.map(row=>(
                   <div key={row.k} className="c-tab-linha" style={{fontWeight:row.main?600:400}}>
@@ -1019,12 +1019,12 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
                     <span style={{color:T.inkSoft}}>{row.vd!=null?`${row.vd}%`:"—"}</span>
                   </div>
                 ))}
-              </div>
+              </div>}
               <div style={{background:T.bgWarm,padding:"18px 26px 20px",display:"grid",gap:8,fontSize:14,lineHeight:1.5,color:T.inkSoft}}>
-                <p style={{margin:0}}>*Percentual de valores diários fornecidos pela porção (dieta de 2.000 kcal, IN 75/2020).</p>
-                <p style={{margin:0}}>Tabela nutricional conforme <strong>RDC 429/2020</strong> e <strong>IN 75/2020</strong>; alegações nutricionais conforme <strong>RDC 54/2012</strong> (ANVISA).</p>
+                {!semTabela(product)&&<><p style={{margin:0}}>*Percentual de valores diários fornecidos pela porção (dieta de 2.000 kcal, IN 75/2020).</p>
+                <p style={{margin:0}}>Tabela nutricional conforme <strong>RDC 429/2020</strong> e <strong>IN 75/2020</strong>; alegações nutricionais conforme <strong>RDC 54/2012</strong> (ANVISA).</p></>}
                 {product.hasPolyols&&<p style={{margin:0,color:"#6B3C12"}}>Contém polióis. <strong>{AVISO_POLIOL}</strong> (RDC 727/2022, art. 25)</p>}
-                {product.emValidacao&&<p style={{margin:0}}>{avisoValidacao(product)}</p>}
+                {product.emValidacao&&<p style={semTabela(product)?{margin:0,fontSize:16,color:T.ink}:{margin:0}}>{avisoValidacao(product)}</p>}
                 {avisoMarcas([product])&&<p style={{margin:0}}>{avisoMarcas([product])}</p>}
                 {product.estimated&&!product.emValidacao&&<p style={{margin:0}}>Valores nutricionais <strong>estimados</strong> por analogia de formulação, sujeitos a confirmação por análise laboratorial antes do uso em rótulo.</p>}
               </div>
@@ -1070,7 +1070,7 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
                 <button key={p.id} onClick={()=>onSelectProduct(p.id)} className="c-cartao" style={{border:"none",background:"none",padding:0,color:"inherit",textAlign:"left",fontFamily:"inherit"}}>
                   <span className={`c-cartao-foto${vs?" is-picole":""}`} style={vs?vs.estilo:undefined}><img src={fotoSabor(p)} alt="" loading="lazy" decoding="async" onError={onImgErr}/></span>
                   <span className="c-cartao-nome">{p.name}</span>
-                  <span className="c-cartao-num"><b>{br(p.nutrition.protein)} g</b> de proteína, <b>{br(p.nutrition.kcal)}</b> kcal</span>
+                  <span className="c-cartao-num">{semTabela(p)?TABELA_EM_REVISAO:<><b>{br(p.nutrition.protein)} g</b> de proteína, <b>{br(p.nutrition.kcal)}</b> kcal</>}</span>
                 </button>
               );})}
             </div>

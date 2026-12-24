@@ -17,7 +17,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PRODUCTS, SHAKES, sugarClaim } from "../src/data.js";
+import { PRODUCTS, SHAKES, semTabela, sugarClaim } from "../src/data.js";
 import { LOJAS } from "../src/lojas.js";
 import { faixaShake, calculoShakeTexto, PEDIR_URL, ZAP, ZAP_LABEL } from "../src/ia/catalogo.js";
 
@@ -56,10 +56,10 @@ export function fatosSorvete() {
 
 const linhaSabor = (p) => `
             <tr>
-              <th scope="row">${esc(p.name)}${p.estimated ? '<abbr title="Valores estimados">*</abbr>' : ""}<small>${esc(p.portionLabel)}</small></th>
-              <td>${n1(p.nutrition.protein)}&nbsp;g</td>
+              <th scope="row">${esc(p.name)}${p.estimated && !semTabela(p) ? '<abbr title="Valores estimados">*</abbr>' : ""}<small>${esc(p.portionLabel)}</small></th>
+              ${semTabela(p) ? '<td colspan="3">Tabela em revisão</td>' : `<td>${n1(p.nutrition.protein)}&nbsp;g</td>
               <td>${n1(p.nutrition.kcal)}</td>
-              <td>${n1(p.nutrition.addedSugars || 0)}&nbsp;g</td>
+              <td>${n1(p.nutrition.addedSugars || 0)}&nbsp;g</td>`}
             </tr>`;
 
 const tabela = (titulo, itens) => `

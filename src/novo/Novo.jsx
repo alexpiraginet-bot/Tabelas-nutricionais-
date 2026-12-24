@@ -20,7 +20,7 @@ import {
   Search, ArrowRight, ArrowUpRight, X, MapPin, ChevronLeft, ChevronRight, IceCream, Factory,
   PartyPopper, ShoppingBag, MessageCircle, CupSoda, CornerDownLeft, FlaskConical, LayoutDashboard, Check, BookOpen, Gift,
 } from "lucide-react";
-import { PRODUCTS, ALLERGENS, AVISO_POLIOL, avisoValidacao, sugarClaim, proteinClaim, textoGluten, avisoMarcas } from "../data.js";
+import { PRODUCTS, ALLERGENS, AVISO_POLIOL, avisoValidacao, semTabela, TABELA_EM_REVISAO, sugarClaim, proteinClaim, textoGluten, avisoMarcas } from "../data.js";
 import { LOJAS, datasEspeciais } from "../lojas.js";
 import { EV_PRECO_PESSOA, EV_MIN, EV_SUGERE, EV_FMT, calcEvento } from "../eventos-regras.js";
 import { PEDIR_URL, STUDIO_URL, ZAP, lojasAgora } from "../ia/catalogo.js";
@@ -85,6 +85,8 @@ const GRUPOS = [
   { id: "g", rotulo: "Bentôlé G", itens: GRANDES },
   { id: "gelato", rotulo: "Gelatos", itens: GELATOS },
 ];
+// Recorde, contagem e ordem por número só entre quem tem a tabela no ar.
+const COM_TABELA = PRODUCTS.filter((p) => !semTabela(p));
 const maior = (lista, campo) => lista.reduce((a, b) => (b.nutrition[campo] > a.nutrition[campo] ? b : a));
 const menor = (lista, campo) => lista.reduce((a, b) => (b.nutrition[campo] < a.nutrition[campo] ? b : a));
 const LINHA_PADRAO = maior(GELATOS, "protein");
@@ -219,7 +221,7 @@ function Recorde({ p, valor, unidade, texto, aoAbrir }) {
 function Bento({ aoAbrir }) {
   const [n, setN] = useState(EV_CONVIDADOS_INICIAL);
   const formato = EV_SUGERE(n), ev = calcEvento(n, "Mix (gelatos + picolés)", [], null, formato), fmt = EV_FMT(formato);
-  const topo = maior(PRODUCTS, "protein"), leve = menor(PRODUCTS, "kcal");
+  const topo = maior(COM_TABELA, "protein"), leve = menor(COM_TABELA, "kcal");
   // Os três convites de fora do pedido: foto inteira e o nome embaixo, sem véu por cima.
   const convite = (id, atraso, href, img, nome, texto) => (
     <Revela key={id} as="a" className="n-convite" data-id={id} atraso={atraso} href={href}>
@@ -254,7 +256,7 @@ function Bento({ aoAbrir }) {
     ),
     tabelas: (atraso) => (
       <Revela key="tabelas" as="article" className="n-tile n-tile-tabela n-cor is-pist" atraso={atraso}>
-        <h3>{PRODUCTS.length} produtos, cada número à mostra</h3>
+        <h3>{COM_TABELA.length} produtos, cada número à mostra</h3>
         <div className="n-recordes">
           <Recorde p={topo} valor={br(topo.nutrition.protein)} unidade="g" texto="mais proteína por porção" aoAbrir={aoAbrir} />
           <Recorde p={leve} valor={br(leve.nutrition.kcal)} unidade="kcal" texto="menos calorias por porção" aoAbrir={aoAbrir} />
@@ -293,8 +295,8 @@ function Bento({ aoAbrir }) {
 /* ====================== EXPLORADOR DE SABORES ====================== */
 const ORDENS = [
   { id: "padrao", rotulo: "Ordem do cardápio", fn: null },
-  { id: "prot", rotulo: "Mais proteína", fn: (a, b) => b.nutrition.protein - a.nutrition.protein },
-  { id: "kcal", rotulo: "Menos calorias", fn: (a, b) => a.nutrition.kcal - b.nutrition.kcal },
+  { id: "prot", rotulo: "Mais proteína", fn: (a, b) => semTabela(a) - semTabela(b) || b.nutrition.protein - a.nutrition.protein },
+  { id: "kcal", rotulo: "Menos calorias", fn: (a, b) => semTabela(a) - semTabela(b) || a.nutrition.kcal - b.nutrition.kcal },
 ];
 function Explorador({ aoAbrir }) {
   const [grupo, setGrupo] = useState("mini");
@@ -338,7 +340,7 @@ function Explorador({ aoAbrir }) {
               <button type="button" className={"n-cartao" + (v ? " is-picole n-cor" : "")} style={v ? v.estilo : undefined} onClick={() => aoAbrir(p.id)}>
                 <span className="n-cartao-foto">{v ? <img src={v.foto} alt="" loading="lazy" width="310" height="750" /> : <img src={foto(p)} alt="" loading="lazy" width="360" height="360" />}</span>
                 <span className="n-cartao-nome">{p.name}</span>
-                <span className="n-cartao-num"><b>{br(p.nutrition.protein)} g</b> de proteína<br />{br(p.nutrition.kcal)} kcal em {p.portionLabel.split(" (")[0]}</span>
+                <span className="n-cartao-num">{semTabela(p) ? <>Tabela em revisão<br />porção de {p.portionLabel.split(" (")[0]}</> : <><b>{br(p.nutrition.protein)} g</b> de proteína<br />{br(p.nutrition.kcal)} kcal em {p.portionLabel.split(" (")[0]}</>}</span>
               </button>
             </li>
           ); })}
@@ -384,7 +386,7 @@ function Ficha({ id, lista, aoFechar, aoTrocar, aoProteina, aoLinha }) {
             <span className={p.flags.gluten ? "n-selo-aviso" : "n-selo-ok"}>{textoGluten(p)}</span>
             {!p.flags.lactose && <span className="n-selo-ok">Zero Lactose</span>}
           </div>
-          <div className="n-trio">
+          {!semTabela(p) && <><div className="n-trio">
             <div><Proteina g={n.protein} aoTocar={aoProteina} /><i>de proteína</i></div>
             <div><b>{br(n.kcal)}<small>kcal</small></b><i>de energia</i></div>
             {/* Em validação, "0 g adicionados" em destaque seria alegação: mostra os totais. */}
@@ -397,7 +399,7 @@ function Ficha({ id, lista, aoFechar, aoTrocar, aoProteina, aoLinha }) {
                 <tr key={campo}><th scope="row">{rotulo}</th><td>{br(n[campo])} {un}</td></tr>
               ))}
             </tbody>
-          </table>
+          </table></>}
           {acucar && acucar.note && <p className="n-ficha-nota">{acucar.note}</p>}
           {p.emValidacao && <p className="n-ficha-nota">{avisoValidacao(p)}</p>}
           {p.hasPolyols && <p className="n-ficha-nota">{AVISO_POLIOL}</p>}
@@ -464,11 +466,11 @@ function Fabrica({ idLinha, aoTrocarLinha, aoSintetizar, aoProteina }) {
         </div>
         <div className="n-receita-saida">
           <p>Sai da linha assim, em {p.portionLabel}:</p>
-          <dl className="n-numeros">
+          {semTabela(p) ? <p>{avisoValidacao(p)}</p> : <dl className="n-numeros">
             <div><dd><Proteina g={n.protein} aoTocar={aoProteina} /></dd><dt>de proteína</dt></div>
             <div><dd>{br(n.kcal)}<small>kcal</small></dd><dt>de energia</dt></div>
             <div><dd>{br(n.addedSugars)}<small>g</small></dd><dt>de açúcares adicionados</dt></div>
-          </dl>
+          </dl>}
           {(acucar || prot) && <p>{[prot, acucar && acucar.label].filter(Boolean).map(frase).join(". ")}.</p>}
         </div>
         <div className="n-fabrica-lab">
@@ -568,7 +570,7 @@ function Paleta({ aoFechar, aoAbrirSabor, aoSintese }) {
     // Quem casa pelo nome vem antes de quem casa só pela descrição.
     const noNome = (p) => (k && semAcento(p.name).includes(k) ? 0 : 1);
     const sabores = PRODUCTS.filter((p) => bate(p.name, p.sub)).sort((x, y) => noNome(x) - noNome(y)).slice(0, k ? 12 : 5);
-    for (const p of sabores) l.push({ tipo: p.category === "gelato" ? "Gelato" : "Bentôlé", titulo: p.name, sub: `${br(p.nutrition.protein)} g prot. · ${br(p.nutrition.kcal)} kcal · ${p.portionLabel}`, img: foto(p), fn: () => aoAbrirSabor(p.id) });
+    for (const p of sabores) l.push({ tipo: p.category === "gelato" ? "Gelato" : "Bentôlé", titulo: p.name, sub: `${semTabela(p) ? TABELA_EM_REVISAO : `${br(p.nutrition.protein)} g prot. · ${br(p.nutrition.kcal)} kcal`} · ${p.portionLabel}`, img: foto(p), fn: () => aoAbrirSabor(p.id) });
     if (k && sintetizar(q).n > 0) l.push({ tipo: "Laboratório", titulo: `Sintetizar “${q.trim()}” como peptídeo`, sub: sintetizar(q).formula, Icone: FlaskConical, fn: () => aoSintese(q.trim()) });
     return l;
   }, [q, aoAbrirSabor, aoSintese]);

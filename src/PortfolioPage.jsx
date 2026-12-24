@@ -2,7 +2,7 @@
 // Nome, porção, proteína, calorias e alegação saem do cadastro (data.js), sabor por
 // sabor: "sem adição de açúcares" não vale para a linha toda (o Dubai tem 0,1 g).
 import { ArrowLeft, Download, Printer } from "lucide-react";
-import { avisoValidacao, sugarClaim, proteinClaim } from "./data.js";
+import { avisoValidacao, semTabela, TABELA_EM_REVISAO, sugarClaim, proteinClaim } from "./data.js";
 import { PICOLES, POTES, POTES_CONDICAO, POTES_NOTA, MARCAS_NOTA } from "./portfolio.js";
 import { br, frase, fotoSabor } from "./shared.jsx";
 import { visualPicole } from "./novo/picoles.js";
@@ -18,7 +18,7 @@ function Produto({p}){
         <h3 className="c-cartao-nome">{p.name}</h3>
         {p.sub&&<p className="c-cartao-sub">{p.sub}</p>}
       </div>
-      <p className="c-cartao-num"><b>{br(p.nutrition.protein)} g</b> de proteína, <b>{br(p.nutrition.kcal)}</b> kcal por porção de {p.portionLabel}</p>
+      <p className="c-cartao-num">{semTabela(p)?<>{TABELA_EM_REVISAO}, porção de {p.portionLabel}</>:<><b>{br(p.nutrition.protein)} g</b> de proteína, <b>{br(p.nutrition.kcal)}</b> kcal por porção de {p.portionLabel}</>}</p>
       <div className="c-cartao-chips">{alegacoes(p).map(a=><span key={a} className="c-chip is-good">{a}</span>)}{p.estimated&&<span className="c-chip">{p.emValidacao?"Ficha em validação":"Valores estimados"}</span>}</div>
     </article>
   );

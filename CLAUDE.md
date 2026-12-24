@@ -354,6 +354,15 @@ números do Pistache.
   ela. Vale tudo do `emValidacao`, com outro aviso (`avisoValidacao(p)`), porque "ainda
   sem a conferência do RT" seria falso. O Dubai segue "contém glúten" (kadaif é trigo)
   e sai da abertura até a ficha fechar, porque ali a tela diz "picolé proteico".
+- **`tabelaOculta`** (Framboesa Duo, 24/12/2026, pedido do dono): nenhum número dele sai no
+  site, na Bentô IA, no `llms.txt`, no CSV, no PDF nem nas artes; alérgicos e ingredientes
+  continuam. Toda tela que mostra, ordena, soma ou compara número pergunta `semTabela(p)`
+  antes, e o `test:novo` quebra se um arquivo novo ler `nutrition` sem perguntar. Os valores
+  ficam em `data.js` e no painel `/fichas.html`, com aviso, para o RT conferir.
+- Para a tabela voltar: publique a ficha nova, tire `tabelaOculta`, `emRevisao` e
+  `emValidacao` do sabor em `data.js` e rode `npm run lineup:bentole`,
+  `node scripts/build-movement-assets.mjs` (demora alguns minutos), `npm run story:framboesa-duo` e
+  `npm run portfolio:pdf`. Só publicar no painel não traz a tabela de volta.
 - Ficha aprovada pelo RT e glúten declarado por todos os fornecedores: tire o
   `emValidacao`, confira os números, rode `npm run portfolio:pdf`.
 - Nome de marca de terceiro (Kinder Bueno, Nutella, Ninho, Snickers, Opereta,
@@ -381,7 +390,7 @@ estavam erradas. Ao gerar ou trocar imagem, siga isto:
   1469), `-cartao` (310×750), `-mini` e `-textura` (só os da vitrine),
   `public/portfolio/heros/` e `public/sabores/bentole-<id>.jpg` (760×760).
 - Depois da troca: `npm run lineup:bentole` (a linha dos seis, que também é a cena
-  PAR-08 do Movimento), `npm run story:framboesa-duo`, a capa
+  PAR-08 do Movimento), `npm run story:framboesa-duo` (recusa rodar com a tabela oculta), a capa
   `scripts/portfolio/capa.jpg` (tem os dois) e `npm run portfolio:pdf`.
 
 ## Vitrines arrastáveis: abertura e shakes (site novo)
@@ -623,7 +632,7 @@ npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de r
   painel (`/fichas.html`, rascunho) tem muito mais cobertura do que a publicada. No
   Framboesa Duo a publicada usa 45 g de cobertura branca para ~100 picolés e não lista a
   escura; pelo rascunho a gordura saturada passa de 6 g por 100 g (lupa "ALTO EM") contra
-  0,1 g por porção no site. Só o RT fecha: não publique o rascunho nem mude o número antes.
+  0,1 g por porção na ficha publicada; por isso a tabela dele está oculta. Só o RT fecha: não publique o rascunho nem mude o número antes.
 - Sabores em validação: aprovação do RT, glúten da base e do brigadeiro, foto do
   Chocolate Belga. No pedido online ele se chama "Brigadeiro belga", e a receita leva
   cacau e cobertura sabor chocolate, não chocolate belga.

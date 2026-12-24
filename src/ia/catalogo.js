@@ -7,7 +7,7 @@
 //
 // Sem JSX e sem nada do navegador: este arquivo roda na função da API
 // (api/ia.js) e também no site (cards da conversa e ferramentas WebMCP).
-import { PRODUCTS, SHAKES, ALLERGENS, PODE_CONTER, AVISO_POLIOL, sugarClaim, proteinClaim, glutenAConfirmar } from "../data.js";
+import { PRODUCTS, SHAKES, ALLERGENS, PODE_CONTER, AVISO_POLIOL, sugarClaim, proteinClaim, glutenAConfirmar, semTabela, AVISO_SEM_TABELA } from "../data.js";
 import { LOJAS, LOJAS_OPERACAO, janelaEntrega, diasVigentes } from "../lojas.js";
 import { EV_FORMATOS, EV_PRECO_PESSOA, EV_MIN, EV_SUGERE, EV_CABE, EV_PERS_ACRESCIMO, EV_PERS_GRANDE, EV_LIMITE_SABORES, calcEvento } from "../eventos-regras.js";
 
@@ -174,13 +174,15 @@ export function fatosSabor(x) {
   const n = x.nutrition;
   return {
     id: x.id, nome: x.name, linha: LINHA[x.category] || x.category, porcao: x.portionLabel,
-    kcal: n.kcal, proteina_g: n.protein, carboidratos_g: n.carbs, acucares_g: n.sugars,
-    acucares_adicionados_g: n.addedSugars, gorduras_g: n.fat, gordura_saturada_g: n.satFat,
-    fibras_g: n.fiber, sodio_mg: n.sodium,
+    ...(semTabela(x) ? { tabela_nutricional: AVISO_SEM_TABELA } : {
+      kcal: n.kcal, proteina_g: n.protein, carboidratos_g: n.carbs, acucares_g: n.sugars,
+      acucares_adicionados_g: n.addedSugars, gorduras_g: n.fat, gordura_saturada_g: n.satFat,
+      fibras_g: n.fiber, sodio_mg: n.sodium,
+    }),
     contem: ALLERGENS[x.id] || [], contem_lactose: !!x.flags.lactose, contem_gluten: glutenAConfirmar(x) ? "não confirmado: confirmar com a equipe" : !!x.flags.gluten,
     poliois: x.hasPolyols ? AVISO_POLIOL : null,
     alegacoes: alegacoes(x),
-    estimado: !!x.estimated,
+    estimado: !!x.estimated && !semTabela(x),
   };
 }
 
@@ -213,9 +215,10 @@ export function catalogoTexto() {
     const contem = (ALLERGENS[p.id] || []).join(", ") || "nenhum alérgico declarado";
     const flags = [p.flags.lactose ? "contém lactose" : "sem lactose", glutenAConfirmar(p) ? "glúten NÃO CONFIRMADO (confirmar com a equipe)" : p.flags.gluten ? "contém glúten" : "sem glúten"];
     if (p.hasPolyols) flags.push("contém polióis (aviso laxativo)");
-    if (p.estimated) flags.push(p.emValidacao ? "valores ESTIMADOS, ficha em validação" : "valores ESTIMADOS");
+    if (semTabela(p)) flags.push("tabela nutricional EM REVISÃO: nenhum valor a informar");
+    else if (p.estimated) flags.push(p.emValidacao ? "valores ESTIMADOS, ficha em validação" : "valores ESTIMADOS");
     linhas.push(
-      `- ${p.id} | ${p.name} | ${LINHA[p.category]} | ${p.sub} | ${p.portionLabel} · ${n1(n.kcal)} kcal · ${n1(n.protein)} g prot · ${n1(n.carbs)} g carb · ${n1(n.sugars)} g açúc (${n1(n.addedSugars)} g adic) · ${n1(n.fat)} g gord (${n1(n.satFat)} g sat) · ${n1(n.fiber)} g fibra · ${n1(n.sodium)} mg sódio | contém: ${contem} | ${flags.join("; ")} | perfis: ${p.moods.join(", ")} | ${alegacoes(p).join("; ") || "sem alegação"}${temG ? " | também em G (" + (p.serving * 2) + " g, valores em dobro, id " + p.id + "-g)" : ""}`
+      `- ${p.id} | ${p.name} | ${LINHA[p.category]} | ${p.sub} | ${p.portionLabel} · ${semTabela(p) ? "sem valores (tabela em revisão)" : `${n1(n.kcal)} kcal · ${n1(n.protein)} g prot · ${n1(n.carbs)} g carb · ${n1(n.sugars)} g açúc (${n1(n.addedSugars)} g adic) · ${n1(n.fat)} g gord (${n1(n.satFat)} g sat) · ${n1(n.fiber)} g fibra · ${n1(n.sodium)} mg sódio`} | contém: ${contem} | ${flags.join("; ")} | perfis: ${p.moods.join(", ")} | ${alegacoes(p).join("; ") || "sem alegação"}${temG ? " | também em G (" + (p.serving * 2) + " g, valores em dobro, id " + p.id + "-g)" : ""}`
     );
     linhas.push(`  ${p.description}`);
   }
@@ -372,7 +375,7 @@ export function saboresEvento() {
       id: p.id, nome: p.name, sub: p.sub, linha: p.category === "gelato" ? "gelato" : "picole",
       contem, semLactose: !p.flags.lactose, semLeite: !contem.includes("LEITE"), semGluten: !p.flags.gluten,
       nozes, cafe, chocolate: CHOCOLATE.test(texto), fruta: FRUTA.test(texto), poliois: !!p.hasPolyols,
-      proteina: p.nutrition.protein,
+      proteina: semTabela(p) ? null : p.nutrition.protein,
       // Para festa infantil: sem castanhas/amendoim (alergia comum e grave),
       // sem café e sem o cacau 100% — o resto a criança toma sem estranhar.
       crianca: !nozes && !cafe && !intenso,
@@ -476,7 +479,7 @@ export function sugestaoEquilibrada(limites, prefs = {}) {
     if (prefs.semLactose) { poe((x) => x.semLactose); if (!ids.length) return []; }
     poe((x) => x.chocolate && x.crianca);
     poe((x) => x.fruta);
-    for (const s of [...pool].sort((a, b) => b.proteina - a.proteina)) if (ids.length < n && !ids.includes(s.id)) ids.push(s.id);
+    for (const s of [...pool].sort((a, b) => (b.proteina || 0) - (a.proteina || 0))) if (ids.length < n && !ids.includes(s.id)) ids.push(s.id);
     return ids;
   };
   return { gelatos: escolher("gelato", limites.gelatos), picoles: escolher("picole", limites.picoles) };

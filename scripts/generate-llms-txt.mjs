@@ -7,7 +7,7 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PRODUCTS, SHAKES } from "../src/data.js";
+import { PRODUCTS, SHAKES, semTabela } from "../src/data.js";
 import { LOJAS } from "../src/lojas.js";
 import { EV_FORMATOS, EV_PRECO_PESSOA, EV_MIN } from "../src/eventos-regras.js";
 import { fatosSabor, alergicosShakeTexto, calculoShake, calculoShakeTexto, faixaShake, PEDIR_URL, STUDIO_URL, ZAP_LABEL } from "../src/ia/catalogo.js";
@@ -23,6 +23,7 @@ const linhaSabor = (p) => {
     ...f.alegacoes.map((a) => a.toLowerCase().replace(/\.\)$/, ")")),
     f.estimado ? "valores estimados" : null,
   ].filter(Boolean);
+  if (semTabela(p)) return `- ${p.name} (${p.portionLabel}): tabela nutricional em revisão, sem valores publicados; ${extra.join("; ")}.`;
   return `- ${p.name} (${p.portionLabel}): ${n1(f.kcal)} kcal, ${n1(f.proteina_g)} g de proteína, ${n1(f.acucares_adicionados_g)} g de açúcares adicionados; ${extra.join("; ")}.`;
 };
 

@@ -9,7 +9,7 @@
 // Padrão W3C em incubação (document.modelContext; o navigator.modelContext
 // antigo foi descontinuado no Chrome 150). Sem suporte no navegador, isto não
 // faz nada — custo zero para quem não tem.
-import { PRODUCTS, MOOD_META } from "../data.js";
+import { PRODUCTS, MOOD_META, semTabela } from "../data.js";
 import { fatosSabor, fichaSabor, lojasAgora, entregaPorLoja, orcamentoEvento, EV_TIPOS, ZAP_LABEL } from "./catalogo.js";
 import { EV_MIN } from "../eventos-regras.js";
 
@@ -24,6 +24,8 @@ function buscar({ restricoes = [], perfil, linha, proteina_min, kcal_max, ordena
   if (r.includes("sem_gluten")) lista = lista.filter((p) => !p.flags.gluten);
   if (r.includes("sem_poliois")) lista = lista.filter((p) => !p.hasPolyols);
   if (perfil && MOOD_META[perfil]) lista = lista.filter((p) => p.moods.includes(perfil));
+  // Filtro e ordem por número só com número no ar.
+  if (Number.isFinite(Number(proteina_min)) || Number.isFinite(Number(kcal_max)) || ordenar === "proteina" || ordenar === "kcal") lista = lista.filter((p) => !semTabela(p));
   if (Number.isFinite(Number(proteina_min))) lista = lista.filter((p) => p.nutrition.protein >= Number(proteina_min));
   if (Number.isFinite(Number(kcal_max))) lista = lista.filter((p) => p.nutrition.kcal <= Number(kcal_max));
   if (ordenar === "proteina") lista = [...lista].sort((a, b) => b.nutrition.protein - a.nutrition.protein);

@@ -5,7 +5,7 @@ import test from "node:test";
 import sharp from "sharp";
 
 import OVERRIDES from "../src/data-overrides.js";
-import { ALLERGENS, PRODUCTS } from "../src/data.js";
+import { ALLERGENS, PRODUCTS, semTabela } from "../src/data.js";
 
 const repoRoot = path.resolve();
 const legacyMark = ["fra", "nui"].join("");
@@ -112,9 +112,15 @@ test("the replacement Story is generated from the canonical product data", async
   assert.match(svg, /55 g \(mini picolé\)/);
   assert.match(svg, />87 kcal<\/text>/);
   assert.match(svg, />1,2 g de proteína · 7,7 g de fibras<\/text>/);
-  assert.match(svg, /Contém açúcares próprios dos ingredientes\./);
   assert.match(svg, /ZERO LACTOSE/);
-  assert.match(svg, /SEM ADIÇÃO DE AÇÚCARES/);
+  if (product.emValidacao) {
+    // No sugar claim until the technical lead approves the sheet, and the note says so.
+    assert.doesNotMatch(svg, /SEM ADIÇÃO DE AÇÚCARES/);
+    assert.match(svg, /Ficha em validação/);
+  } else {
+    assert.match(svg, /Contém açúcares próprios dos ingredientes\./);
+    assert.match(svg, /SEM ADIÇÃO DE AÇÚCARES/);
+  }
 
   const changedProduct = structuredClone(product);
   changedProduct.nutrition.kcal = 43;
@@ -123,9 +129,14 @@ test("the replacement Story is generated from the canonical product data", async
   const changedSvg = await buildStorySvg(changedProduct);
   assert.match(changedSvg, />43 kcal<\/text>/);
   assert.match(changedSvg, />1,3 g de proteína · 7,8 g de fibras<\/text>/);
-  const expectedPng = await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
-  const publishedPng = await readFile(path.join(repoRoot, "public/social/framboesa-duo-tabela-nutricional-story.png"));
-  assert.deepEqual(publishedPng, expectedPng, "committed Story must match the canonical generator");
+  const storyPath = path.join(repoRoot, "public/social/framboesa-duo-tabela-nutricional-story.png");
+  if (semTabela(product)) {
+    // Table withdrawn while the recipe is under review: the Story must not be public.
+    await assert.rejects(access(storyPath), (error) => error?.code === "ENOENT");
+  } else {
+    const expectedPng = await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
+    assert.deepEqual(await readFile(storyPath), expectedPng, "committed Story must match the canonical generator");
+  }
   assert.ok(!fold(svg).includes(legacyMark));
 });
 
@@ -147,8 +158,14 @@ test("the replacement Bentole lineup is generated from canonical product data", 
   }
   assert.match(svg, /Pistache &amp;/);
   assert.match(svg, /Choco Branco/);
-  assert.match(svg, />87 kcal</);
-  assert.match(svg, />1,2 g proteína</);
+  const duo = PRODUCTS.find(({ id }) => id === "bentole-framboesa-duo");
+  if (semTabela(duo)) {
+    assert.match(svg, />Tabela em revisão</);
+    assert.doesNotMatch(svg, />87 kcal<|>1,2 g proteína</);
+  } else {
+    assert.match(svg, />87 kcal</);
+    assert.match(svg, />1,2 g proteína</);
+  }
   const expectedJpeg = await sharp(Buffer.from(svg))
     .jpeg({ quality: 92, progressive: true, mozjpeg: true, chromaSubsampling: "4:4:4" })
     .toBuffer();
