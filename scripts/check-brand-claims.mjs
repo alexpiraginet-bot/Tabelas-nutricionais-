@@ -61,6 +61,7 @@ const manifesto = JSON.parse(await readFile(new URL("../public/manifest.webmanif
 const textos = [
   ...[...share.matchAll(/\b(?:title|desc): "([^"]*)"/g)].map((m) => ["prévia de link", m[1]]),
   ...[...home.matchAll(/<meta (?:name|property)="(?:description|og:title|og:description|twitter:title|twitter:description)" content="([^"]*)"/g)].map((m) => ["descrição da home", m[1]]),
+  ["título da home no Google", home.match(/<title>([^<]*)<\/title>/)[1]],
   ["manifesto", manifesto.description],
 ];
 assert.ok(textos.length >= 20, `só ${textos.length} textos de prévia encontrados: o formato mudou, ajuste este teste`);

@@ -324,12 +324,16 @@ aos parceiros dizendo "sem glúten" do picolé de Pistache, que contém glúten.
 - Mudou o cadastro? `npm run portfolio:pdf` e commit do PDF junto com
   `scripts/portfolio-pdf.json` (a cópia dos dados que foram para ele). O
   `test:brand-claims` quebra enquanto os dois não baterem.
+- A capa é `scripts/portfolio/capa.jpg` (papel verde da marca, selo e três picolés
+  recortados das fotos, com sombra) e o texto por cima é vetor. A primeira versão,
+  os seis picolés em fila num campo pistache, foi reprovada pelo dono: recorte sem
+  luz nem sombra parece amador. Poucos produtos, grandes e com sombra.
 - O gerador para sozinho se bloco se sobrepuser ou texto passar da margem. Fica
   fora do build: o Playwright não é dependência do projeto.
-- Pote selado: a ficha é a do gelato do mesmo sabor, por 60 g. O peso, a tabela e
-  os alérgicos do rótulo do pote não estão no cadastro, e o pote leva granela. Por
-  isso o PDF nunca diz "não contém" de um pote: manda conferir o rótulo.
-- Prévia de link, descrição da home e manifesto não dizem "sem adição de açúcares"
+- Pote selado de 140 ml sai **"Sob consulta e sob encomenda"**, sem peso, tabela nem
+  alérgicos (decisão do dono, 24/12/2026). O pote leva mescla e granela, que a ficha
+  do gelato não tem: não volte a usar o número do gelato para o pote.
+- Título da home no Google, prévia de link, descrição e manifesto não dizem "sem adição de açúcares"
   da linha toda; só "a maioria dos sabores", e o teste confere se ainda é verdade.
 
 ## Vitrines arrastáveis: abertura e shakes (site novo)
@@ -575,10 +579,8 @@ npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de r
   site clássico segue no padrão fixo — trocar é tarefa à parte.
 - Totem deve expor o catálogo em JSON (`GET /api/cardapio`); enquanto não expõe,
   o site lê o catálogo de dentro da página `/pedir`.
-- O `<title>` da home ainda diz "sem adição de açúcar" da linha toda: é a frase que
-  o Google mostra, e trocar mexe na busca. Decisão do dono.
 - Foto dos potes selados (`public/portfolio/potes-140.jpg`): a tampa do Chocolate
-  Dubai traz "Zero adição de açúcares" e a ficha dele tem 0,1 g adicionado por
+  Dubai traz "Zero adição de açúcares" e a ficha do gelato tem 0,1 g adicionado por
   porção; o texto pequeno da tampa sai ilegível. Trocar por foto real do rótulo.
 - `npm test` tem duas falhas antigas, iguais no `main`: `framboesa-duo` morre por
   memória na nuvem e `movement-link-preview` espera a ordem antiga do build.
