@@ -20,8 +20,8 @@ const VIEWS = {
     image: "/og-share/tabelas.jpg",
   },
   cardapio: {
-    title: "Cardápio — gelato e picolé proteico sem adição de açúcar | Bentô Vitória",
-    desc: "Gelatos e picolés proteicos sem adição de açúcares. Peça no site com entrega própria ou retire na loja.",
+    title: "Cardápio de gelato e picolé proteico | Bentô Vitória",
+    desc: "Gelatos e picolés proteicos, a maioria dos sabores sem adição de açúcares. Peça no site com entrega própria ou retire na loja.",
     image: "/og-share/cardapio.jpg",
   },
   pedir: {
@@ -44,7 +44,7 @@ const VIEWS = {
   },
   parceria: {
     title: "Seja um parceiro — Bentô Gelatos",
-    desc: "Revenda, franquia e parcerias comerciais: leve o gelato proteico sem adição de açúcares para o seu negócio.",
+    desc: "Revenda, franquia e parcerias comerciais: leve o gelato proteico da Bentô para o seu negócio.",
     image: "/og-share/parceria.jpg",
   },
   vagas: {
@@ -54,7 +54,7 @@ const VIEWS = {
   },
   portfolio: {
     title: "Conheça a Bentô — Gelato com propósito",
-    desc: "Nossa história, nossas lojas e o propósito por trás do gelato proteico sem adição de açúcares de Vitória-ES.",
+    desc: "Nossa história, nossas lojas e o propósito por trás do gelato proteico de Vitória-ES.",
     image: "/og-share/portfolio.jpg",
   },
 };

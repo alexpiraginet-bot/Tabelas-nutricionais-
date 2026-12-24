@@ -2,12 +2,11 @@
 // Nome, porção, proteína, calorias e alegação saem do cadastro (data.js), sabor por
 // sabor: "sem adição de açúcares" não vale para a linha toda (o Dubai tem 0,1 g).
 import { ArrowLeft, Download, Printer } from "lucide-react";
-import { PRODUCTS, sugarClaim, proteinClaim } from "./data.js";
+import { sugarClaim, proteinClaim } from "./data.js";
+import { PICOLES, POTES } from "./portfolio.js";
 import { br, frase, fotoSabor } from "./shared.jsx";
 import { visualPicole } from "./novo/picoles.js";
 
-const PICOLES=["pistache-cb","choco-dubai","opereta","snickers","prestigio","framboesa-duo"].map(id=>PRODUCTS.find(p=>p.id===`bentole-${id}`)).filter(Boolean);
-const POTES=["chocolate-dubai","pistache","doce-de-leite"].map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
 const alegacoes=(p)=>[proteinClaim(p),sugarClaim(p)?.label].filter(Boolean).map(frase);
 
 function Produto({p}){
@@ -39,7 +38,7 @@ export default function PortfolioPage(){
             </div>
           </div>
           <h1 className="c-h1">Portfólio de produtos</h1>
-          <p className="c-lead" style={{marginTop:24}}>Picolés Bentôlé e potes selados de 140 ml, com whey hidrolisado e margem para o parceiro.</p>
+          <p className="c-lead" style={{marginTop:24}}>Picolés Bentôlé e potes selados de 140 ml, com a tabela nutricional de cada sabor e margem para o parceiro.</p>
         </div>
       </header>
 
