@@ -3,7 +3,7 @@
 // sabor: "sem adição de açúcares" não vale para a linha toda (o Dubai tem 0,1 g).
 import { ArrowLeft, Download, Printer } from "lucide-react";
 import { sugarClaim, proteinClaim } from "./data.js";
-import { PICOLES, POTES } from "./portfolio.js";
+import { PICOLES, POTES, POTES_CONDICAO, POTES_NOTA } from "./portfolio.js";
 import { br, frase, fotoSabor } from "./shared.jsx";
 import { visualPicole } from "./novo/picoles.js";
 
@@ -38,7 +38,7 @@ export default function PortfolioPage(){
             </div>
           </div>
           <h1 className="c-h1">Portfólio de produtos</h1>
-          <p className="c-lead" style={{marginTop:24}}>Picolés Bentôlé e potes selados de 140 ml, com a tabela nutricional de cada sabor e margem para o parceiro.</p>
+          <p className="c-lead" style={{marginTop:24}}>Picolés Bentôlé e potes selados de 140 ml, com margem para o parceiro.</p>
         </div>
       </header>
 
@@ -58,11 +58,12 @@ export default function PortfolioPage(){
             <ul className="c-lista" style={{marginTop:28}}>
               {POTES.map(p=>(
                 <li key={p.id} className="pf-sec" style={{padding:"16px 0",borderTop:"1px solid var(--vt-fio)"}}>
-                  <h3 className="c-item">{p.name}</h3>
-                  <p>{br(p.nutrition.protein)} g de proteína por porção de {p.portionLabel}. {alegacoes(p).join(". ")}.</p>
+                  <h3 className="c-item">{p.nome}</h3>
+                  <p>{p.texto}.</p>
                 </li>
               ))}
             </ul>
+            <p className="pf-sec" style={{margin:0,padding:"20px 0 0",borderTop:"1px solid var(--vt-fio)"}}><strong>{POTES_CONDICAO}.</strong> {POTES_NOTA}</p>
           </div>
           <img src="/portfolio/potes-140.jpg" alt="Potes selados de 140 ml" loading="lazy" className="c-foto"/>
         </div>
