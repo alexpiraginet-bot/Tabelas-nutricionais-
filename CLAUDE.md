@@ -359,6 +359,26 @@ números do Pistache.
   picolé inventado. Chegou a foto? `public/novo/picoles/chocolate-belga.webp`
   (620×1500), o `-cartao.webp` e `public/sabores/bentole-chocolate-belga.jpg`.
 
+## Como os picolés são de verdade
+
+Correção do dono em 24/12/2026: a arte antiga do Dubai (casca com calombos, base de
+pistache, ninho de kadaif) e a do Framboesa Duo (corte reto, miolo branco enorme)
+estavam erradas. Ao gerar ou trocar imagem, siga isto:
+
+- **Chocolate Dubai**: casca lisa, quase preta, com pedaços de pistache grudados por
+  fora. Dentro, base de chocolate e um miolo pequeno de creme de pistache com o kadaif
+  **misturado** no creme, nunca em fio solto por cima.
+- **Framboesa Duo** (o "Franuí" da embalagem): coberto de chocolate escuro e depois
+  banhado de branco na **diagonal**. Branco em cima, escuro perto do palito. Dentro é
+  quase tudo framboesa, com pouco recheio branco.
+- As duas imagens atuais são edição da foto antiga pela descrição dele, não foto real.
+  Chegou a foto? Troque em `public/novo/picoles/<id>.webp` (620×1500, picolé de y=30 a
+  1469), `-cartao` (310×750), `-mini` e `-textura` (só os da vitrine),
+  `public/portfolio/heros/` e `public/sabores/bentole-<id>.jpg` (760×760).
+- Depois da troca: `npm run lineup:bentole` (a linha dos seis, que também é a cena
+  PAR-08 do Movimento), `npm run story:framboesa-duo`, a capa
+  `scripts/portfolio/capa.jpg` (tem os dois) e `npm run portfolio:pdf`.
+
 ## Vitrines arrastáveis: abertura e shakes (site novo)
 
 A abertura da home são os **picolés proteicos** (`src/novo/Hero.jsx`) e os
@@ -585,6 +605,11 @@ npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de r
 
 ## Pendências conhecidas
 
+- **Ficha do Framboesa Duo e do Chocolate Dubai em dúvida**: a receita de 15/12/2026 no
+  painel (`/fichas.html`, rascunho) tem muito mais cobertura do que a publicada. No
+  Framboesa Duo a publicada usa 45 g de cobertura branca para ~100 picolés e não lista a
+  escura; pelo rascunho a gordura saturada passa de 6 g por 100 g (lupa "ALTO EM") contra
+  0,1 g por porção no site. Só o RT fecha: não publique o rascunho nem mude o número antes.
 - Sabores em validação: aprovação do RT, glúten da base e do brigadeiro, foto do
   Chocolate Belga. No pedido online ele se chama "Brigadeiro belga", e a receita leva
   cacau e cobertura sabor chocolate, não chocolate belga.

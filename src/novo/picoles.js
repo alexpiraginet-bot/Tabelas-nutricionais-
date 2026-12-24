@@ -1,8 +1,8 @@
 // Vitrine dos picolés proteicos na abertura da home nova: quais sabores, com
 // que cor, palavra e ingredientes. Sem JSX, para o teste importar.
 //
-// Imagens em public/novo/picoles/: `<id>.webp` é a foto do Bentôlé que o site já
-// publicava (public/portfolio/heros), recortada com o palito inteiro; `-mini` é a
+// Imagens em public/novo/picoles/: `<id>.webp` é a foto do Bentôlé (a mesma de
+// public/portfolio/heros), recortada com o palito inteiro; `-mini` é a
 // mesma, menor; `-textura` é a faixa macro da cobertura (a do pistache foi
 // escurecida: verde sobre verde não se lia). O resto são os ingredientes
 // soltos, sempre do que o sabor leva (ver `sub` e ALLERGENS em data.js).
