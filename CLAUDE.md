@@ -336,6 +336,29 @@ aos parceiros dizendo "sem glúten" do picolé de Pistache, que contém glúten.
 - Título da home no Google, prévia de link, descrição e manifesto não dizem "sem adição de açúcares"
   da linha toda; só "a maioria dos sabores", e o teste confere se ainda é verdade.
 
+## Sabor em validação (`emValidacao`)
+
+Chocolate Belga, Kinder Bueno e Ninho com Nutella entraram em 24/12/2026 a pedido do
+dono: já são vendidos, mas a ficha ainda é rascunho no painel (`/fichas.html`), sem o
+responsável técnico. Os números são a conta da receita de 55 g pelos rótulos dos
+fornecedores. **A arte do pedido online não serve de fonte**: a do Kinder repete os
+números do Pistache.
+
+- `emValidacao: true` em `data.js` faz tudo: `sugarClaim`, `proteinClaim` e
+  `fiberClaim` devolvem null, a tela avisa e o sabor fica fora da abertura.
+- **Glúten "a confirmar"** é `flags.gluten = "confirmar"`, um valor verdadeiro de
+  propósito: `!p.flags.gluten` é o filtro "sem glúten" do site todo, então o sabor
+  nunca aparece ali. Texto na tela sai de `textoGluten(p)`, nunca de um ternário.
+- Ficha aprovada pelo RT e glúten declarado por todos os fornecedores: tire o
+  `emValidacao`, confira os números, rode `npm run portfolio:pdf`.
+- Nome de marca de terceiro (Kinder Bueno, Nutella, Ninho, Snickers, Opereta,
+  Prestígio) leva o `avisoMarcas`, o mesmo texto do pedido online.
+- O gelato e o picolé de Ninho com Nutella têm o mesmo nome e alérgicos diferentes:
+  só o picolé leva avelã. Um teste trava a IA de negar avelã pelo nome.
+- Chocolate Belga está sem foto: cartão e PDF mostram chocolate e cacau, nunca um
+  picolé inventado. Chegou a foto? `public/novo/picoles/chocolate-belga.webp`
+  (620×1500), o `-cartao.webp` e `public/sabores/bentole-chocolate-belga.jpg`.
+
 ## Vitrines arrastáveis: abertura e shakes (site novo)
 
 A abertura da home são os **picolés proteicos** (`src/novo/Hero.jsx`) e os
@@ -562,6 +585,13 @@ npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de r
 
 ## Pendências conhecidas
 
+- Sabores em validação: aprovação do RT, glúten da base e do brigadeiro, foto do
+  Chocolate Belga. No pedido online ele se chama "Brigadeiro belga", e a receita leva
+  cacau e cobertura sabor chocolate, não chocolate belga.
+- A ficha nova da base (rascunho dos três sabores) traz maltitol; a dos outros picolés
+  ainda declara a base com inulina. Confirmar com o RT qual está em uso.
+- Pedido online (totem) marca Pistache como "sem glúten" (a pasta declara CONTÉM
+  GLÚTEN) e Chocolate Dubai como zero lactose. A correção é lá.
 - Feriado: as três lojas têm as datas do fim de 2026 em `excecoes` (Praia do
   Canto e Jardim Camburi pelo comunicado do dono de 24/12/2026; o ponto, pelo
   site do shopping). Data nova entra ali, e `datasEspeciais()` a mostra no cartão

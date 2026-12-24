@@ -86,6 +86,16 @@ export const CREME_PISTACHE = "Óleo vegetal de canola, pistache, sal, edulcoran
 //   castanha-de-caju, pistache e nozes (cobertos pelo PODE_CONTER). Sem glúten.
 export const BEBIDA_AMENDOA = "Água, pasta de amêndoas, cálcio, aromas naturais, sal marinho, goma gelana, goma guar e lecitina de girassol";
 
+// · Insumos dos sabores em validação, da biblioteca do painel de fichas:
+//   Veneza "Brigadeiro de Colher Zero Adição de Açúcares e Zero Lactose" (CONTÉM
+//   LEITE; glúten a conferir na embalagem), Aromitalia "Mesclado Gianduiella Senza
+//   Peccato" (ESP-956803: CONTÉM AVELÃ e derivados de LEITE; é outro produto, não o
+//   Gianduiella 50) e "Lattissimo 30 Senza Peccato" (ESP-956401: CONTÉM derivados de
+//   LEITE e o corante TARTRAZINA, que pode causar reação alérgica).
+export const BRIGADEIRO_ZERO = "Leite pasteurizado integral e/ou leite integral reconstituído, cacau, edulcorantes maltitol, eritritol, polidextrose e sucralose, estabilizante citrato de sódio e conservador sorbato de potássio";
+export const CREME_AVELA = "Óleo vegetal de canola, soro de leite em pó, cacau em pó, avelã torrada, leite em pó desnatado, edulcorantes maltitol (INS 965) e glicosídeos de esteviol (INS 960a), polidextrose (INS 1200), emulsificante lecitina de girassol (INS 322(i)) e aromatizante";
+export const PREPARADO_LEITE = "Leite em pó integral, sal, edulcorantes maltitol (INS 965) e eritritol (INS 968), polidextrose (INS 1200), antiumectante dióxido de silício (INS 551), corante tartrazina (INS 102) e aromatizante";
+
 /* ===== PENDENTE-AUDITORIA (insumos compostos ainda sem ficha do fornecedor) =====
    Verificar DEXTROSE/açúcares ocultos (invalidariam "sem adição de açúcares") e
    MALTITOL (polióis → advertência laxativa) nas fichas que faltam:
@@ -259,9 +269,9 @@ export const PRODUCTS = [
     moods:["premium","proteina","postreino"], palette:{base:"#F0E4C8",mid:"#C9D49A",deep:"#5A6A2E",swirl:"#3E4A18",hl:"#FFFFFF"}, image:"/sabores/bentole-pistache-cb.jpg",
     serving:60, portionLabel:"60 g (mini picolé)",
     ingredients:[{name:BASE_NOME,qty:"1.000 g",note:BASE},{name:"Água",qty:"2.500 mL"},{name:"Leite em pó desnatado",qty:"350 g"},{name:"Proteína do soro de leite hidrolisada (whey)",qty:"680 g"},{name:"Pasta de pistache",qty:"170 g",note:PASTA_PISTACHE},{name:"Pasta sabor leite",qty:"200 g",note:PASTA_LEITE},{name:"Cobertura sabor chocolate branco zero lactose",qty:"30 g",note:COBERTURA_ZERO_LACTOSE}],
-    nutrition:{kcal:61,carbs:10,sugars:5.7,addedSugars:0,protein:10,fat:2.4,satFat:0.9,transFat:0,fiber:3.7,sodium:21},
+    nutrition:{kcal:122,carbs:10,sugars:5.7,addedSugars:0,protein:10,fat:2.4,satFat:0.9,transFat:0,fiber:3.7,sodium:21},
     flags:{gluten:false,lactose:true}, yield:"~100 picolés",
-    description:"O campeão da linha: 10g de proteína com apenas 61 kcal. Pasta de pistache selecionada, cobertura de chocolate branco, pistaches inteiros." },
+    description:"O campeão da linha: 10g de proteína. Pasta de pistache selecionada, cobertura de chocolate branco, pistaches inteiros." },
   { id:"bentole-prestigio", name:"Prestígio", category:"bentole", sub:"Coco cremoso · cobertura de chocolate", emoji:"🥥", estimated:true,
     moods:["indulgente","comfort","proteina"], palette:{base:"#FBF7EE",mid:"#E5DCC5",deep:"#6E4A2E",swirl:"#3A2414",hl:"#FFFEF8"}, image:"/sabores/bentole-prestigio.jpg",
     serving:55, portionLabel:"55 g (mini picolé)",
@@ -269,6 +279,35 @@ export const PRODUCTS = [
     nutrition:{kcal:91,carbs:13,sugars:3.5,addedSugars:0,protein:8,fat:4.0,satFat:3.0,transFat:0,fiber:1.0,sodium:30},
     flags:{gluten:false,lactose:true}, yield:"~100 picolés",
     description:"O clássico Prestígio em mini picolé: coco cremoso com cobertura de chocolate. 8g de proteína, sem adição de açúcares. 91 kcal (55g) · 182 kcal (110g)." },
+  // SABORES EM VALIDAÇÃO (24/12/2026): Chocolate Belga, Kinder Bueno e Ninho com
+  // Nutella já são vendidos, mas a ficha ainda é rascunho no painel (/fichas.html,
+  // "Bistrô pequeno, rascunho por unidade", 17/12/2026). Os números são a conta do
+  // painel sobre a receita de 55 g e os rótulos dos fornecedores; nada veio da arte
+  // do sabor, que repete os números do Pistache. Açúcares totais somam a lactose do
+  // leite em pó (a TACO só dá o carboidrato). Enquanto `emValidacao` estiver aqui:
+  // nenhuma alegação sai (sugarClaim, proteinClaim, fibras) e o glúten fica "a
+  // confirmar", porque a ficha da base e a do brigadeiro não o declaram.
+  { id:"bentole-chocolate-belga", name:"Chocolate Belga", category:"bentole", sub:"Recheio de brigadeiro · cobertura ao leite", emoji:"🍫", estimated:true, emValidacao:true,
+    moods:["indulgente","comfort"], palette:{base:"#5A3A28",mid:"#3E2618",deep:"#1E110A",swirl:"#8A5A3C",hl:"#E9D3B8"}, image:"/sabores/bentole-chocolate-belga.jpg",
+    serving:55, portionLabel:"55 g (mini picolé)",
+    ingredients:[{name:"Água",qty:"21,1 g"},{name:BASE_PICOLE_NOME,qty:"8,4 g",note:BASE_SORBET},{name:"Brigadeiro de colher zero lactose",qty:"8 g",note:BRIGADEIRO_ZERO},{name:"Cobertura sabor chocolate ao leite zero lactose",qty:"7 g",note:COBERTURA_AO_LEITE},{name:"Proteína do soro de leite isolada (whey)",qty:"5,1 g"},{name:"Leite em pó desnatado",qty:"2,9 g"},{name:"Cacau em pó",qty:"2,5 g"}],
+    nutrition:{kcal:106,carbs:14.6,sugars:3,addedSugars:0,protein:7.1,fat:3.6,satFat:3.1,transFat:0,fiber:4.4,sodium:49},
+    flags:{gluten:false,lactose:true}, yield:"receita por unidade",
+    description:"Picolé de cacau com recheio de brigadeiro de colher e cobertura sabor chocolate ao leite." },
+  { id:"bentole-kinder-bueno", name:"Kinder Bueno", category:"bentole", sub:"Avelã · creme de avelã e cacau · cobertura branca", emoji:"🌰", estimated:true, emValidacao:true,
+    moods:["indulgente","premium"], palette:{base:"#F1E6C4",mid:"#D9B98C",deep:"#5A3418",swirl:"#3A1E0E",hl:"#FFF9E8"}, image:"/sabores/bentole-kinder-bueno.jpg",
+    serving:55, portionLabel:"55 g (mini picolé)",
+    ingredients:[{name:"Água",qty:"20,6 g"},{name:BASE_PICOLE_NOME,qty:"8,2 g",note:BASE_SORBET},{name:"Creme de avelã e cacau",qty:"8 g",note:CREME_AVELA},{name:"Proteína do soro de leite isolada (whey)",qty:"7,4 g"},{name:"Cobertura sabor chocolate branco zero lactose",qty:"7 g",note:COBERTURA_ZERO_LACTOSE},{name:"Leite em pó desnatado",qty:"2,9 g"},{name:"Pasta de avelã",qty:"0,8 g"}],
+    nutrition:{kcal:146,carbs:14.9,sugars:3.6,addedSugars:0,protein:8.5,fat:6.2,satFat:3.1,transFat:0.1,fiber:3.3,sodium:42},
+    flags:{gluten:false,lactose:true}, yield:"receita por unidade",
+    description:"Base de avelã, recheio de creme de avelã e cacau e cobertura sabor chocolate branco." },
+  { id:"bentole-ninho-nutella", name:"Ninho com Nutella", category:"bentole", sub:"Leite em pó · creme de avelã e cacau · cobertura meio amargo", emoji:"🍫", estimated:true, emValidacao:true,
+    moods:["indulgente","comfort"], palette:{base:"#F6EBD0",mid:"#D8BE92",deep:"#3A2014",swirl:"#5A3420",hl:"#FFFBEF"}, image:"/sabores/bentole-ninho-nutella.jpg",
+    serving:55, portionLabel:"55 g (mini picolé)",
+    ingredients:[{name:"Água",qty:"20,6 g"},{name:BASE_PICOLE_NOME,qty:"8,2 g",note:BASE_SORBET},{name:"Creme de avelã e cacau",qty:"8 g",note:CREME_AVELA},{name:"Proteína do soro de leite isolada (whey)",qty:"7,4 g"},{name:"Cobertura sabor chocolate meio amargo",qty:"7 g",note:COBERTURA_MEIO_AMARGO},{name:"Leite em pó desnatado",qty:"2,9 g"},{name:"Preparado sabor leite com corante tartrazina",qty:"1 g",note:PREPARADO_LEITE}],
+    nutrition:{kcal:143,carbs:14.8,sugars:2.9,addedSugars:0,protein:8.3,fat:5.9,satFat:3.2,transFat:0,fiber:3.8,sodium:50},
+    flags:{gluten:false,lactose:true}, yield:"receita por unidade",
+    description:"Base de leite em pó, recheio de creme de avelã e cacau e cobertura sabor chocolate meio amargo." },
 ];
 
 // Advertência de polióis (maltitol/sorbitol da Base FRUTA 300 ZERO — 65 g/100 g na base).
@@ -283,10 +322,12 @@ const BENTOLE_G = PRODUCTS.filter(p => p.category === "bentole").map(p => ({
   name: p.name + " G",
   serving: p.serving * 2,
   portionLabel: (p.serving * 2) + " g (picolé G)",
-  ingredients: p.ingredients.map(i => ({ ...i })),
+  // Receita por batelada é a mesma nos dois tamanhos; a do sabor em validação é por
+  // unidade, então dobra.
+  ingredients: p.ingredients.map(i => ({ ...i, ...(p.emValidacao ? { qty: String(Math.round(parseFloat(i.qty.replace(",", ".")) * 20) / 10).replace(".", ",") + " g" } : {}) })),
   nutrition: Object.fromEntries(Object.entries(p.nutrition).map(([k, v]) => [k, Math.round(v * 2 * 100) / 100])),
   flags: { ...p.flags },
-  yield: "~50 picolés G",
+  yield: p.emValidacao ? p.yield : "~50 picolés G",
   description: p.description + " Versão G: o dobro do mini.",
 }));
 PRODUCTS.push(...BENTOLE_G);
@@ -320,6 +361,10 @@ export const ALLERGENS = {
   "bentole-opereta":    ["LEITE","AMÊNDOA","CASTANHA-DO-PARÁ","CASTANHA-DE-CAJU","AVELÃ","PISTACHE"],  // mix por espécie (RDC 26/2015); soja do lattíssimo só "pode conter"
   "bentole-pistache-cb":["LEITE","PISTACHE","SOJA"],
   "bentole-prestigio":  ["LEITE","SOJA"],
+  // Em validação: união do "contém" dos fornecedores de cada insumo da receita.
+  "bentole-chocolate-belga":["LEITE","SOJA"],
+  "bentole-kinder-bueno":["LEITE","SOJA","AVELÃ"],
+  "bentole-ninho-nutella":["LEITE","SOJA","AVELÃ"],
 };
 // Bentôlé G herda os alérgicos do mini correspondente.
 for (const p of PRODUCTS) if (p.id.endsWith("-g") && p.category === "bentole") {
@@ -343,15 +388,24 @@ const ZERO_LACTOSE_APESAR_DE_LEITE = ["bentole-framboesa-duo", "bentole-framboes
 // A pasta de pistache (MEC3) declara "CONTÉM GLÚTEN" sem trigo na composição
 // (cereais no "pode conter"; a Lei 10.674 é binária) → sabores com essa pasta
 // declaram glúten mesmo sem TRIGO nos alérgicos.
+const GLUTEN_A_CONFIRMAR = "confirmar";
 const CONTEM_GLUTEN_PELA_PASTA_PISTACHE = ["pistache", "bentole-pistache-cb", "bentole-pistache-cb-g"];
 for (const p of PRODUCTS) {
   p.flags.lactose = (ALLERGENS[p.id] || []).includes("LEITE") && !ZERO_LACTOSE_APESAR_DE_LEITE.includes(p.id);
   p.flags.gluten  = (ALLERGENS[p.id] || []).includes("TRIGO") || CONTEM_GLUTEN_PELA_PASTA_PISTACHE.includes(p.id);
+  // Sem a declaração de todos os fornecedores não se diz "contém" nem "não contém".
+  // O valor é verdadeiro de propósito: todo filtro "sem glúten" (!p.flags.gluten)
+  // deixa o sabor de fora, e tela que esqueça o caso erra para o lado seguro.
+  if (p.emValidacao) p.flags.gluten = GLUTEN_A_CONFIRMAR;
 }
+export const glutenAConfirmar = (p) => p.flags.gluten === GLUTEN_A_CONFIRMAR;
+export const textoGluten = (p) => glutenAConfirmar(p) ? "Glúten: confirme com a equipe" : p.flags.gluten ? "Contém glúten" : "Não contém glúten";
+export const AVISO_VALIDACAO = "Ficha em validação: valores calculados pela receita e pelos rótulos dos fornecedores, ainda sem a conferência do responsável técnico.";
 
 // BASE dos picolés foi reformulada (sem maltitol/sorbitol). Substitui o 1º ingrediente
 // (a base) dos Bentôlé pela Base Funcional ZERO, mantendo a quantidade da receita.
-for (const p of PRODUCTS) if (p.category === "bentole") {
+// Os sabores em validação já trazem a base da própria ficha (a vegana, com maltitol).
+for (const p of PRODUCTS) if (p.category === "bentole" && !p.emValidacao) {
   p.ingredients[0] = { name: BASE_PICOLE_NOME, qty: p.ingredients[0].qty, note: BASE_PICOLE };
 }
 
@@ -388,6 +442,7 @@ export function lupaFrontal(p){
 
 // Alegações de proteína (RDC 54/2012): "alto teor" ≥ 12 g/porção · "fonte" ≥ 6 g/porção.
 export function proteinClaim(p){
+  if (p.emValidacao) return null;
   const g = p.nutrition.protein;
   if (g >= 12) return "ALTO TEOR DE PROTEÍNA";
   if (g >= 6)  return "FONTE DE PROTEÍNA";
@@ -403,12 +458,31 @@ export function proteinClaim(p){
 //  · Qualquer adição (mesmo residual, ex.: 0,1 g vinda de um insumo açucarado) → SEM alegação.
 export const FRASE_ACUCARES_PROPRIOS = "Contém açúcares próprios dos ingredientes.";
 export function sugarClaim(p){
+  if (p.emValidacao) return null;                                  // fornecedor não declarou todos os açúcares
   const n = p.nutrition;
   if ((n.addedSugars || 0) > 0) return null;                       // houve adição → não alega
   return {
     label: "SEM ADIÇÃO DE AÇÚCARES",
     note: (n.sugars || 0) > 0 ? FRASE_ACUCARES_PROPRIOS : null,
   };
+}
+
+// Fibras (RDC 54/2012, por 100 g): mesma regra que a ficha já usava, num lugar só.
+export function fiberClaim(p){
+  if (p.emValidacao) return null;
+  const f = p.nutrition.fiber * 100 / p.serving;
+  return f >= 6 ? "ALTO TEOR DE FIBRAS" : f >= 3 ? "FONTE DE FIBRAS" : null;
+}
+
+// SABOR COM NOME DE MARCA DE TERCEIRO: o mesmo aviso do pedido online (totem,
+// marca-de-terceiro.ts), orientação do advogado de 30/10. Nome novo de doce
+// conhecido entra aqui.
+const MARCAS = { "Kinder Bueno": /kinder/i, Nutella: /nutella/i, Ninho: /ninho/i, Snickers: /snickers/i, Opereta: /opereta/i, "Prestígio": /prest[íi]gio/i };
+export function avisoMarcas(produtos){
+  const m = Object.keys(MARCAS).filter((k) => produtos.some((p) => MARCAS[k].test(p.name || p.nome)));
+  if (!m.length) return null;
+  if (m.length === 1) return `${m[0]} é marca de seu titular. Aqui o nome só identifica o sabor por semelhança: não é o produto nem o rótulo original, e a Bentô Gelatos não tem vínculo com a marca.`;
+  return `${m.slice(0, -1).join(", ")} e ${m[m.length - 1]} são marcas de seus titulares. Aqui os nomes só identificam o sabor por semelhança: não são os produtos nem os rótulos originais, e a Bentô Gelatos não tem vínculo com as marcas.`;
 }
 
 export const MOOD_META = {

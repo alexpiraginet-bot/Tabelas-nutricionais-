@@ -13,7 +13,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { X, ArrowUp, Mic, Square, RotateCcw, MapPin, MessageCircle, ShoppingBag, ChevronRight, CupSoda, PartyPopper, Truck, Check, CircleAlert, Info, RefreshCw, LoaderCircle, SquarePen } from "lucide-react";
 import { tk, T, ProductArt, useModal, useSemFlutuantes, usePrendeFoco } from "../shared.jsx";
-import { ALLERGENS } from "../data.js";
+import { ALLERGENS, glutenAConfirmar } from "../data.js";
 import { LOJAS } from "../lojas.js";
 import { saborPorId, ehShake, alegacoes, alergicosShakeTexto, calculoShake, faixaShake, vereditoFoco, orcamentoEvento, DESTINOS, DESTAQUES, FOCOS, PEDIR_URL, STUDIO_URL, ZAP } from "./catalogo.js";
 import { SUGESTOES } from "./sugestoes.js";
@@ -305,7 +305,7 @@ function Ficha({ id, foco, acoes }) {
   const itens = [
     ["Contém", contem.length ? contem.join(", ") : "Nenhum alérgico de declaração obrigatória", true],
     ["Lactose", x.flags.lactose ? "Contém" : "Não contém"],
-    ["Glúten", x.flags.gluten ? "Contém" : "Não contém"],
+    ["Glúten", glutenAConfirmar(x) ? "Confirme com a equipe" : x.flags.gluten ? "Contém" : "Não contém"],
     x.hasPolyols && ["Polióis", "Contém: pode ter efeito laxativo"],
   ].filter(Boolean);
   return (

@@ -7,7 +7,7 @@
 //
 // Sem JSX e sem nada do navegador: este arquivo roda na função da API
 // (api/ia.js) e também no site (cards da conversa e ferramentas WebMCP).
-import { PRODUCTS, SHAKES, ALLERGENS, PODE_CONTER, AVISO_POLIOL, sugarClaim, proteinClaim } from "../data.js";
+import { PRODUCTS, SHAKES, ALLERGENS, PODE_CONTER, AVISO_POLIOL, sugarClaim, proteinClaim, glutenAConfirmar } from "../data.js";
 import { LOJAS, LOJAS_OPERACAO, janelaEntrega, diasVigentes } from "../lojas.js";
 import { EV_FORMATOS, EV_PRECO_PESSOA, EV_MIN, EV_SUGERE, EV_CABE, EV_PERS_ACRESCIMO, EV_PERS_GRANDE, EV_LIMITE_SABORES, calcEvento } from "../eventos-regras.js";
 
@@ -121,6 +121,7 @@ export function vereditoFoco(x, foco) {
     return contem.includes("LEITE") ? v("livre", "Sem lactose · contém leite (não serve para alergia ao leite)") : v("livre", "Sem lactose");
   }
   if (foco === "leite") return contem.includes("LEITE") ? v("contem", "Contém leite") : v("livre", `Leite não está na receita · ${TRACOS}`);
+  if (foco === "gluten" && glutenAConfirmar(x)) return v("confirmar", "Glúten: confirme com a equipe");
   if (foco === "gluten") return x.flags.gluten ? v("contem", "Contém glúten") : v("livre", `Glúten não está na receita · ${TRACOS}`);
   if (foco === "amendoim") return contem.includes("AMENDOIM") ? v("contem", "Contém amendoim") : v("livre", `Amendoim não está na receita · ${TRACOS}`);
   const nozes = contem.filter((a) => CASTANHAS.test(a));
@@ -176,7 +177,7 @@ export function fatosSabor(x) {
     kcal: n.kcal, proteina_g: n.protein, carboidratos_g: n.carbs, acucares_g: n.sugars,
     acucares_adicionados_g: n.addedSugars, gorduras_g: n.fat, gordura_saturada_g: n.satFat,
     fibras_g: n.fiber, sodio_mg: n.sodium,
-    contem: ALLERGENS[x.id] || [], contem_lactose: !!x.flags.lactose, contem_gluten: !!x.flags.gluten,
+    contem: ALLERGENS[x.id] || [], contem_lactose: !!x.flags.lactose, contem_gluten: glutenAConfirmar(x) ? "não confirmado: confirmar com a equipe" : !!x.flags.gluten,
     poliois: x.hasPolyols ? AVISO_POLIOL : null,
     alegacoes: alegacoes(x),
     estimado: !!x.estimated,
@@ -210,9 +211,9 @@ export function catalogoTexto() {
     const n = p.nutrition;
     const temG = p.category === "bentole" && PRODUCTS.some((g) => g.id === p.id + "-g");
     const contem = (ALLERGENS[p.id] || []).join(", ") || "nenhum alérgico declarado";
-    const flags = [p.flags.lactose ? "contém lactose" : "sem lactose", p.flags.gluten ? "contém glúten" : "sem glúten"];
+    const flags = [p.flags.lactose ? "contém lactose" : "sem lactose", glutenAConfirmar(p) ? "glúten NÃO CONFIRMADO (confirmar com a equipe)" : p.flags.gluten ? "contém glúten" : "sem glúten"];
     if (p.hasPolyols) flags.push("contém polióis (aviso laxativo)");
-    if (p.estimated) flags.push("valores ESTIMADOS");
+    if (p.estimated) flags.push(p.emValidacao ? "valores ESTIMADOS, ficha em validação" : "valores ESTIMADOS");
     linhas.push(
       `- ${p.id} | ${p.name} | ${LINHA[p.category]} | ${p.sub} | ${p.portionLabel} · ${n1(n.kcal)} kcal · ${n1(n.protein)} g prot · ${n1(n.carbs)} g carb · ${n1(n.sugars)} g açúc (${n1(n.addedSugars)} g adic) · ${n1(n.fat)} g gord (${n1(n.satFat)} g sat) · ${n1(n.fiber)} g fibra · ${n1(n.sodium)} mg sódio | contém: ${contem} | ${flags.join("; ")} | perfis: ${p.moods.join(", ")} | ${alegacoes(p).join("; ") || "sem alegação"}${temG ? " | também em G (" + (p.serving * 2) + " g, valores em dobro, id " + p.id + "-g)" : ""}`
     );

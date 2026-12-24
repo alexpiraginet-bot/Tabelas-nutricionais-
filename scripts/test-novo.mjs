@@ -19,7 +19,7 @@ import { ZAP, lojasAgora } from "../src/ia/catalogo.js";
 import { VITRINE, montarVitrine, liquidoDa } from "../src/novo/shakes.js";
 import { PICOLES, montarPicoles, visualPicole, hex, ITEM_MINI } from "../src/novo/picoles.js";
 import { distancia, indice, paradaDo } from "../src/novo/vitrine.js";
-import { SHAKES, proteinClaim, sugarClaim } from "../src/data.js";
+import { SHAKES, proteinClaim, sugarClaim, fiberClaim, textoGluten, avisoMarcas, ALLERGENS } from "../src/data.js";
 
 let n = 0;
 const caso = (nome, fn) => { fn(); n++; console.log(`  ok  ${nome}`); };
@@ -533,6 +533,19 @@ caso("todo Bentôlé tem o recorte do cartão e o campo de cor do sabor; gelato 
     assert.match(v.estilo["--vt-fundo"], /^rgb\(\d+ \d+ \d+\)$/);
   }
   for (const p of PRODUCTS.filter((x) => x.category === "gelato")) assert.equal(visualPicole(p.id), null);
+});
+caso("sabor em validação: nenhuma alegação, glúten a confirmar e fora do filtro sem glúten", () => {
+  const l = PRODUCTS.filter((p) => p.emValidacao);
+  for (const p of l) {
+    assert.deepEqual([sugarClaim(p), proteinClaim(p), fiberClaim(p)], [null, null, null], p.id);
+    assert.ok(p.estimated && ALLERGENS[p.id].length, p.id);
+    // Verdadeiro de propósito: `!p.flags.gluten` é o filtro "sem glúten" do site todo.
+    assert.ok(p.flags.gluten, p.id); assert.match(textoGluten(p), /confirme/);
+    assert.doesNotMatch(`${p.sub} ${p.description}`, /prote[íi]na|zero|sem (adi|gl[úu]ten|lactose)|fibra/i, p.id);
+  }
+  // Conta impossível já publicada: o Pistache saiu com 61 kcal, menos que a proteína e a gordura dele somam.
+  for (const p of PRODUCTS) assert.ok(p.nutrition.kcal >= p.nutrition.protein * 4 + p.nutrition.fat * 9 - 3, `${p.id}: ${p.nutrition.kcal} kcal não cobre proteína e gordura`);
+  assert.match(avisoMarcas(PRODUCTS), /Kinder Bueno, Nutella/); assert.equal(avisoMarcas([{ name: "Coco" }]), null);
 });
 
 console.log(`\nSite novo: ${n} casos passaram.`);

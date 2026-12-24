@@ -20,7 +20,7 @@ import {
   Search, ArrowRight, ArrowUpRight, X, MapPin, ChevronLeft, ChevronRight, IceCream, Factory,
   PartyPopper, ShoppingBag, MessageCircle, CupSoda, CornerDownLeft, FlaskConical, LayoutDashboard, Check, BookOpen, Gift,
 } from "lucide-react";
-import { PRODUCTS, ALLERGENS, AVISO_POLIOL, sugarClaim, proteinClaim } from "../data.js";
+import { PRODUCTS, ALLERGENS, AVISO_POLIOL, AVISO_VALIDACAO, sugarClaim, proteinClaim, textoGluten, avisoMarcas } from "../data.js";
 import { LOJAS, datasEspeciais } from "../lojas.js";
 import { EV_PRECO_PESSOA, EV_MIN, EV_SUGERE, EV_FMT, calcEvento } from "../eventos-regras.js";
 import { PEDIR_URL, STUDIO_URL, ZAP, lojasAgora } from "../ia/catalogo.js";
@@ -379,13 +379,14 @@ function Ficha({ id, lista, aoFechar, aoTrocar, aoProteina, aoLinha }) {
           <div className="n-selos">
             {acucar && <span className="n-selo-ok">{frase(acucar.label)}</span>}
             {prot && <span className="n-selo-ok">{frase(prot)}</span>}
-            <span className={p.flags.gluten ? "n-selo-aviso" : "n-selo-ok"}>{p.flags.gluten ? "Contém Glúten" : "Não Contém Glúten"}</span>
+            <span className={p.flags.gluten ? "n-selo-aviso" : "n-selo-ok"}>{textoGluten(p)}</span>
             {!p.flags.lactose && <span className="n-selo-ok">Zero Lactose</span>}
           </div>
           <div className="n-trio">
             <div><Proteina g={n.protein} aoTocar={aoProteina} /><i>de proteína</i></div>
             <div><b>{br(n.kcal)}<small>kcal</small></b><i>de energia</i></div>
-            <div><b>{br(n.addedSugars)}<small>g</small></b><i>de açúcares adicionados</i></div>
+            {/* Em validação, "0 g adicionados" em destaque seria alegação: mostra os totais. */}
+            <div><b>{br(p.emValidacao ? n.sugars : n.addedSugars)}<small>g</small></b><i>{p.emValidacao ? "de açúcares totais" : "de açúcares adicionados"}</i></div>
           </div>
           <table className="n-tabela">
             <caption>Informação nutricional, porção de {p.portionLabel}</caption>
@@ -396,9 +397,11 @@ function Ficha({ id, lista, aoFechar, aoTrocar, aoProteina, aoLinha }) {
             </tbody>
           </table>
           {acucar && acucar.note && <p className="n-ficha-nota">{acucar.note}</p>}
+          {p.emValidacao && <p className="n-ficha-nota">{AVISO_VALIDACAO}</p>}
           {p.hasPolyols && <p className="n-ficha-nota">{AVISO_POLIOL}</p>}
           {alerg && alerg.length > 0 && <p className="n-ficha-alergia"><b>Contém:</b> {alerg.join(", ")}.</p>}
           <p className="n-ficha-nota">Alérgicos, “pode conter” e lista de ingredientes completa estão na <a href="/?tabelas">ficha oficial</a>. Em caso de alergia, <a href={zap(`Olá! Tenho uma alergia e quero confirmar o sabor ${p.name}.`)}>confirme com a equipe</a>.</p>
+          {avisoMarcas([p]) && <p className="n-ficha-nota">{avisoMarcas([p])}</p>}
           <div className="n-ficha-peptideo">
             <span>{p.name.split(" ")[0]} como peptídeo</span>
             <Cadeia texto={p.name.split(" ")[0]} pequena />

@@ -6,14 +6,14 @@
 // Chromium (Playwright, que não é dependência do projeto) e, para sair leve, do
 // Ghostscript. A cópia dos dados usados fica em scripts/portfolio-pdf.json, e
 // `npm run test:brand-claims` acusa o PDF que ficou para trás do cadastro.
-import { readFileSync, writeFileSync, mkdtempSync, copyFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdtempSync, copyFileSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
-import { POTES, POTES_CONDICAO, POTES_NOTA, fichasPortfolio } from "../src/portfolio.js";
+import { POTES, POTES_CONDICAO, POTES_NOTA, MARCAS_NOTA, fichasPortfolio } from "../src/portfolio.js";
 import { PICOLES as VITRINE, visualPicole } from "../src/novo/picoles.js";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
@@ -30,13 +30,16 @@ const estilo = (f) => Object.entries(visualPicole(f.id).estilo).map(([k, v]) => 
 const alergicos = (f) => [
   `ALÉRGICOS: CONTÉM ${f.contem.join(", ")}`,
   `PODE CONTER ${f.podeConter.filter((x) => !f.contem.includes(x)).join(", ")}`,
-  f.gluten ? "CONTÉM GLÚTEN" : "NÃO CONTÉM GLÚTEN",
+  f.emValidacao ? "GLÚTEN: EM CONFIRMAÇÃO COM OS FORNECEDORES" : f.gluten ? "CONTÉM GLÚTEN" : "NÃO CONTÉM GLÚTEN",
   f.lactose ? "CONTÉM LACTOSE" : "NÃO CONTÉM LACTOSE",
 ].join(". ") + ".";
 const COR_POTE = { "chocolate-dubai": "is-ambar", pistache: "is-pist", "doce-de-leite": "is-aperol" };
 // O Framboesa Duo não está na vitrine da home; as frutas são as dos shakes.
-const PECAS = { "framboesa-duo": [["../shakes/framboesa", -.8, -.12, .2, .7, -14], ["../shakes/framboesa-b", .84, -.2, .17, .55, 16], ["../shakes/framboesas", .74, .2, .22, 1.35, 8], ["../shakes/choco-branco", -.84, .24, .17, .85, 18]] };
-const PALAVRA = { "framboesa-duo": "Framboesa" };
+const PECAS = { "framboesa-duo": [["../shakes/framboesa", -.8, -.12, .2, .7, -14], ["../shakes/framboesa-b", .84, -.2, .17, .55, 16], ["../shakes/framboesas", .74, .2, .22, 1.35, 8], ["../shakes/choco-branco", -.84, .24, .17, .85, 18]],
+  "kinder-bueno": [["avela", -.82, -.1, .2, .7, -14], ["branco-quadrado", .86, -.16, .18, .55, 14], ["cacau", .78, .16, .15, 1.35, 12], ["branco-lasca", -.88, .2, .17, .85, 22], ["amargo-raspa", -.5, .41, .13, 1.45, -16], ["branco-raspa", .56, .4, .16, .9, 18]],
+  "ninho-nutella": [["avela", -.82, -.1, .2, .7, 12], ["amargo-lasca", .86, -.16, .18, .55, 14], ["cacau", .78, .16, .15, 1.35, -10], ["amargo-quadrado", -.88, .2, .17, .85, 18], ["branco-raspa", -.5, .41, .14, 1.45, -16], ["amargo-raspa", .56, .4, .15, .9, 20]],
+  "chocolate-belga": [["amargo-quadrado", -.02, -.02, .52, 1.35, -10], ["leite-lasca", -.62, -.22, .36, .7, -14], ["cacau", .6, -.2, .3, .7, 16], ["leite-lasca", .56, .25, .34, 1.35, 150], ["amargo-raspa", -.5, .27, .28, 1.35, 12], ["cacau", -.9, .02, .16, .7, -20], ["amargo-raspa", .9, .06, .15, .7, 40]] };
+const PALAVRA = { "framboesa-duo": "Framboesa", "kinder-bueno": "Avelã", "ninho-nutella": "Cremoso", "chocolate-belga": "Belga" };
 
 /* ---------- peças de página ---------- */
 let n = 0;
@@ -65,6 +68,7 @@ const ficha = (f) => `<div class="corpo">
       <p>${esc(f.descricao).replace(/(\d)g\b/g, "$1\u00a0g")}</p>
       ${f.alegacoes.length ? `<p class="chips">${f.alegacoes.map((a) => `<span>${esc(frase(a))}</span>`).join("")}</p>` : ""}
       ${f.notaAcucar ? `<p class="nota">${esc(f.notaAcucar)}</p>` : ""}
+      ${f.situacao ? `<p class="nota">${esc(f.situacao)}</p>` : ""}
       ${f.aviso ? `<p class="nota">Contém polióis. <b>${esc(f.aviso)}</b></p>` : ""}
     </div>
     <div>${tabela(f)}</div>
@@ -72,6 +76,8 @@ const ficha = (f) => `<div class="corpo">
   <p class="ingr"><b>Ingredientes principais:</b> ${esc(lista(f.ingredientes).toLowerCase())}.</p>
   <p class="alerg">${esc(alergicos(f))}</p></div>`;
 
+// Sabor sem foto fica com os ingredientes no palco: não se inventa produto.
+const FOTO = (f) => { const a = `novo/picoles/${curto(f)}.webp`; return existsSync(join(RAIZ, "public", a)) ? a : null; };
 const LARG = 690, ALT = 580, TOPO = 26;
 const palco = (f) => {
   const v = VITRINE.find((x) => x.id === curto(f)), pecas = v?.pecas || PECAS[curto(f)];
@@ -79,7 +85,7 @@ const palco = (f) => {
     const l = tam * ALT * .8;
     return `<img class="peca" src="${pub(`novo/picoles/${arq}.webp`)}" style="width:${l}px;left:${397 + x * LARG / 2 - l / 2}px;top:${TOPO + ALT / 2 + y * ALT - l / 2}px;transform:rotate(${giro}deg);z-index:${prof > 1 ? 3 : 1}">`;
   };
-  return `<div class="palco"><div class="palavra"><span>${v?.palavra || PALAVRA[curto(f)]}</span></div>${pecas.map(peca).join("")}<img class="pic" src="${pub(`novo/picoles/${curto(f)}.webp`)}"></div>`;
+  return `<div class="palco"><div class="palavra"><span>${v?.palavra || PALAVRA[curto(f)]}</span></div>${pecas.map(peca).join("")}${FOTO(f) ? `<img class="pic" src="${pub(FOTO(f))}">` : `<p class="sem-foto">Foto do picolé em breve</p>`}</div>`;
 };
 
 /* ---------- páginas ---------- */
@@ -87,8 +93,8 @@ const mini = (cor, estilo, foto, classe = "") => `<td class="mini"><i class="n-c
 const linhas = picoles.map((f) => {
   const t = f.tamanhos[0];
   return `<tr>${mini("", estilo(f), visualPicole(f.id).foto.slice(1))}
-    <td><b>${esc(f.nome)}</b><small>Picolé, ${f.tamanhos.map((x) => `${x.porcao} g`).join(" e ")}</small></td>
-    <td>${br(t.proteina)} g</td><td>${t.kcal}</td><td>${br(t.adicionados)} g</td><td>${br(t.fibras)} g</td><td>${f.gluten ? "Contém" : "Não contém"}</td><td>${f.lactose ? "Contém" : "Não contém"}</td></tr>`;
+    <td><b>${esc(f.nome)}${f.situacao ? "*" : ""}</b><small>Picolé, ${f.tamanhos.map((x) => `${x.porcao} g`).join(" e ")}</small></td>
+    <td>${br(t.proteina)} g</td><td>${t.kcal}</td><td>${br(t.adicionados)} g</td><td>${br(t.fibras)} g</td><td>${f.emValidacao ? "A confirmar" : f.gluten ? "Contém" : "Não contém"}</td><td>${f.lactose ? "Contém" : "Não contém"}</td></tr>`;
 }).concat(POTES.map((f) => `<tr>${mini(COR_POTE[f.id], "", `novo/sabores/${f.id}.jpg`, "foto")}
     <td><b>${esc(f.nome)}</b><small>Pote selado de 140 ml</small></td><td class="cond" colspan="6">${POTES_CONDICAO}</td></tr>`)).join("");
 
@@ -101,9 +107,10 @@ const paginas = [
     <p class="lead">Portfólio de produtos para parceiros</p>`, "", "capa"),
   pagina("is-papel", `
     <h1 class="menor">A linha em uma página</h1>
-    <p class="lead">Do pré-treino à sobremesa. Valores por porção do picolé menor.</p>
+    <p class="lead" style="max-width:none">Do pré-treino à sobremesa. Valores por porção do picolé menor.</p>
     <table class="linha"><thead><tr><th></th><th>Produto</th><th>Proteína</th><th>kcal</th><th>Açúcar<br>adicionado</th><th>Fibras</th><th>Glúten</th><th>Lactose</th></tr></thead><tbody>${linhas}</tbody></table>
-    <p class="nota">Os alérgicos de cada picolé estão na página dele. Não conter lactose não é o mesmo que não conter leite: confira a lista antes de indicar a quem tem alergia.</p>`),
+    <p class="nota">Os alérgicos de cada picolé estão na página dele. Não conter lactose não é o mesmo que não conter leite: confira a lista antes de indicar a quem tem alergia.</p>
+    <p class="nota">* Valores estimados: a situação da ficha está na página do sabor. ${esc(MARCAS_NOTA || "")}</p>`),
   ...picoles.map((f) => pagina("", palco(f) + ficha(f), estilo(f), "produto")),
   pagina("is-cacau", `
     <h1 class="menor">Potes selados de 140 ml</h1>
@@ -154,6 +161,7 @@ footer{position:absolute;left:52px;right:52px;bottom:24px;display:flex;justify-c
 .palavra{position:absolute;left:36px;right:36px;top:120px;height:240px;display:flex;align-items:center;justify-content:center;font:400 200px/1 Fraunces,serif;letter-spacing:-.055em;color:color-mix(in srgb,var(--vt-tinta) 78%,var(--vt-fundo));white-space:nowrap}
 .pic{position:absolute;height:${ALT}px;left:50%;top:${TOPO}px;transform:translateX(-50%);z-index:2}
 .peca{position:absolute}
+.sem-foto{position:absolute;left:52px;right:52px;bottom:22px;text-align:center;font-size:14px;color:var(--vt-suave)}
 .corpo{position:absolute;left:52px;right:52px;bottom:54px}
 .ficha{display:grid;grid-template-columns:1fr 316px;gap:36px}
 .ficha table{width:100%}
@@ -166,14 +174,14 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums}
 .chips span{border:1px solid var(--vt-tinta);border-radius:99px;padding:3px 11px;font-size:13px;font-weight:600}
 .ingr{margin-top:14px;font-size:13px;line-height:1.4}
 .alerg{margin-top:10px;border:1.5px solid var(--vt-tinta);border-radius:14px;padding:9px 14px;font-size:13px;line-height:1.35;font-weight:700}
-.linha{width:100%;margin-top:34px}
+.linha{width:100%;margin-top:22px}
 .linha th{font-size:13px;font-weight:500;text-align:right;vertical-align:bottom;padding:0 0 8px 14px;color:var(--vt-suave);line-height:1.2}
-.linha td{border-top:1px solid var(--vt-fio);padding:9px 0 9px 14px;text-align:right;font-size:14px;white-space:nowrap}
+.linha td{border-top:1px solid var(--vt-fio);padding:6px 0 6px 14px;text-align:right;font-size:14px;line-height:1.3;white-space:nowrap}
 .linha th:nth-child(2),.linha td:nth-child(2){text-align:left;padding-left:12px;width:100%}
 .linha b{display:block;font-size:15px}.linha small{font-size:13px;color:var(--vt-suave)}
-.mini{width:58px;padding-left:0!important}
-.mini i{display:block;width:54px;height:54px;border-radius:50%;overflow:hidden}
-.mini img{display:block;height:50px;margin:3px auto}.mini img.foto{width:54px;height:54px;margin:0;object-fit:cover}
+.mini{width:50px;padding-left:0!important}
+.mini i{display:block;width:46px;height:46px;border-radius:50%;overflow:hidden}
+.mini img{display:block;height:42px;margin:2px auto}.mini img.foto{width:46px;height:46px;margin:0;object-fit:cover}
 .larga{display:block;width:794px;margin:56px 0 44px -52px}
 .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-bottom:36px}
 .tres h3{font:300 30px/1.05 Fraunces,serif;letter-spacing:-.03em;margin-bottom:8px}
@@ -209,8 +217,10 @@ const erros = await p.evaluate(() => {
   for (const x of document.images) if (!x.naturalWidth) e.push("imagem não carregou: " + x.src.slice(-60));
   for (const w of document.querySelectorAll(".palavra")) { const s = w.firstChild; w.style.fontSize = Math.min(250, 200 * w.clientWidth / s.offsetWidth) + "px"; }
   document.querySelectorAll(".pg").forEach((g, i) => {
-    const q = (s) => g.querySelector(s)?.getBoundingClientRect(), corpo = q(".corpo"), imagem = q(".pic"), pe = q("footer");
+    const q = (s) => g.querySelector(s)?.getBoundingClientRect(), corpo = q(".corpo"), imagem = q(".pic") || q(".sem-foto"), pe = q("footer");
     if (corpo && (imagem.bottom > corpo.top || corpo.bottom > pe.top)) e.push(`página ${i + 1}: imagem até ${Math.round(imagem.bottom - g.getBoundingClientRect().top)}, texto desde ${Math.round(corpo.top - g.getBoundingClientRect().top)}`);
+    // O rodapé é posicionado à parte: nada do fluxo pode descer até ele.
+    if (pe) for (const x of g.querySelectorAll(":scope > p, :scope > table, :scope > div:not(.palco)")) if (x.getBoundingClientRect().bottom > pe.top - 6) { e.push(`página ${i + 1}: encosta no rodapé: ${x.textContent.slice(0, 40)}`); break; }
     // Texto e tabela ficam dentro da margem de 52px.
     const dir = g.getBoundingClientRect().right - 51;
     for (const x of g.querySelectorAll("h1,h2,h3,p,table,td,footer")) if (x.getBoundingClientRect().right > dir) { e.push(`página ${i + 1}: passa da margem direita: ${x.textContent.slice(0, 40)}`); break; }

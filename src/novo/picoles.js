@@ -51,7 +51,14 @@ export const PICOLES = [
 
 /* Cor e recorte de qualquer Bentôlé, mini ou G (é o mesmo picolé, maior). O
    Framboesa Duo não está na vitrine proteica, mas tem cor e recorte para os cards. */
-const FORA_DA_VITRINE = [{ id: "framboesa-duo", fundo: [243, 193, 205], tinta: [66, 14, 32] }];
+const FORA_DA_VITRINE = [
+  { id: "framboesa-duo", fundo: [243, 193, 205], tinta: [66, 14, 32] },
+  // Em validação: sem alegação de proteína, então sem lugar na vitrine "proteica". O
+  // Chocolate Belga ainda não tem foto: o cartão é de chocolate e cacau, sem picolé.
+  { id: "chocolate-belga", fundo: [229, 172, 144], tinta: [52, 20, 12] },
+  { id: "kinder-bueno", fundo: [214, 172, 124], tinta: [42, 19, 8] },
+  { id: "ninho-nutella", fundo: [243, 226, 192], tinta: [58, 26, 14] },
+];
 export function visualPicole(idProduto) {
   const id = String(idProduto).replace(/^bentole-/, "").replace(/-g$/, "");
   const v = String(idProduto).startsWith("bentole-") && [...PICOLES, ...FORA_DA_VITRINE].find((x) => x.id === id);

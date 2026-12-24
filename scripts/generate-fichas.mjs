@@ -37,9 +37,9 @@ const nutRows = PRODUCTS.map((p) => {
   return [
     p.name, cat(p.category), p.portionLabel, p.yield,
     n.kcal, n.carbs, n.sugars, n.addedSugars, n.protein, n.fat, n.satFat,
-    n.transFat, n.fiber, n.sodium, p.flags.gluten ? "sim" : "não", p.flags.lactose ? "sim" : "não",
+    n.transFat, n.fiber, n.sodium, p.emValidacao ? "a confirmar com os fornecedores" : p.flags.gluten ? "sim" : "não", p.flags.lactose ? "sim" : "não",
     (ALLERGENS[p.id] || []).join(", "),
-    sc ? sc.label : "NÃO ALEGAR (contém açúcares adicionados)",
+    sc ? sc.label : p.emValidacao ? "NÃO ALEGAR (ficha em validação)" : "NÃO ALEGAR (contém açúcares adicionados)",
     sc && sc.note ? sc.note : "",
     proteinClaim(p) || "",
     lupaFrontal(p).join(", ") || "não se aplica",
@@ -79,7 +79,7 @@ const fichasData = {
     return {
       id: p.id, name: p.name, category: p.category, linha: cat(p.category),
       serving: p.serving, portionLabel: p.portionLabel, yield: p.yield,
-      estimated: !!p.estimated, hasPolyols: !!p.hasPolyols,
+      estimated: !!p.estimated, ...(p.emValidacao ? { emValidacao: true } : {}), hasPolyols: !!p.hasPolyols,
       ingredients: p.ingredients.map((i) => ({ name: i.name, qty: i.qty, note: i.note || "" })),
       nutrition: p.nutrition,
       allergens: ALLERGENS[p.id] || [],

@@ -19,7 +19,7 @@ const linhaSabor = (p) => {
   const extra = [
     f.contem.length ? "contém " + f.contem.join(", ").toLowerCase() : "sem alérgicos declarados",
     f.contem_lactose ? "contém lactose" : "sem lactose",
-    f.contem_gluten ? "contém glúten" : "sem glúten",
+    typeof f.contem_gluten === "string" ? "glúten a confirmar com a equipe" : f.contem_gluten ? "contém glúten" : "sem glúten",
     ...f.alegacoes.map((a) => a.toLowerCase().replace(/\.\)$/, ")")),
     f.estimado ? "valores estimados" : null,
   ].filter(Boolean);
