@@ -313,6 +313,25 @@ o da abertura e dos shakes. Vale para tudo que for novo:
   estourando, porque o navegador alarga os dois juntos. Compare com a largura
   pedida ao abrir a página.
 
+## Portfólio de parceiros (página e PDF)
+
+`src/portfolio.js` é a fonte única: quais produtos entram e o que se diz de cada
+um, sempre lido de `data.js`. A página (`src/PortfolioPage.jsx`) e o PDF
+(`scripts/portfolio-pdf.mjs` → `public/portfolio-bento.pdf`) usam a mesma lista.
+**Nada de número ou alérgico digitado**: o PDF antigo era escrito à mão e chegou
+aos parceiros dizendo "sem glúten" do picolé de Pistache, que contém glúten.
+
+- Mudou o cadastro? `npm run portfolio:pdf` e commit do PDF junto com
+  `scripts/portfolio-pdf.json` (a cópia dos dados que foram para ele). O
+  `test:brand-claims` quebra enquanto os dois não baterem.
+- O gerador para sozinho se bloco se sobrepuser ou texto passar da margem. Fica
+  fora do build: o Playwright não é dependência do projeto.
+- Pote selado: a ficha é a do gelato do mesmo sabor, por 60 g. O peso, a tabela e
+  os alérgicos do rótulo do pote não estão no cadastro, e o pote leva granela. Por
+  isso o PDF nunca diz "não contém" de um pote: manda conferir o rótulo.
+- Prévia de link, descrição da home e manifesto não dizem "sem adição de açúcares"
+  da linha toda; só "a maioria dos sabores", e o teste confere se ainda é verdade.
+
 ## Vitrines arrastáveis: abertura e shakes (site novo)
 
 A abertura da home são os **picolés proteicos** (`src/novo/Hero.jsx`) e os
@@ -532,6 +551,8 @@ npm run test:geocode       # trava a decisão de dentro/fora do ES e o User-Agen
 npm run test:ia            # trava a Bentô IA: cards só com id real, alegações, evento, entrega
 npm run test:novo          # trava cardápio oficial, "dá para pedir agora", quiz, pré-reservas, evento em 3 passos e shakes
 npm run test:seo           # trava JSON-LD das lojas, a página de busca local e os textos que contam ou listam lojas
+npm run test:brand-claims  # trava alegação de açúcares (site e prévias de link) e o PDF do portfólio desatualizado
+npm run portfolio:pdf      # refaz o PDF de parceiros (precisa de Playwright e, para sair leve, Ghostscript)
 npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de rede até o totem)
 ```
 
@@ -554,10 +575,11 @@ npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de r
   site clássico segue no padrão fixo — trocar é tarefa à parte.
 - Totem deve expor o catálogo em JSON (`GET /api/cardapio`); enquanto não expõe,
   o site lê o catálogo de dentro da página `/pedir`.
-- `public/portfolio-bento.pdf` (botão "Baixar PDF" do portfólio e da
-  apresentação) segue com o visual e a logo antigos, e a capa diz "sem adição de
-  açúcares" para a linha toda, o que não vale para os sabores com açúcar
-  adicionado. O gerador é `scripts/portfolio-pdf.py`.
+- O `<title>` da home ainda diz "sem adição de açúcar" da linha toda: é a frase que
+  o Google mostra, e trocar mexe na busca. Decisão do dono.
+- Foto dos potes selados (`public/portfolio/potes-140.jpg`): a tampa do Chocolate
+  Dubai traz "Zero adição de açúcares" e a ficha dele tem 0,1 g adicionado por
+  porção; o texto pequeno da tampa sai ilegível. Trocar por foto real do rótulo.
 - `npm test` tem duas falhas antigas, iguais no `main`: `framboesa-duo` morre por
   memória na nuvem e `movement-link-preview` espera a ordem antiga do build.
 - Shakes: ficha técnica do Framboesa Duo e do Creamy Chocolate; o cadastro do

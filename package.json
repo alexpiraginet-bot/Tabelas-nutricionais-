@@ -32,6 +32,7 @@
     "test:peptideo": "node scripts/test-peptideo.mjs",
     "test:novo": "node scripts/test-novo.mjs",
     "test:seo": "node scripts/check-seo-lojas.mjs",
+    "portfolio:pdf": "node scripts/portfolio-pdf.mjs",
     "cardapio:oficial": "node scripts/cardapio-oficial.mjs"
   },
   "dependencies": {

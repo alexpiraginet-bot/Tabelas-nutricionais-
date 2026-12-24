@@ -1,0 +1,606 @@
+[
+ {
+  "id": "bentole-pistache-cb",
+  "nome": "Pistache & Choco Branco",
+  "sub": "Recheio + cobertura + pistaches inteiros",
+  "descricao": "O campeão da linha: 10g de proteína com apenas 61 kcal. Pasta de pistache selecionada, cobertura de chocolate branco, pistaches inteiros.",
+  "alegacoes": [
+   "FONTE DE PROTEÍNA",
+   "SEM ADIÇÃO DE AÇÚCARES"
+  ],
+  "notaAcucar": "Contém açúcares próprios dos ingredientes. Este não é um alimento baixo ou reduzido em valor energético.",
+  "tamanhos": [
+   {
+    "porcao": 60,
+    "proteina": 10,
+    "kcal": 61,
+    "carboidratos": 10,
+    "acucares": 5.7,
+    "adicionados": 0,
+    "gorduras": 2.4,
+    "saturadas": 0.9,
+    "fibras": 3.7,
+    "sodio": 21
+   },
+   {
+    "porcao": 120,
+    "proteina": 20,
+    "kcal": 122,
+    "carboidratos": 20,
+    "acucares": 11.4,
+    "adicionados": 0,
+    "gorduras": 4.8,
+    "saturadas": 1.8,
+    "fibras": 7.4,
+    "sodio": 42
+   }
+  ],
+  "ingredientes": [
+   "Preparado em pó para picolé",
+   "Água",
+   "Leite em pó desnatado",
+   "Proteína do soro de leite hidrolisada (whey)",
+   "Pasta de pistache",
+   "Pasta sabor leite",
+   "Cobertura sabor chocolate branco zero lactose"
+  ],
+  "contem": [
+   "LEITE",
+   "PISTACHE",
+   "SOJA"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "gluten": true,
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "bentole-choco-dubai",
+  "nome": "Chocolate Dubai",
+  "sub": "Cacau · pistache · kadaif · choco meio amargo",
+  "descricao": "O Dubai em formato mini picolé. Cacau escuro, pistache, chocolate meio amargo e kadaif crocante. 10g de proteína.",
+  "alegacoes": [
+   "FONTE DE PROTEÍNA"
+  ],
+  "notaAcucar": null,
+  "tamanhos": [
+   {
+    "porcao": 55,
+    "proteina": 10,
+    "kcal": 108,
+    "carboidratos": 17,
+    "acucares": 3.6,
+    "adicionados": 0.1,
+    "gorduras": 4.3,
+    "saturadas": 1.7,
+    "fibras": 1.5,
+    "sodio": 33
+   },
+   {
+    "porcao": 110,
+    "proteina": 20,
+    "kcal": 216,
+    "carboidratos": 34,
+    "acucares": 7.2,
+    "adicionados": 0.2,
+    "gorduras": 8.6,
+    "saturadas": 3.4,
+    "fibras": 3,
+    "sodio": 66
+   }
+  ],
+  "ingredientes": [
+   "Preparado em pó para picolé",
+   "Água",
+   "Proteína do soro de leite hidrolisada (whey)",
+   "Leite em pó desnatado",
+   "Cacau em pó",
+   "Creme de pistache",
+   "Cobertura sabor chocolate meio amargo",
+   "Kadaif"
+  ],
+  "contem": [
+   "LEITE",
+   "PISTACHE",
+   "TRIGO",
+   "SOJA"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "gluten": true,
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "bentole-opereta",
+  "nome": "Opereta",
+  "sub": "Choco branco · castanhas",
+  "descricao": "Chocolate branco com castanhas selecionadas. 9,9g de proteína. Elegante, crocante, sofisticado.",
+  "alegacoes": [
+   "FONTE DE PROTEÍNA",
+   "SEM ADIÇÃO DE AÇÚCARES"
+  ],
+  "notaAcucar": "Contém açúcares próprios dos ingredientes. Este não é um alimento baixo ou reduzido em valor energético.",
+  "tamanhos": [
+   {
+    "porcao": 60,
+    "proteina": 9.9,
+    "kcal": 86,
+    "carboidratos": 14,
+    "acucares": 3.5,
+    "adicionados": 0,
+    "gorduras": 3,
+    "saturadas": 1.4,
+    "fibras": 0.2,
+    "sodio": 28
+   },
+   {
+    "porcao": 120,
+    "proteina": 19.8,
+    "kcal": 172,
+    "carboidratos": 28,
+    "acucares": 7,
+    "adicionados": 0,
+    "gorduras": 6,
+    "saturadas": 2.8,
+    "fibras": 0.4,
+    "sodio": 56
+   }
+  ],
+  "ingredientes": [
+   "Preparado em pó para picolé",
+   "Água",
+   "Leite em pó desnatado",
+   "Proteína do soro de leite hidrolisada (whey)",
+   "Pasta sabor leite",
+   "Mix de castanhas e damasco"
+  ],
+  "contem": [
+   "LEITE",
+   "AMÊNDOA",
+   "CASTANHA-DO-PARÁ",
+   "CASTANHA-DE-CAJU",
+   "AVELÃ",
+   "PISTACHE"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "gluten": false,
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "bentole-snickers",
+  "nome": "Snickers",
+  "sub": "Amendoim · doce de leite · choco meio amargo",
+  "descricao": "Picolé inspirado no Snickers. Amendoim real, doce de leite sem adição de açúcar, chocolate meio amargo. 9,6g de proteína.",
+  "alegacoes": [
+   "FONTE DE PROTEÍNA",
+   "SEM ADIÇÃO DE AÇÚCARES"
+  ],
+  "notaAcucar": "Contém açúcares próprios dos ingredientes. Este não é um alimento baixo ou reduzido em valor energético.",
+  "tamanhos": [
+   {
+    "porcao": 55,
+    "proteina": 9.6,
+    "kcal": 95,
+    "carboidratos": 13,
+    "acucares": 3.1,
+    "adicionados": 0,
+    "gorduras": 4.5,
+    "saturadas": 1.7,
+    "fibras": 0.5,
+    "sodio": 52
+   },
+   {
+    "porcao": 110,
+    "proteina": 19.2,
+    "kcal": 190,
+    "carboidratos": 26,
+    "acucares": 6.2,
+    "adicionados": 0,
+    "gorduras": 9,
+    "saturadas": 3.4,
+    "fibras": 1,
+    "sodio": 104
+   }
+  ],
+  "ingredientes": [
+   "Preparado em pó para picolé",
+   "Água",
+   "Leite em pó desnatado",
+   "Proteína do soro de leite hidrolisada (whey)",
+   "Pasta de amendoim",
+   "Doce de leite sem adição de açúcares",
+   "Cobertura sabor chocolate meio amargo"
+  ],
+  "contem": [
+   "LEITE",
+   "AMENDOIM",
+   "SOJA"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "gluten": false,
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "bentole-prestigio",
+  "nome": "Prestígio",
+  "sub": "Coco cremoso · cobertura de chocolate",
+  "descricao": "O clássico Prestígio em mini picolé: coco cremoso com cobertura de chocolate. 8g de proteína, sem adição de açúcares. 91 kcal (55g) · 182 kcal (110g).",
+  "alegacoes": [
+   "FONTE DE PROTEÍNA",
+   "SEM ADIÇÃO DE AÇÚCARES"
+  ],
+  "notaAcucar": "Contém açúcares próprios dos ingredientes. Este não é um alimento baixo ou reduzido em valor energético.",
+  "tamanhos": [
+   {
+    "porcao": 55,
+    "proteina": 8,
+    "kcal": 91,
+    "carboidratos": 13,
+    "acucares": 3.5,
+    "adicionados": 0,
+    "gorduras": 4,
+    "saturadas": 3,
+    "fibras": 1,
+    "sodio": 30
+   },
+   {
+    "porcao": 110,
+    "proteina": 16,
+    "kcal": 182,
+    "carboidratos": 26,
+    "acucares": 7,
+    "adicionados": 0,
+    "gorduras": 8,
+    "saturadas": 6,
+    "fibras": 2,
+    "sodio": 60
+   }
+  ],
+  "ingredientes": [
+   "Preparado em pó para picolé",
+   "Água",
+   "Proteína do soro de leite hidrolisada (whey)",
+   "Leite em pó desnatado",
+   "Leite de coco em pó",
+   "Cobertura sabor chocolate ao leite zero lactose",
+   "Coco ralado"
+  ],
+  "contem": [
+   "LEITE",
+   "SOJA"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "gluten": false,
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "bentole-framboesa-duo",
+  "nome": "Framboesa Duo",
+  "sub": "Framboesa · cobertura zero lactose",
+  "descricao": "87 kcal. Framboesa real, colágeno e cobertura de chocolate zero lactose. O mais frutado da linha.",
+  "alegacoes": [
+   "SEM ADIÇÃO DE AÇÚCARES"
+  ],
+  "notaAcucar": "Contém açúcares próprios dos ingredientes. Este não é um alimento baixo ou reduzido em valor energético.",
+  "tamanhos": [
+   {
+    "porcao": 55,
+    "proteina": 1.2,
+    "kcal": 87,
+    "carboidratos": 8.9,
+    "acucares": 1.4,
+    "adicionados": 0,
+    "gorduras": 0.3,
+    "saturadas": 0.1,
+    "fibras": 7.7,
+    "sodio": 0
+   },
+   {
+    "porcao": 110,
+    "proteina": 2.4,
+    "kcal": 174,
+    "carboidratos": 17.8,
+    "acucares": 2.8,
+    "adicionados": 0,
+    "gorduras": 0.6,
+    "saturadas": 0.2,
+    "fibras": 15.4,
+    "sodio": 9
+   }
+  ],
+  "ingredientes": [
+   "Preparado em pó para picolé",
+   "Água",
+   "Framboesa",
+   "Colágeno Hidrolisado",
+   "Cobertura sabor chocolate branco zero lactose"
+  ],
+  "contem": [
+   "LEITE",
+   "SOJA"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "gluten": false,
+  "lactose": false,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "chocolate-dubai",
+  "nome": "Chocolate Dubai",
+  "sub": "Cacau · pistache · kadaif",
+  "descricao": "A tendência do Dubai em formato gelato. Chocolate meio amargo, creme de pistache e kadaif crocante. 12g de proteína.",
+  "alegacoes": [
+   "ALTO TEOR DE PROTEÍNA"
+  ],
+  "notaAcucar": null,
+  "tamanhos": [
+   {
+    "porcao": 60,
+    "proteina": 12,
+    "kcal": 162,
+    "carboidratos": 27,
+    "acucares": 4.5,
+    "adicionados": 0.1,
+    "gorduras": 6.6,
+    "saturadas": 2.9,
+    "fibras": 2.5,
+    "sodio": 47
+   }
+  ],
+  "ingredientes": [
+   "Preparado em pó para gelato",
+   "Água",
+   "Leite em pó desnatado",
+   "Proteína do soro de leite hidrolisada (whey)",
+   "Cacau em pó",
+   "Creme de pistache",
+   "Cobertura sabor chocolate meio amargo",
+   "Kadaif"
+  ],
+  "contem": [
+   "LEITE",
+   "PISTACHE",
+   "TRIGO",
+   "SOJA"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "gluten": true,
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "pistache",
+  "nome": "Pistache",
+  "sub": "Pasta de pistache italiano",
+  "descricao": "Pasta de pistache selecionada, origem italiana. Cor natural, sabor intenso. 10g de proteína, sem adição de açúcares.",
+  "alegacoes": [
+   "FONTE DE PROTEÍNA",
+   "SEM ADIÇÃO DE AÇÚCARES"
+  ],
+  "notaAcucar": "Contém açúcares próprios dos ingredientes. Este não é um alimento baixo ou reduzido em valor energético.",
+  "tamanhos": [
+   {
+    "porcao": 60,
+    "proteina": 10,
+    "kcal": 130,
+    "carboidratos": 21,
+    "acucares": 4.4,
+    "adicionados": 0,
+    "gorduras": 4.5,
+    "saturadas": 2.1,
+    "fibras": 0,
+    "sodio": 40
+   }
+  ],
+  "ingredientes": [
+   "Preparado em pó para gelato",
+   "Água",
+   "Leite em pó desnatado",
+   "Proteína do soro de leite hidrolisada (whey)",
+   "Pasta de pistache"
+  ],
+  "contem": [
+   "LEITE",
+   "PISTACHE"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "gluten": true,
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "doce-de-leite",
+  "nome": "Doce de Leite",
+  "sub": "Doce de leite · sem adição de açúcar",
+  "descricao": "Doce de leite sem adição de açúcares com whey hidrolisado. O sabor afetivo brasileiro, 11g de proteína.",
+  "alegacoes": [
+   "FONTE DE PROTEÍNA",
+   "SEM ADIÇÃO DE AÇÚCARES"
+  ],
+  "notaAcucar": "Contém açúcares próprios dos ingredientes. Este não é um alimento baixo ou reduzido em valor energético.",
+  "tamanhos": [
+   {
+    "porcao": 60,
+    "proteina": 11,
+    "kcal": 138,
+    "carboidratos": 20,
+    "acucares": 6,
+    "adicionados": 0,
+    "gorduras": 4.4,
+    "saturadas": 2.6,
+    "fibras": 0.2,
+    "sodio": 72
+   }
+  ],
+  "ingredientes": [
+   "Preparado em pó para gelato",
+   "Água",
+   "Leite em pó desnatado",
+   "Proteína do soro de leite hidrolisada (whey)",
+   "Doce de leite sem adição de açúcares"
+  ],
+  "contem": [
+   "LEITE"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "gluten": false,
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ }
+]
