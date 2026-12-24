@@ -9,7 +9,7 @@ import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } fro
 // Motion corta animação autônoma, não gesto do usuário (ver CLAUDE.md).
 import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from "motion/react";
 import { Bike, ArrowLeft, ChevronRight, Search, Leaf, Beaker, Filter, Heart, Scale, X, Sparkles, Target, Printer, Clock, ArrowUpRight } from "lucide-react";
-import { PRODUCTS, SHAKES, AVISO_POLIOL, AVISO_VALIDACAO, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim, fiberClaim, textoGluten, glutenAConfirmar, avisoMarcas } from "./data.js";
+import { PRODUCTS, SHAKES, AVISO_POLIOL, avisoValidacao, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim, fiberClaim, textoGluten, glutenAConfirmar, avisoMarcas } from "./data.js";
 import { Analytics } from "@vercel/analytics/react";
 import { track } from "@vercel/analytics";
 import { tk, T, LOJAS, PEDIR_URL, ENTREGA_ESTADO_URL, distanciaM, DECK_URL, BentoLogo, GelatoSVG, PicoleSVG, ProductArt, MoodChip, Chip, MacroBar, useModal, onImgErr, fotoSabor, frase, IMG_FB, VD, br, orderIngredients } from "./shared.jsx";
@@ -1024,7 +1024,7 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
                 <p style={{margin:0}}>*Percentual de valores diários fornecidos pela porção (dieta de 2.000 kcal, IN 75/2020).</p>
                 <p style={{margin:0}}>Tabela nutricional conforme <strong>RDC 429/2020</strong> e <strong>IN 75/2020</strong>; alegações nutricionais conforme <strong>RDC 54/2012</strong> (ANVISA).</p>
                 {product.hasPolyols&&<p style={{margin:0,color:"#6B3C12"}}>Contém polióis. <strong>{AVISO_POLIOL}</strong> (RDC 727/2022, art. 25)</p>}
-                {product.emValidacao&&<p style={{margin:0}}>{AVISO_VALIDACAO}</p>}
+                {product.emValidacao&&<p style={{margin:0}}>{avisoValidacao(product)}</p>}
                 {avisoMarcas([product])&&<p style={{margin:0}}>{avisoMarcas([product])}</p>}
                 {product.estimated&&!product.emValidacao&&<p style={{margin:0}}>Valores nutricionais <strong>estimados</strong> por analogia de formulação, sujeitos a confirmação por análise laboratorial antes do uso em rótulo.</p>}
               </div>

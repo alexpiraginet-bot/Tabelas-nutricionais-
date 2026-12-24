@@ -9,7 +9,8 @@
 //
 // Só entra sabor com `proteinClaim` nas fichas: a vitrine diz "picolé proteico".
 // Por isso o Framboesa Duo (1,2 g de proteína, sem a alegação) não está aqui;
-// ele segue nas tabelas. Número, porção e alegação vêm de data.js e o preço, do
+// ele segue nas tabelas. O Chocolate Dubai está em validação (data.js) e fica fora
+// até a ficha ser aprovada; aí volta sozinho. Número, porção e alegação vêm de data.js e o preço, do
 // cardápio do pedido. Nada digitado.
 import { PRODUCTS, sugarClaim, proteinClaim } from "../data.js";
 

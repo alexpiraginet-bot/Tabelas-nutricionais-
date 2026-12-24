@@ -128,7 +128,7 @@ caso("lente de restrição: o card e o modelo recebem o mesmo veredito, calculad
   assert.equal(vereditoFoco(saborPorId("pacoca"), "unicornio"), null);
   // Ficha em validação: glúten sem a declaração dos fornecedores não vira "contém" nem "livre".
   for (const p of PRODUCTS.filter((x) => x.emValidacao)) {
-    assert.equal(vereditoFoco(p, "gluten").tom, "confirmar", p.id);
+    assert.equal(vereditoFoco(p, "gluten").tom, p.flags.gluten === true ? "contem" : "confirmar", p.id);
     for (const t of [`O ${p.name} não tem glúten.`, `O ${p.name} é sem adição de açúcares.`, `O ${p.name} serve para celíacos.`]) assert.equal(fraseSegura(t, new Set(), { sabores: [p.id] }), false, t);
   }
   // O gelato e o picolé de Ninho com Nutella têm o mesmo nome; só o picolé leva avelã.

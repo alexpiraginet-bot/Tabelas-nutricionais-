@@ -2,7 +2,7 @@
 // Nome, porção, proteína, calorias e alegação saem do cadastro (data.js), sabor por
 // sabor: "sem adição de açúcares" não vale para a linha toda (o Dubai tem 0,1 g).
 import { ArrowLeft, Download, Printer } from "lucide-react";
-import { AVISO_VALIDACAO, sugarClaim, proteinClaim } from "./data.js";
+import { avisoValidacao, sugarClaim, proteinClaim } from "./data.js";
 import { PICOLES, POTES, POTES_CONDICAO, POTES_NOTA, MARCAS_NOTA } from "./portfolio.js";
 import { br, frase, fotoSabor } from "./shared.jsx";
 import { visualPicole } from "./novo/picoles.js";
@@ -47,7 +47,7 @@ export default function PortfolioPage(){
           <h2 className="c-h2">Picolés Bentôlé</h2>
           <p className="c-lead" style={{marginTop:18}}>Embalagem individual, em dois tamanhos: P e G. Os valores abaixo são do P.</p>
           <div className="c-grade" style={{marginTop:36}}>{PICOLES.map(p=><Produto key={p.id} p={p}/>)}</div>
-          <p className="c-nota" style={{marginTop:32}}>{AVISO_VALIDACAO}</p>
+          {[...new Set(PICOLES.map(avisoValidacao).filter(Boolean))].map(a=><p key={a} className="c-nota" style={{marginTop:32}}>{PICOLES.filter(p=>avisoValidacao(p)===a).map(p=>p.name).join(", ")}. {a}</p>)}
           {MARCAS_NOTA&&<p className="c-nota" style={{marginTop:10}}>{MARCAS_NOTA}</p>}
         </div>
       </section>

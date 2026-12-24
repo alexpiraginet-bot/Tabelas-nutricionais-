@@ -70,6 +70,7 @@
   "situacao": null,
   "emValidacao": false,
   "textoGluten": "Contém glúten",
+  "glutenAConfirmar": false,
   "gluten": true,
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -78,10 +79,8 @@
   "id": "bentole-choco-dubai",
   "nome": "Chocolate Dubai",
   "sub": "Cacau · pistache · kadaif · choco meio amargo",
-  "descricao": "O Dubai em formato mini picolé. Cacau escuro, pistache, chocolate meio amargo e kadaif crocante. 10g de proteína.",
-  "alegacoes": [
-   "FONTE DE PROTEÍNA"
-  ],
+  "descricao": "O Dubai em formato mini picolé: base de chocolate, creme de pistache com kadaif e cobertura meio amargo.",
+  "alegacoes": [],
   "notaAcucar": null,
   "tamanhos": [
    {
@@ -143,9 +142,10 @@
    "AVEIA",
    "SOJA"
   ],
-  "situacao": null,
-  "emValidacao": false,
+  "situacao": "Ficha em validação: a receita deste sabor está em revisão e estes valores podem mudar. Em caso de dúvida, confirme com a equipe.",
+  "emValidacao": true,
   "textoGluten": "Contém glúten",
+  "glutenAConfirmar": false,
   "gluten": true,
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -218,6 +218,7 @@
   "situacao": "Ficha em validação: valores calculados pela receita e pelos rótulos dos fornecedores, ainda sem a conferência do responsável técnico.",
   "emValidacao": true,
   "textoGluten": "Glúten: confirme com a equipe",
+  "glutenAConfirmar": true,
   "gluten": "confirmar",
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -290,6 +291,7 @@
   "situacao": "Ficha em validação: valores calculados pela receita e pelos rótulos dos fornecedores, ainda sem a conferência do responsável técnico.",
   "emValidacao": true,
   "textoGluten": "Glúten: confirme com a equipe",
+  "glutenAConfirmar": true,
   "gluten": "confirmar",
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -361,6 +363,7 @@
   "situacao": "Ficha em validação: valores calculados pela receita e pelos rótulos dos fornecedores, ainda sem a conferência do responsável técnico.",
   "emValidacao": true,
   "textoGluten": "Glúten: confirme com a equipe",
+  "glutenAConfirmar": true,
   "gluten": "confirmar",
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -438,6 +441,7 @@
   "situacao": null,
   "emValidacao": false,
   "textoGluten": "Não contém glúten",
+  "glutenAConfirmar": false,
   "gluten": false,
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -513,6 +517,7 @@
   "situacao": null,
   "emValidacao": false,
   "textoGluten": "Não contém glúten",
+  "glutenAConfirmar": false,
   "gluten": false,
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -587,6 +592,7 @@
   "situacao": "Valores nutricionais estimados, sujeitos a confirmação por análise.",
   "emValidacao": false,
   "textoGluten": "Não contém glúten",
+  "glutenAConfirmar": false,
   "gluten": false,
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -594,12 +600,10 @@
  {
   "id": "bentole-framboesa-duo",
   "nome": "Framboesa Duo",
-  "sub": "Framboesa · cobertura zero lactose",
-  "descricao": "87 kcal. Framboesa real, colágeno e cobertura de chocolate zero lactose. O mais frutado da linha.",
-  "alegacoes": [
-   "SEM ADIÇÃO DE AÇÚCARES"
-  ],
-  "notaAcucar": "Contém açúcares próprios dos ingredientes. Este não é um alimento baixo ou reduzido em valor energético.",
+  "sub": "Framboesa · cobertura branca e escura",
+  "descricao": "Framboesa real com cobertura branca e escura. O mais frutado da linha.",
+  "alegacoes": [],
+  "notaAcucar": null,
   "tamanhos": [
    {
     "porcao": 55,
@@ -655,10 +659,11 @@
    "AVEIA",
    "SOJA"
   ],
-  "situacao": null,
-  "emValidacao": false,
-  "textoGluten": "Não contém glúten",
-  "gluten": false,
+  "situacao": "Ficha em validação: a receita deste sabor está em revisão e estes valores podem mudar. Em caso de dúvida, confirme com a equipe.",
+  "emValidacao": true,
+  "textoGluten": "Glúten: confirme com a equipe",
+  "glutenAConfirmar": true,
+  "gluten": "confirmar",
   "lactose": false,
   "aviso": "Este produto pode ter efeito laxativo."
  }

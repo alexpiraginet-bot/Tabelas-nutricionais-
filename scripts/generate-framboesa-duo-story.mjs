@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 
-import { ALLERGENS, AVISO_POLIOL, PRODUCTS, sugarClaim } from "../src/data.js";
+import { ALLERGENS, AVISO_POLIOL, PRODUCTS, avisoValidacao, glutenAConfirmar, sugarClaim } from "../src/data.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const productId = "bentole-framboesa-duo";
@@ -87,8 +87,10 @@ export async function buildStorySvg(product) {
     <text x="821" y="708" text-anchor="middle" class="sans" font-size="16" font-weight="700" letter-spacing="1.6" fill="#46583A">${escapeXml(claim.label)}</text>` : "";
   const sugarNote = claim?.note ? `
     <text x="94" y="1676" class="sans" font-size="16" fill="#5E6353">${escapeXml(claim.note)}</text>` : "";
+  const validationNote = avisoValidacao(product) ? `
+    <text x="94" y="1676" class="sans strong" font-size="16" fill="#6B5010">Ficha em validação: a receita está em revisão e estes valores podem mudar.</text>` : "";
   const allergenStatement = allergens ? `ALÉRGICOS: CONTÉM ${allergens}. ` : "";
-  const glutenStatement = product.flags.gluten ? "CONTÉM GLÚTEN." : "NÃO CONTÉM GLÚTEN.";
+  const glutenStatement = glutenAConfirmar(product) ? "GLÚTEN: CONFIRME COM A EQUIPE." : product.flags.gluten ? "CONTÉM GLÚTEN." : "NÃO CONTÉM GLÚTEN.";
   const polyolNote = product.hasPolyols ? `
     <text x="94" y="1760" class="sans" font-size="16" fill="#6B5010">Contém polióis. ${escapeXml(AVISO_POLIOL)}</text>` : "";
   const rowMarkup = rows.map(([label, value100, valueServing, daily, indented, highlighted], index) => {
@@ -150,7 +152,7 @@ export async function buildStorySvg(product) {
     ${rowMarkup}
     <rect x="72" y="1600" width="936" height="180" fill="#EFE7D6"/>
     <text x="94" y="1642" class="sans" font-size="16" fill="#5E6353">*Percentual de valores diários fornecidos pela porção (dieta de 2.000 kcal).</text>
-    ${sugarNote}
+    ${sugarNote}${validationNote}
     <text x="94" y="1710" class="sans" font-size="16" fill="#5E6353">${escapeXml(allergenStatement + glutenStatement)}</text>
     <line x1="94" y1="1732" x2="986" y2="1732" stroke="#C9A24A" stroke-width="1" stroke-dasharray="6 6"/>
     ${polyolNote}

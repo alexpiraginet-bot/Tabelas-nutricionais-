@@ -19,7 +19,7 @@ import { ZAP, lojasAgora } from "../src/ia/catalogo.js";
 import { VITRINE, montarVitrine, liquidoDa } from "../src/novo/shakes.js";
 import { PICOLES, montarPicoles, visualPicole, hex, ITEM_MINI } from "../src/novo/picoles.js";
 import { distancia, indice, paradaDo } from "../src/novo/vitrine.js";
-import { SHAKES, proteinClaim, sugarClaim, fiberClaim, textoGluten, avisoMarcas, ALLERGENS } from "../src/data.js";
+import { SHAKES, proteinClaim, sugarClaim, fiberClaim, textoGluten, avisoValidacao, avisoMarcas, ALLERGENS } from "../src/data.js";
 
 let n = 0;
 const caso = (nome, fn) => { fn(); n++; console.log(`  ok  ${nome}`); };
@@ -395,8 +395,10 @@ caso("shakes: vêm logo depois dos picolés, com toda imagem no lugar e texto le
   confereVitrine(VITRINE, "shakes");
 });
 caso("picolés: só entra na vitrine 'proteica' sabor com a alegação na ficha", () => {
-  const v = montarPicoles(COPIA_CARDAPIO);
-  assert.equal(v.length, PICOLES.length);
+  const v = montarPicoles(COPIA_CARDAPIO), produto = (x) => PRODUCTS.find((p) => p.id === `bentole-${x.id}`);
+  // Só falta na abertura quem está em validação; aprovada a ficha, o sabor volta sozinho.
+  assert.deepEqual(PICOLES.filter((x) => !v.some((y) => y.id === x.id)).map((x) => x.id), PICOLES.filter((x) => produto(x).emValidacao).map((x) => x.id));
+  assert.ok(v.length >= 3 && v[0].id === PICOLES[0].id);
   for (const x of v) {
     const p = PRODUCTS.find((q) => q.id === x.produto);
     assert.equal(x.alegacoes[0], proteinClaim(p)); assert.ok(x.alegacoes[0], x.nome);
@@ -406,13 +408,13 @@ caso("picolés: só entra na vitrine 'proteica' sabor com a alegação na ficha"
   assert.equal(proteinClaim(PRODUCTS.find((p) => p.id === "bentole-framboesa-duo")), null);
   assert.ok(!v.some((x) => x.id === "framboesa-duo"));
   // O Dubai tem açúcar adicionado: não pode ganhar a alegação dos outros.
-  assert.equal(v.find((x) => x.id === "choco-dubai").alegacoes.length, 1);
+  assert.equal(sugarClaim(PRODUCTS.find((p) => p.id === "bentole-choco-dubai")), null);
 });
 caso("picolés: preço é o do mini no pedido; sem o item, sai o preço e fica o picolé", () => {
   const mini = COPIA_CARDAPIO.categorias.flatMap((c) => c.itens).find((i) => i.id === ITEM_MINI);
   assert.match(mini.nome, /^BENTÔLÉ P Proteico/);
   assert.ok(montarPicoles(COPIA_CARDAPIO).every((x) => x.centavos === mini.centavos));
-  assert.ok(montarPicoles(null).every((x) => x.centavos === null)); assert.equal(montarPicoles(null).length, PICOLES.length);
+  assert.ok(montarPicoles(null).every((x) => x.centavos === null)); assert.equal(montarPicoles(null).length, montarPicoles(COPIA_CARDAPIO).length);
 });
 caso("picolés: imagens no lugar, texto legível e a mesma cor antes e depois de o JS chegar", () => {
   confereVitrine(PICOLES, "picoles", ["-mini"]);
@@ -540,9 +542,17 @@ caso("sabor em validação: nenhuma alegação, glúten a confirmar e fora do fi
     assert.deepEqual([sugarClaim(p), proteinClaim(p), fiberClaim(p)], [null, null, null], p.id);
     assert.ok(p.estimated && ALLERGENS[p.id].length, p.id);
     // Verdadeiro de propósito: `!p.flags.gluten` é o filtro "sem glúten" do site todo.
-    assert.ok(p.flags.gluten, p.id); assert.match(textoGluten(p), /confirme/);
+    assert.ok(p.flags.gluten, p.id);
+    // Trigo na receita (kadaif do Dubai) não vira "a confirmar": segue "contém".
+    assert.match(textoGluten(p), ALLERGENS[p.id].includes("TRIGO") ? /^Contém glúten$/ : /confirme/, p.id);
+    // Ficha já publicada e em revisão não pode dizer que ninguém conferiu.
+    if (p.emRevisao) assert.match(avisoValidacao(p), /em revisão/); else assert.match(avisoValidacao(p), /sem a conferência/);
+    assert.ok(!p.moods.some((m) => ["proteina", "zerocal", "leve"].includes(m)), p.id);
     assert.doesNotMatch(`${p.sub} ${p.description}`, /prote[íi]na|zero|sem (adi|gl[úu]ten|lactose)|fibra/i, p.id);
   }
+  assert.deepEqual(l.filter((p) => p.emRevisao).map((p) => p.id), ["bentole-choco-dubai", "bentole-framboesa-duo", "bentole-choco-dubai-g", "bentole-framboesa-duo-g"]);
+  // Em revisão, a receita segue por batelada: o G não dobra a quantidade.
+  const qtd = (id) => PRODUCTS.find((p) => p.id === id).ingredients.map((i) => i.qty); assert.deepEqual(qtd("bentole-choco-dubai-g"), qtd("bentole-choco-dubai"));
   // Conta impossível já publicada: o Pistache saiu com 61 kcal, menos que a proteína e a gordura dele somam.
   for (const p of PRODUCTS) assert.ok(p.nutrition.kcal >= p.nutrition.protein * 4 + p.nutrition.fat * 9 - 3, `${p.id}: ${p.nutrition.kcal} kcal não cobre proteína e gordura`);
   assert.match(avisoMarcas(PRODUCTS), /Kinder Bueno, Nutella/); assert.equal(avisoMarcas([{ name: "Coco" }]), null);

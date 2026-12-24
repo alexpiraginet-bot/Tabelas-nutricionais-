@@ -4,7 +4,7 @@
 //
 // Nada é digitado: o PDF antigo tinha a lista escrita à mão e saiu dizendo "sem
 // glúten" de sabor que contém glúten e "sem lactose" de três que contêm.
-import { PRODUCTS, ALLERGENS, PODE_CONTER, AVISO_POLIOL, AVISO_VALIDACAO, sugarClaim, proteinClaim, textoGluten, avisoMarcas } from "./data.js";
+import { PRODUCTS, ALLERGENS, PODE_CONTER, AVISO_POLIOL, avisoValidacao, sugarClaim, proteinClaim, textoGluten, glutenAConfirmar, avisoMarcas } from "./data.js";
 
 const acha = (id) => PRODUCTS.find((p) => p.id === id);
 export const PICOLES = ["pistache-cb", "choco-dubai", "kinder-bueno", "ninho-nutella", "chocolate-belga", "opereta", "snickers", "prestigio", "framboesa-duo"].map((id) => acha(`bentole-${id}`)).filter(Boolean);
@@ -44,8 +44,8 @@ export function fichaPortfolio(p) {
     ingredientes: p.ingredients.map((i) => i.name),
     contem: ALLERGENS[p.id] || [], podeConter: PODE_CONTER,
     // Ficha em validação ou estimada: o parceiro lê isso na página do sabor.
-    situacao: p.emValidacao ? AVISO_VALIDACAO : p.estimated ? "Valores nutricionais estimados, sujeitos a confirmação por análise." : null,
-    emValidacao: !!p.emValidacao, textoGluten: textoGluten(p),
+    situacao: p.emValidacao ? avisoValidacao(p) : p.estimated ? "Valores nutricionais estimados, sujeitos a confirmação por análise." : null,
+    emValidacao: !!p.emValidacao, textoGluten: textoGluten(p), glutenAConfirmar: glutenAConfirmar(p),
     gluten: p.flags.gluten, lactose: p.flags.lactose, aviso: p.hasPolyols ? AVISO_POLIOL : null,
   };
 }

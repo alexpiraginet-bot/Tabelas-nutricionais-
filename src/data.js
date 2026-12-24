@@ -237,13 +237,13 @@ export const PRODUCTS = [
     flags:{gluten:false,lactose:false}, yield:"5.000 mL",
     description:"Banana real com canela do Ceilão e whey hidrolisado. Doçura natural da fruta, sem adição de açúcares. Ótimo pós-treino." },
 
-  { id:"bentole-choco-dubai", name:"Chocolate Dubai", category:"bentole", sub:"Cacau · pistache · kadaif · choco meio amargo", emoji:"✨",
-    moods:["premium","indulgente","proteina"], palette:{base:"#3D2818",mid:"#2A1A0E",deep:"#140A05",swirl:"#A4B96A",hl:"#E4C9A0"}, image:"/sabores/bentole-choco-dubai.jpg",
+  { id:"bentole-choco-dubai", name:"Chocolate Dubai", category:"bentole", sub:"Cacau · pistache · kadaif · choco meio amargo", emoji:"✨", estimated:true, emValidacao:true, emRevisao:true,
+    moods:["premium","indulgente"], palette:{base:"#3D2818",mid:"#2A1A0E",deep:"#140A05",swirl:"#A4B96A",hl:"#E4C9A0"}, image:"/sabores/bentole-choco-dubai.jpg",
     serving:55, portionLabel:"55 g (mini picolé)",
     ingredients:[{name:BASE_NOME,qty:"1.000 g",note:BASE},{name:"Água",qty:"2.500 mL"},{name:"Proteína do soro de leite hidrolisada (whey)",qty:"600 g"},{name:"Leite em pó desnatado",qty:"350 g"},{name:"Cacau em pó",qty:"300 g"},{name:"Creme de pistache",qty:"300 g",note:CREME_PISTACHE},{name:"Cobertura sabor chocolate meio amargo",qty:"150 g",note:COBERTURA_MEIO_AMARGO},{name:"Kadaif",qty:"70 g"}],
     nutrition:{kcal:108,carbs:17,sugars:3.6,addedSugars:0.1,protein:10,fat:4.3,satFat:1.7,transFat:0,fiber:1.5,sodium:33},
     flags:{gluten:true,lactose:true}, yield:"~100 picolés",
-    description:"O Dubai em formato mini picolé. Cacau escuro, pistache, chocolate meio amargo e kadaif crocante. 10g de proteína." },
+    description:"O Dubai em formato mini picolé: base de chocolate, creme de pistache com kadaif e cobertura meio amargo." },
   { id:"bentole-snickers", name:"Snickers", category:"bentole", sub:"Amendoim · doce de leite · choco meio amargo", emoji:"🥜",
     moods:["postreino","proteina","indulgente"], palette:{base:"#A87545",mid:"#7A4F2A",deep:"#3E2511",swirl:"#1A0D05",hl:"#D9A878"}, image:"/sabores/bentole-snickers.jpg",
     serving:55, portionLabel:"55 g (mini picolé)",
@@ -251,13 +251,13 @@ export const PRODUCTS = [
     nutrition:{kcal:95,carbs:13,sugars:3.1,addedSugars:0,protein:9.6,fat:4.5,satFat:1.7,transFat:0,fiber:0.5,sodium:52},
     flags:{gluten:false,lactose:false}, yield:"~100 picolés",
     description:"Picolé inspirado no Snickers. Amendoim real, doce de leite sem adição de açúcar, chocolate meio amargo. 9,6g de proteína." },
-  { id:"bentole-framboesa-duo", name:"Framboesa Duo", category:"bentole", sub:"Framboesa · cobertura zero lactose", emoji:"🫐",
-    moods:["refrescante","leve","zerocal"], palette:{base:"#D85A6E",mid:"#A8334A",deep:"#5C1422",swirl:"#F2E7D0",hl:"#FFB0BE"}, image:"/sabores/bentole-framboesa-duo.jpg",
+  { id:"bentole-framboesa-duo", name:"Framboesa Duo", category:"bentole", sub:"Framboesa · cobertura branca e escura", emoji:"🫐", estimated:true, emValidacao:true, emRevisao:true,
+    moods:["refrescante"], palette:{base:"#D85A6E",mid:"#A8334A",deep:"#5C1422",swirl:"#F2E7D0",hl:"#FFB0BE"}, image:"/sabores/bentole-framboesa-duo.jpg",
     serving:55, portionLabel:"55 g (mini picolé)",
     ingredients:[{name:BASE_NOME,qty:"1.000 g",note:BASE},{name:"Água",qty:"2.500 mL"},{name:"Framboesa",qty:"2.000 g"},{name:"Colágeno Hidrolisado",qty:"80 g"},{name:"Cobertura sabor chocolate branco zero lactose",qty:"45 g",note:COBERTURA_ZERO_LACTOSE}],
     nutrition:{kcal:87,carbs:8.9,sugars:1.4,addedSugars:0,protein:1.2,fat:0.3,satFat:0.1,transFat:0,fiber:7.7,sodium:4.64},
     flags:{gluten:false,lactose:false}, yield:"~100 picolés",
-    description:"87 kcal. Framboesa real, colágeno e cobertura de chocolate zero lactose. O mais frutado da linha." },
+    description:"Framboesa real com cobertura branca e escura. O mais frutado da linha." },
   { id:"bentole-opereta", name:"Opereta", category:"bentole", sub:"Choco branco · castanhas", emoji:"🌰",
     moods:["premium","proteina","comfort"], palette:{base:"#EADCB8",mid:"#C9A878",deep:"#7A5A2E",swirl:"#3E2D14",hl:"#FFF2CE"}, image:"/sabores/bentole-opereta.jpg",
     serving:60, portionLabel:"60 g (mini picolé)",
@@ -287,6 +287,9 @@ export const PRODUCTS = [
   // leite em pó (a TACO só dá o carboidrato). Enquanto `emValidacao` estiver aqui:
   // nenhuma alegação sai (sugarClaim, proteinClaim, fibras) e o glúten fica "a
   // confirmar", porque a ficha da base e a do brigadeiro não o declaram.
+  // `emRevisao` (Chocolate Dubai e Framboesa Duo, 24/12/2026) é o outro caso: a ficha já
+  // foi publicada, mas a receita mudou e não bate mais com ela. Vale tudo de
+  // `emValidacao`, com outro aviso, e a receita continua por batelada.
   { id:"bentole-chocolate-belga", name:"Chocolate Belga", category:"bentole", sub:"Recheio de brigadeiro · cobertura ao leite", emoji:"🍫", estimated:true, emValidacao:true,
     moods:["indulgente","comfort"], palette:{base:"#5A3A28",mid:"#3E2618",deep:"#1E110A",swirl:"#8A5A3C",hl:"#E9D3B8"}, image:"/sabores/bentole-chocolate-belga.jpg",
     serving:55, portionLabel:"55 g (mini picolé)",
@@ -313,6 +316,7 @@ export const PRODUCTS = [
 // Advertência de polióis (maltitol/sorbitol da Base FRUTA 300 ZERO — 65 g/100 g na base).
 // Texto oficial da RDC 727/2022, art. 25 (exibido em negrito no rótulo).
 export const AVISO_POLIOL = "Este produto pode ter efeito laxativo.";
+const receitaPorUnidade = (p) => !!p.emValidacao && !p.emRevisao;
 // Bentôlé G: os mesmos picolés no tamanho G — porção e macros EXATAMENTE 2× o
 // mini (mesma receita/batelada; rende metade das unidades). Gerados a partir dos
 // minis para nunca divergirem; lupa frontal não muda (valores por 100 g são iguais).
@@ -324,10 +328,10 @@ const BENTOLE_G = PRODUCTS.filter(p => p.category === "bentole").map(p => ({
   portionLabel: (p.serving * 2) + " g (picolé G)",
   // Receita por batelada é a mesma nos dois tamanhos; a do sabor em validação é por
   // unidade, então dobra.
-  ingredients: p.ingredients.map(i => ({ ...i, ...(p.emValidacao ? { qty: String(Math.round(parseFloat(i.qty.replace(",", ".")) * 20) / 10).replace(".", ",") + " g" } : {}) })),
+  ingredients: p.ingredients.map(i => ({ ...i, ...(receitaPorUnidade(p) ? { qty: String(Math.round(parseFloat(i.qty.replace(",", ".")) * 20) / 10).replace(".", ",") + " g" } : {}) })),
   nutrition: Object.fromEntries(Object.entries(p.nutrition).map(([k, v]) => [k, Math.round(v * 2 * 100) / 100])),
   flags: { ...p.flags },
-  yield: p.emValidacao ? p.yield : "~50 picolés G",
+  yield: receitaPorUnidade(p) ? p.yield : "~50 picolés G",
   description: p.description + " Versão G: o dobro do mini.",
 }));
 PRODUCTS.push(...BENTOLE_G);
@@ -396,16 +400,19 @@ for (const p of PRODUCTS) {
   // Sem a declaração de todos os fornecedores não se diz "contém" nem "não contém".
   // O valor é verdadeiro de propósito: todo filtro "sem glúten" (!p.flags.gluten)
   // deixa o sabor de fora, e tela que esqueça o caso erra para o lado seguro.
-  if (p.emValidacao) p.flags.gluten = GLUTEN_A_CONFIRMAR;
+  // Glúten já declarado (o kadaif do Dubai é trigo) continua "contém".
+  if (p.emValidacao && !p.flags.gluten) p.flags.gluten = GLUTEN_A_CONFIRMAR;
 }
 export const glutenAConfirmar = (p) => p.flags.gluten === GLUTEN_A_CONFIRMAR;
 export const textoGluten = (p) => glutenAConfirmar(p) ? "Glúten: confirme com a equipe" : p.flags.gluten ? "Contém glúten" : "Não contém glúten";
 export const AVISO_VALIDACAO = "Ficha em validação: valores calculados pela receita e pelos rótulos dos fornecedores, ainda sem a conferência do responsável técnico.";
+export const AVISO_REVISAO = "Ficha em validação: a receita deste sabor está em revisão e estes valores podem mudar. Em caso de dúvida, confirme com a equipe.";
+export const avisoValidacao = (p) => !p.emValidacao ? null : p.emRevisao ? AVISO_REVISAO : AVISO_VALIDACAO;
 
 // BASE dos picolés foi reformulada (sem maltitol/sorbitol). Substitui o 1º ingrediente
 // (a base) dos Bentôlé pela Base Funcional ZERO, mantendo a quantidade da receita.
 // Os sabores em validação já trazem a base da própria ficha (a vegana, com maltitol).
-for (const p of PRODUCTS) if (p.category === "bentole" && !p.emValidacao) {
+for (const p of PRODUCTS) if (p.category === "bentole" && !receitaPorUnidade(p)) {
   p.ingredients[0] = { name: BASE_PICOLE_NOME, qty: p.ingredients[0].qty, note: BASE_PICOLE };
 }
 
