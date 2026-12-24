@@ -1,0 +1,26 @@
+/* A marca do site: o único CSS que muda de um projeto para outro.
+   Troque TUDO daqui pelos dados reais da marca (cor medida da arte, fonte do
+   manual). Não herde a paleta nem a fonte de outro site só porque já está aqui. */
+:root {
+  /* Fontes. `--titulo` é a que aparece na palavra gigante: precisa de peso e desenho
+     próprios. `--texto` precisa ler bem a 16px. */
+  --titulo: Georgia, "Times New Roman", serif;
+  --texto: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --titulo-peso: 400;        /* títulos: leve e apertado */
+  --titulo-aperto: -.035em;
+  --palavra-peso: 600;       /* a palavra gigante atrás do produto */
+
+  /* Base: papel e tinta da marca. */
+  --papel: rgb(250 248 243);
+  --tinta: rgb(30 32 28);
+  --raio: 28px;
+}
+
+/* Campos de cor: um por produto, categoria ou assunto. Contraste tinta/fundo de 7:1
+   ou mais (scripts/paleta.mjs calcula a tinta; scripts/conferir.cjs cobra).
+   Use com a classe `campo`: <section class="campo is-a">. */
+.is-papel { --vv-fundo: rgb(250 248 243); --vv-tinta: rgb(30 32 28); }
+.is-tinta { --vv-fundo: rgb(38 44 34); --vv-tinta: rgb(246 242 230); }
+.is-a { --vv-fundo: rgb(206 216 156); --vv-tinta: rgb(35 43 18); }
+.is-b { --vv-fundo: rgb(243 193 205); --vv-tinta: rgb(66 14 32); }
+.is-c { --vv-fundo: rgb(190 213 221); --vv-tinta: rgb(24 36 46); }
