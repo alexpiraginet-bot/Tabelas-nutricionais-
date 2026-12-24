@@ -14,6 +14,7 @@ import { RESERVAS, ITENS_RESERVA, precoReserva, dataMinima, temAlcool, podeReser
 import { LOJAS, datasEspeciais } from "../src/lojas.js";
 import { hojeSP, dataOk, convidadosOk, formatosPara, formatoSugerido, estimativa, contatoOk, leadEvento, mensagemEvento, linkWhatsEvento, EV_MAX_TELA, EV_CONVIDADOS_INICIAL } from "../src/novo/evento-passos.js";
 import { WELLPRO } from "../src/novo/wellpro.js";
+import { NATAL, natalNoPedido } from "../src/novo/natal.js";
 import { EV_PRECO_PESSOA, EV_MIN, calcEvento } from "../src/eventos-regras.js";
 import { ZAP, lojasAgora } from "../src/ia/catalogo.js";
 import { VITRINE, montarVitrine, liquidoDa } from "../src/novo/shakes.js";
@@ -325,6 +326,19 @@ caso("wellpro: 7 check-ins; link do app só existe se for https de verdade", () 
   assert.equal(WELLPRO.checkins, 7);
   assert.ok(WELLPRO.url === null || /^https:\/\/[^\s]+$/.test(WELLPRO.url));
 });
+/* ---------- sabor de Natal do Bistrô ---------- */
+caso("natal: só aparece com o sabor no pedido online, com o preço de lá e o aviso de glúten", () => {
+  const com = (sabores, id = ITEM_MINI) => ({ categorias: [{ itens: [{ id, nome: "Bistrô", centavos: 1590, sabores }] }] });
+  assert.equal(natalNoPedido(null), null);
+  assert.equal(natalNoPedido(com(["Pistache"])), null, "sabor desligado no totem não fica na página");
+  assert.equal(natalNoPedido(com([NATAL.sabor], "outro-item")), null);
+  assert.equal(natalNoPedido(com(["Pistache", NATAL.sabor])).centavos, 1590);
+  assert.match(NATAL.gluten, /pode conter glúten/i);
+  assert.ok(fs.existsSync(new URL(`../public${NATAL.foto}`, import.meta.url)));
+  const tela = fs.readFileSync(new URL("../src/novo/Natal.jsx", import.meta.url), "utf8");
+  assert.ok(tela.includes("{n.gluten}") && tela.includes("reais(n.centavos)"), "a tela perdeu o aviso ou digitou o preço");
+  assert.ok(!/sem gl[uú]ten|a[cç][uú]car|prote[ií]n|kcal/i.test(tela + JSON.stringify(NATAL)), "sem ficha técnica não há alegação");
+});
 /* ---------- shakes ---------- */
 const COPIA_CARDAPIO = JSON.parse(fs.readFileSync(new URL("../src/novo/cardapio-oficial.json", import.meta.url), "utf8"));
 const base = (name, price, extra = {}) => ({ name, price: String(price), order: 0, show_in: tudo, ...extra });
@@ -427,7 +441,7 @@ caso("picolés: imagens no lugar, texto legível e a mesma cor antes e depois de
 });
 
 caso("telas novas não trazem o item que saiu do site nem citam IA", () => {
-  for (const f of ["picoles.js", "Hero.jsx", "vitrine.js", "VitrineCamadas.jsx", "shakes.js", "Shakes.jsx", "reservas.js", "Reservas.jsx", "evento-passos.js", "Evento.jsx", "wellpro.js", "WellPro.jsx"]) {
+  for (const f of ["picoles.js", "Hero.jsx", "vitrine.js", "VitrineCamadas.jsx", "shakes.js", "Shakes.jsx", "reservas.js", "Reservas.jsx", "evento-passos.js", "Evento.jsx", "wellpro.js", "WellPro.jsx", "natal.js", "Natal.jsx"]) {
     const t = fs.readFileSync(new URL(`../src/novo/${f}`, import.meta.url), "utf8");
     assert.ok(!/magn[eé]sio|inositol|relief/i.test(t), f);
     // "IA" só em maiúsculas: o caminho de import "../ia/catalogo.js" não é menção.

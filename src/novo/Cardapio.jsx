@@ -19,6 +19,7 @@ import { PEDIR_URL } from "../ia/catalogo.js";
 import { ENTREGA_ESTADO_URL, tk, useModal, usePrendeFoco } from "../shared.jsx";
 import { fotoOficial } from "../../lib/cardapio-oficial.js";
 import { pedidoAgora, linhaLoja } from "./pedido-agora.js";
+import { NATAL, temNatal } from "./natal.js";
 import COPIA from "./cardapio-oficial.json";
 
 const REAIS = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -157,6 +158,7 @@ export default function Cardapio({ aoFechar }) {
                       <b>{caixa(it.nome)}</b>
                       {it.info && <p>{it.info}</p>}
                       {it.sabores && <Sabores lista={it.sabores} />}
+                      {temNatal(it) && <p>{NATAL.sabor}: edição limitada de Natal. {NATAL.gluten}.</p>}
                     </div>
                     <div className="n-menu-preco">
                       {it.aPartir && <small>a partir de</small>}

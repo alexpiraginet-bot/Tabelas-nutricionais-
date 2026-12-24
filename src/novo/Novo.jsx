@@ -36,6 +36,7 @@ import WellPro from "./WellPro.jsx";
 import Hero from "./Hero.jsx";
 import { visualPicole } from "./picoles.js";
 import Shakes from "./Shakes.jsx";
+import Natal from "./Natal.jsx";
 import { RESERVAS } from "./reservas.js";
 import { WELLPRO } from "./wellpro.js";
 import { EV_CONVIDADOS_INICIAL } from "./evento-passos.js";
@@ -70,8 +71,9 @@ const fotoAlta = (p) => { const k = FOTO_ALTA[p.id.replace(/-g$/, "")]; return k
    dono em 03/12/2026. Reservas vem logo depois dos atalhos porque é a venda da
    estação; cada um some com o `ativa: false` do próprio arquivo. A abertura são
    os picolés proteicos (Hero.jsx) e os shakes vêm logo depois deles: também é
-   decisão do dono (23/12/2026). */
-const ORDEM_PAGINA = ["shakes", "atalhos", "reservas", "sabores", "lojas", "wellpro", "fabrica"]
+   decisão do dono (23/12/2026). "natal" é o sabor de edição limitada
+   (24/12/2026): some sozinho quando sai do pedido online. */
+const ORDEM_PAGINA = ["shakes", "natal", "atalhos", "reservas", "sabores", "lojas", "wellpro", "fabrica"]
   .filter((id) => (id !== "reservas" || RESERVAS.ativa) && (id !== "wellpro" || WELLPRO.ativa));
 const ORDEM_ATALHOS = ["cardapio", "pedir", "tabelas", "eventos", "bytes", "parceria", "studio"];
 const GELATOS = PRODUCTS.filter((p) => p.category === "gelato");
@@ -692,6 +694,7 @@ export default function Novo({ prototipo = false }) {
     sabores: <Explorador key="sabores" aoAbrir={setFicha} />,
     fabrica: <Fabrica key="fabrica" idLinha={linha} aoTrocarLinha={setLinha} aoSintetizar={aoSintetizar} aoProteina={aoProteina} />,
     shakes: <Shakes key="shakes" />,
+    natal: <Natal key="natal" />,
     lojas: <Lojas key="lojas" />,
     reservas: <Reservas key="reservas" />,
     wellpro: <WellPro key="wellpro" />,
