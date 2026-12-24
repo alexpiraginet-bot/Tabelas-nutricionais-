@@ -1384,7 +1384,7 @@ export default function App(){
       const next=[...prev,id];
       try{localStorage.setItem("bento:badges",JSON.stringify(next));}catch{}
       tk("Conquista · "+b.title);
-      setToastBadge(b); setTimeout(()=>setToastBadge(null),3800);
+      setToastBadge(b);
       return next;
     });
   },[]);
@@ -1410,7 +1410,7 @@ export default function App(){
     try{
       if(localStorage.getItem("bento:clube:hello"))return;
       localStorage.setItem("bento:clube:hello","1");
-      const t=setTimeout(()=>{setToastBadge({icon:Sparkles,kicker:"Clube Bentô",title:"Primeira missão: descubra seu sabor ideal"});setTimeout(()=>setToastBadge(null),5200);},1800);
+      const t=setTimeout(()=>{setToastBadge({icon:Sparkles,kicker:"Clube Bentô",title:"Primeira missão: descubra seu sabor ideal",ms:5200});},1800);
       return()=>clearTimeout(t);
     }catch{/* */}
   },[fluxo]);
@@ -1420,6 +1420,12 @@ export default function App(){
   const siteCfg=useSiteConfig();
   useVisual(siteCfg);
   const overlayAberto=showQuiz||showCmp||showFavs||showClube||showPote||showPitch||showCardapio||showParceria||showRevenda||showFaq||showCulpa||showGLP1||showEventos||!!ia;
+  // O aviso espera a folha fechar: por cima dela, cobria o botão de fechar.
+  useEffect(()=>{
+    if(!toastBadge||overlayAberto) return;
+    const t=setTimeout(()=>setToastBadge(null),toastBadge.ms||3800);
+    return()=>clearTimeout(t);
+  },[toastBadge,overlayAberto]);
   const goHome=useCallback(()=>{setView("home");setCat(null);setProd(null);},[]);
   // Fechou o que o link abriu e não sobrou tela: volta para a home nova.
   const vazio=fluxo&&view==="home"&&!overlayAberto;
@@ -1516,12 +1522,12 @@ export default function App(){
           <p>© {new Date().getFullYear()} ABB Gelateria Ltda, Bentô Gelatos, CNPJ 61.590.463/0001-45. Todos os direitos reservados. Conteúdo, layout e marca protegidos (Leis 9.610/98 e 9.279/96); cópia ou reprodução proibida.</p>
         </div>
       </footer>}
-      {toastBadge&&(()=>{const TI=toastBadge.icon;return(
-        <div className="rise no-print" role="status" data-flutuante="" style={{position:"fixed",top:74,left:"50%",transform:"translateX(-50%)",zIndex:400,display:"flex",alignItems:"center",gap:10,background:T.ink,color:T.bg,border:"1px solid #C9A24A",borderRadius:999,padding:"10px 18px",boxShadow:"0 18px 40px -18px rgba(0,0,0,.5)",maxWidth:"calc(100vw - 30px)"}}>
-          {TI?<TI size={16} style={{color:"#C9A24A",flexShrink:0}}/>:null}
-          <div style={{textAlign:"left",minWidth:0}}>
-            <div className="fm" style={{fontSize:13,color:"#C9A24A"}}>{toastBadge.kicker||"Conquista desbloqueada"}</div>
-            <div className="fb" style={{fontSize:14,fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{toastBadge.title}</div>
+      {toastBadge&&!overlayAberto&&(()=>{const TI=toastBadge.icon;return(
+        <div className="rise no-print n-cor is-verde" role="status" data-flutuante="" style={{position:"fixed",top:74,left:"50%",transform:"translateX(-50%)",zIndex:400,display:"flex",alignItems:"center",gap:12,borderRadius:999,padding:"10px 20px",maxWidth:"calc(100vw - 30px)"}}>
+          {TI?<TI size={18} style={{flexShrink:0}}/>:null}
+          <div className="fb" style={{textAlign:"left",minWidth:0}}>
+            <div style={{fontSize:13,color:"var(--vt-suave)"}}>{toastBadge.kicker||"Conquista desbloqueada"}</div>
+            <div style={{fontSize:15,fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{toastBadge.title}</div>
           </div>
         </div>
       );})()}
