@@ -49,6 +49,15 @@ export const PICOLES = [
   },
 ];
 
+/* Cor e recorte de qualquer Bentôlé, mini ou G (é o mesmo picolé, maior). O
+   Framboesa Duo não está na vitrine proteica, mas tem cor e recorte para os cards. */
+const FORA_DA_VITRINE = [{ id: "framboesa-duo", fundo: [243, 193, 205], tinta: [66, 14, 32] }];
+export function visualPicole(idProduto) {
+  const id = String(idProduto).replace(/^bentole-/, "").replace(/-g$/, "");
+  const v = String(idProduto).startsWith("bentole-") && [...PICOLES, ...FORA_DA_VITRINE].find((x) => x.id === id);
+  return v ? { foto: imagem(`${id}-cartao`), estilo: { "--vt-fundo": `rgb(${v.fundo.join(" ")})`, "--vt-tinta": `rgb(${v.tinta.join(" ")})` } } : null;
+}
+
 export const imagem = (nome) => `/novo/picoles/${nome}.webp`;
 export const hex = (c) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
 

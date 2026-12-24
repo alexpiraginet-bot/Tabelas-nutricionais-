@@ -17,7 +17,7 @@ import { WELLPRO } from "../src/novo/wellpro.js";
 import { EV_PRECO_PESSOA, EV_MIN, calcEvento } from "../src/eventos-regras.js";
 import { ZAP } from "../src/ia/catalogo.js";
 import { VITRINE, montarVitrine, liquidoDa } from "../src/novo/shakes.js";
-import { PICOLES, montarPicoles, hex, ITEM_MINI } from "../src/novo/picoles.js";
+import { PICOLES, montarPicoles, visualPicole, hex, ITEM_MINI } from "../src/novo/picoles.js";
 import { distancia, indice, paradaDo } from "../src/novo/vitrine.js";
 import { SHAKES, proteinClaim, sugarClaim } from "../src/data.js";
 
@@ -480,6 +480,30 @@ caso("rota: telas internas de exemplo só na entrada de protótipo", () => {
   assert.ok(novo.includes('prototipo && new URLSearchParams(window.location.search).has("painel")'));
   assert.ok(fs.readFileSync(`${SRC}/novo/main.jsx`, "utf8").includes("<Novo prototipo />"));
   assert.ok(/<Novo \/>/.test(fs.readFileSync(`${SRC}/novo/Home.jsx`, "utf8")));
+});
+
+/* ---------- campos de cor: a paleta única do site novo ---------- */
+caso("campos de cor: tinta com 7:1 ou mais sobre o fundo, e o texto secundário com 4,5:1", () => {
+  const css = fs.readFileSync(new URL("../src/novo/novo.css", import.meta.url), "utf8");
+  const campos = [...css.matchAll(/^\.is-(\w+) \{ --vt-fundo: rgb\((\d+) (\d+) (\d+)\); --vt-tinta: rgb\((\d+) (\d+) (\d+)\); \}/gm)];
+  assert.deepEqual(campos.map((m) => m[1]).sort(), ["aperol", "ambar", "cacau", "ceu", "papel", "pist", "rosa", "verde"].sort());
+  const razao = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  for (const [, nome, ...c] of campos) {
+    const n6 = c.map(Number), fundo = n6.slice(0, 3), tinta = n6.slice(3), suave = tinta.map((v, k) => v * .82 + fundo[k] * .18);
+    assert.ok(razao(tinta, fundo) >= 7, `is-${nome}: ${razao(tinta, fundo).toFixed(2)}`);
+    assert.ok(razao(suave, fundo) >= 4.5, `is-${nome} (texto secundário): ${razao(suave, fundo).toFixed(2)}`);
+  }
+});
+caso("todo Bentôlé tem o recorte do cartão e o campo de cor do sabor; gelato não tem", () => {
+  const picoles = PRODUCTS.filter((p) => p.id.startsWith("bentole-"));
+  assert.ok(picoles.length >= 12);
+  for (const p of picoles) {
+    const v = visualPicole(p.id);
+    assert.ok(v, `${p.id} sem visual`);
+    assert.ok(fs.existsSync(new URL(`../public${v.foto}`, import.meta.url)), v.foto);
+    assert.match(v.estilo["--vt-fundo"], /^rgb\(\d+ \d+ \d+\)$/);
+  }
+  for (const p of PRODUCTS.filter((x) => x.category === "gelato")) assert.equal(visualPicole(p.id), null);
 });
 
 console.log(`\nSite novo: ${n} casos passaram.`);

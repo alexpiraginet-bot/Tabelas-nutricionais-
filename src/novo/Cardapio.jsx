@@ -27,6 +27,10 @@ const QUANDO = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo",
 const FOTO_DA_COPIA = new Map(COPIA.categorias.flatMap((c) => c.itens.map((i) => [i.id, i.foto])));
 const semMovimento = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
 
+/* O cadastro do totem mistura CAIXA ALTA e normal ("SHAKES PROTEICOS", "BENTÔLÉ
+MEGA"). Só a caixa muda na tela: palavra de 4 letras ou mais toda em maiúsculas. */
+const caixa = (t) => t.replace(/\p{Lu}{4,}/gu, (p) => p[0] + p.slice(1).toLowerCase());
+
 /* Resposta de /api/cardapio só vale se tiver a forma certa; senão fica a cópia. */
 function valido(d) {
   return !!d && d.ok === true && Array.isArray(d.categorias) && d.categorias.length > 0
@@ -74,10 +78,10 @@ function Foto({ item }) {
    com mais de quatro, a linha abre e fecha no toque. */
 function Sabores({ lista }) {
   const [aberto, setAberto] = useState(false);
-  if (lista.length <= 4) return <p className="n-menu-sabores"><span>Sabores</span> {lista.join(" · ")}</p>;
+  if (lista.length <= 4) return <p className="n-menu-sabores"><span>Sabores</span> {lista.join(", ")}</p>;
   return (
     <button type="button" className="n-menu-sabores" aria-expanded={aberto} onClick={() => setAberto((v) => !v)}>
-      <span>{lista.length} sabores</span> {aberto ? lista.join(" · ") : `${lista.slice(0, 3).join(" · ")} `}<em>{aberto ? " mostrar menos" : `e mais ${lista.length - 3}`}</em>
+      <span>{lista.length} sabores</span> {aberto ? lista.join(", ") : `${lista.slice(0, 3).join(", ")} `}<em>{aberto ? " mostrar menos" : `e mais ${lista.length - 3}`}</em>
     </button>
   );
 }
@@ -118,6 +122,7 @@ export default function Cardapio({ aoFechar }) {
   return (
     <div className="n-fundo n-fundo-meio" onClick={(e) => { if (e.target === e.currentTarget) aoFechar(); }}>
       <div ref={ref} className="n-menu" role="dialog" aria-modal="true" aria-label="Cardápio" tabIndex={-1}>
+        <div className="n-cor is-rosa">
         <header className="n-menu-topo">
           <div>
             <h2>Cardápio</h2>
@@ -128,9 +133,10 @@ export default function Cardapio({ aoFechar }) {
 
         <nav className="n-menu-cats" aria-label="Categorias do cardápio">
           {dados.categorias.map((c) => (
-            <button key={c.id} type="button" className={ativa === c.id ? "is-ativa" : ""} aria-current={ativa === c.id ? "true" : undefined} onClick={() => irCategoria(c.id)}>{c.curto || c.nome}</button>
+            <button key={c.id} type="button" className={ativa === c.id ? "is-ativa" : ""} aria-current={ativa === c.id ? "true" : undefined} onClick={() => irCategoria(c.id)}>{caixa(c.curto || c.nome)}</button>
           ))}
         </nav>
+        </div>
 
         <div ref={corpo} className="n-menu-corpo">
           {pedido && (
@@ -142,17 +148,17 @@ export default function Cardapio({ aoFechar }) {
 
           {dados.categorias.map((c) => (
             <section key={c.id} data-cat={c.id} className="n-menu-secao" aria-labelledby={`n-menu-${c.id}`}>
-              <h3 id={`n-menu-${c.id}`}>{c.nome}<span className="n-mono">{String(c.itens.length).padStart(2, "0")}</span></h3>
+              <h3 id={`n-menu-${c.id}`}>{caixa(c.nome)}<span>{c.itens.length} {c.itens.length === 1 ? "item" : "itens"}</span></h3>
               <ul>
                 {c.itens.map((it) => (
                   <li key={it.id} className="n-menu-item">
                     <Foto item={it} />
                     <div className="n-menu-txt">
-                      <b>{it.nome}</b>
+                      <b>{caixa(it.nome)}</b>
                       {it.info && <p>{it.info}</p>}
                       {it.sabores && <Sabores lista={it.sabores} />}
                     </div>
-                    <div className="n-menu-preco n-mono">
+                    <div className="n-menu-preco">
                       {it.aPartir && <small>a partir de</small>}
                       {it.centavosDe && <s>{reais(it.centavosDe)}</s>}
                       <b>{reais(it.centavos)}</b>
@@ -171,7 +177,7 @@ export default function Cardapio({ aoFechar }) {
 
         <footer className="n-menu-pe">
           <p><b>{titulo}</b>{pedido && !pedido.aberto && pedido.lojas.some((l) => l.abre) && <span>{linhaLoja(pedido.lojas.find((l) => l.abre))}</span>}</p>
-          <a className="n-btn n-btn-ouro n-btn-seta" href={PEDIR_URL} onClick={() => tk("Novo · Cardápio · Pedir")}>
+          <a className="n-btn n-btn-escuro n-btn-seta" href={PEDIR_URL} onClick={() => tk("Novo · Cardápio · Pedir")}>
             <span className="n-btn-dentro">{rotulo} <i className="n-seta" aria-hidden="true"><ArrowUpRight size={16} /></i></span>
           </a>
         </footer>

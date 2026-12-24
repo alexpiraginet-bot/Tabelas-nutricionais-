@@ -34,13 +34,12 @@ export default function Reservas() {
   };
 
   return (
-    <section id="reservas" className="n-reservas" aria-labelledby="n-res-t">
+    <section id="reservas" className="n-reservas n-cor is-aperol" aria-labelledby="n-res-t">
      <div className="n-secao">
       <div className="n-cabeca">
-        <p className="n-sobre">Fim de ano · sob encomenda</p>
-        <h2 id="n-res-t" className="n-h2">Pré-reservas de <em>fim de ano</em></h2>
+        <h2 id="n-res-t" className="n-h2">Pré-reservas de fim de ano</h2>
         <p className="n-res-intro">Tortas semifreddo e kits de Aperol feitos sob encomenda, com {RESERVAS.preparoTexto} de preparo. Você escolhe a loja e a data de retirada.</p>
-        {!RESERVAS.confirmado && <p className="n-res-previa n-mono">Prévia · valores e itens aguardando confirmação</p>}
+        {!RESERVAS.confirmado && <p className="n-res-previa">Prévia: valores e itens aguardando confirmação</p>}
       </div>
 
       <div className="n-res-corpo">
@@ -53,9 +52,9 @@ export default function Reservas() {
                 <span className="n-res-txt">
                   <b>{i.nome}</b>
                   <span>{i.variante}</span>
-                  {i.alcool && <small>Contém bebida alcoólica · venda só para maiores de 18 anos</small>}
+                  {i.alcool && <small>Contém bebida alcoólica. Venda só para maiores de 18 anos.</small>}
                 </span>
-                <span className="n-res-preco n-mono">{precoReserva(i)}</span>
+                <span className="n-res-preco">{precoReserva(i)}</span>
               </>
             );
             return (
@@ -91,7 +90,7 @@ export default function Reservas() {
               )}
             </>
           )}
-          <a className="n-btn n-btn-ouro n-btn-seta" href={noPedido || estado.ok ? linkReserva({ itens, loja, data }) : "#reservas"} target={noPedido || estado.ok ? "_blank" : undefined} rel="noreferrer" onClick={reservar}>
+          <a className="n-btn n-btn-tinta n-btn-seta" href={noPedido || estado.ok ? linkReserva({ itens, loja, data }) : "#reservas"} target={noPedido || estado.ok ? "_blank" : undefined} rel="noreferrer" onClick={reservar}>
             <span className="n-btn-dentro">{noPedido ? "Reservar e pagar" : "Reservar pelo WhatsApp"} <i className="n-seta" aria-hidden="true"><ArrowUpRight size={16} /></i></span>
           </a>
           <p className="n-res-nota" role="status">{!noPedido && tentou && !estado.ok ? estado.motivo : noPedido ? "Pagamento e data de retirada no pedido online." : "Loja e data são opcionais aqui: a equipe confirma tudo com você."}</p>
