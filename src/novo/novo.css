@@ -657,6 +657,14 @@ button.n-res-item:hover .n-res-marca:empty { background: var(--vt-veu); }
 .n-wp-trilha img { --c: clamp(0, var(--cartela, 1) * 9 - var(--k), 1); position: absolute; left: 50%; top: 18%; height: 76%; width: auto; max-width: none; opacity: calc(.12 + .88 * var(--c)); transform: translateX(-50%) rotate(12deg) scale(calc(1.3 - .3 * var(--c))); }
 .n-wp-trilha .n-wp-vale { display: grid; place-items: center; color: var(--vt-fundo); background: var(--vt-tinta); font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2.8vw, 38px); letter-spacing: -.03em; }
 
+/* ---------- sabor de Natal do Bistrô (some quando sai do pedido online) ---------- */
+.n-nat-caixa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 6vw, 96px); }
+.n-nat-caixa > img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 32px; }
+.n-nat-txt { display: grid; gap: 22px; justify-items: start; }
+.n-nat-txt .n-h2 { font-size: clamp(36px, 4.6vw, 68px); }
+.n-nat-preco { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 16px; }
+.n-nat-preco b { font-size: 30px; font-weight: 600; }
+
 /* ====================== RESPONSIVO ====================== */
 @media (max-width: 1099px) {
   .n-tile-cardapio, .n-tile-pedir, .n-tile-tabela, .n-tile-evento { grid-column: span 12; }
@@ -666,7 +674,7 @@ button.n-res-item:hover .n-res-marca:empty { background: var(--vt-veu); }
 }
 @media (max-width: 980px) {
   .n-nav-links { display: none; }
-  .n-res-corpo, .n-wp-caixa, .n-fabrica-lab, .n-lojas, .n-receita { grid-template-columns: minmax(0, 1fr); }
+  .n-res-corpo, .n-wp-caixa, .n-nat-caixa, .n-fabrica-lab, .n-lojas, .n-receita { grid-template-columns: minmax(0, 1fr); }
   .n-res-acao, .n-loja-foto, .n-receita-foto { position: static; }
   .n-loja-foto { height: auto; min-height: 0; max-height: none; aspect-ratio: 5 / 4; }
   .n-receita-foto { grid-template-columns: 132px minmax(0, 1fr); align-items: end; }
