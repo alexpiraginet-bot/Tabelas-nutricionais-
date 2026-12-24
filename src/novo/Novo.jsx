@@ -21,7 +21,7 @@ import {
   PartyPopper, ShoppingBag, MessageCircle, CupSoda, CornerDownLeft, FlaskConical, LayoutDashboard, Check, BookOpen, Gift,
 } from "lucide-react";
 import { PRODUCTS, ALLERGENS, AVISO_POLIOL, sugarClaim, proteinClaim } from "../data.js";
-import { LOJAS } from "../lojas.js";
+import { LOJAS, datasEspeciais } from "../lojas.js";
 import { EV_PRECO_PESSOA, EV_MIN, EV_SUGERE, EV_FMT, calcEvento } from "../eventos-regras.js";
 import { PEDIR_URL, STUDIO_URL, ZAP, lojasAgora } from "../ia/catalogo.js";
 import { br, orderIngredients, useModal, usePrendeFoco } from "../shared.jsx";
@@ -496,7 +496,7 @@ function Lojas() {
                 <h3>{l.nome}</h3>
                 <p className={"n-estado" + (e.aberta ? " is-aberta" : "")}><i aria-hidden="true" />{e.aberta ? `Aberta agora, fecha às ${e.fecha_as}` : e.abre ? `Fechada, abre ${e.abre}` : "Fechada"}</p>
                 <p className="n-loja-end">{l.endereco}</p>
-                <dl className="n-horas">{l.resumo.map(([d, h]) => <div key={d}><dt>{d}</dt><dd>{h}</dd></div>)}</dl>
+                <dl className="n-horas">{[...datasEspeciais(l.excecoes), ...l.resumo].map(([d, h]) => <div key={d}><dt>{d}</dt><dd>{h}</dd></div>)}</dl>
                 <div className="n-loja-acoes">
                   <a className="n-btn n-btn-tinta" href={l.maps} target="_blank" rel="noreferrer"><span className="n-btn-dentro"><MapPin size={16} aria-hidden="true" /> Como chegar</span></a>
                   <a className="n-btn n-btn-vazado" href={`https://wa.me/${l.zap}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${l.zapLabel}`}><span className="n-btn-dentro"><MessageCircle size={16} aria-hidden="true" /> WhatsApp</span></a>

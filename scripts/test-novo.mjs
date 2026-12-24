@@ -11,11 +11,11 @@ import { pedidoAgora, linhaLoja, agoraSP, hora } from "../src/novo/pedido-agora.
 import { PERGUNTAS, saborIdeal } from "../src/novo/quiz.js";
 import { PRODUCTS } from "../src/data.js";
 import { RESERVAS, ITENS_RESERVA, precoReserva, dataMinima, temAlcool, podeReservar, mensagemReserva, linkReserva } from "../src/novo/reservas.js";
-import { LOJAS } from "../src/lojas.js";
+import { LOJAS, datasEspeciais } from "../src/lojas.js";
 import { hojeSP, dataOk, convidadosOk, formatosPara, formatoSugerido, estimativa, contatoOk, leadEvento, mensagemEvento, linkWhatsEvento, EV_MAX_TELA, EV_CONVIDADOS_INICIAL } from "../src/novo/evento-passos.js";
 import { WELLPRO } from "../src/novo/wellpro.js";
 import { EV_PRECO_PESSOA, EV_MIN, calcEvento } from "../src/eventos-regras.js";
-import { ZAP } from "../src/ia/catalogo.js";
+import { ZAP, lojasAgora } from "../src/ia/catalogo.js";
 import { VITRINE, montarVitrine, liquidoDa } from "../src/novo/shakes.js";
 import { PICOLES, montarPicoles, visualPicole, hex, ITEM_MINI } from "../src/novo/picoles.js";
 import { distancia, indice, paradaDo } from "../src/novo/vitrine.js";
@@ -142,6 +142,35 @@ caso("dia sem horário é pulado e vira o nome do dia", () => {
 caso("horário fora do formato não vira promessa", () => {
   const p = pedidoAgora({ praia_do_canto: loja({ horarios: "11h" }) }, QUI_9H);
   assert.equal(p.lojas[0].abre, undefined); assert.equal(linhaLoja(p.lojas[0]), "Praia do Canto · fechada");
+});
+
+console.log("Fim de ano das lojas");
+caso("Praia e Camburi: 24 e 31/12 até as 16h, 25/12 e 01/01 fechadas, e a semana volta sozinha", () => {
+  // O painel guarda um horário antigo da Praia: a data especial vale por cima dele.
+  const painel = { "praia-do-canto": { dias: { 4: [8, 20], 5: [8, 20] } } };
+  for (const id of ["praia-do-canto", "jardim-camburi"]) for (const cfg of [null, painel]) {
+    const em = (iso) => lojasAgora(cfg, new Date(iso)).find((l) => l.id === id);
+    for (const dia of ["2026-12-24", "2026-12-31"]) {
+      assert.equal(em(`${dia}T10:59:00-03:00`).abre, "hoje às 11h", `${id} ${dia}`);
+      assert.equal(em(`${dia}T15:59:00-03:00`).fecha_as, "16h", `${id} ${dia}`);
+      assert.equal(em(`${dia}T16:00:00-03:00`).aberta, false, `${id} ${dia}`);
+      assert.equal(em(`${dia}T16:00:00-03:00`).abre, "sábado às 12h", `${id} ${dia}`);
+    }
+    for (const dia of ["2026-12-25", "2027-01-01"]) { assert.equal(em(`${dia}T14:00:00-03:00`).aberta, false); assert.equal(em(`${dia}T14:00:00-03:00`).hoje, "fechada hoje"); }
+    assert.equal(em("2026-12-30T18:30:00-03:00").aberta, true, `${id}: 30/12 é dia normal`);
+    assert.equal(em("2027-01-07T18:30:00-03:00").aberta, true, `${id}: 07/01 é quinta normal`);
+  }
+});
+caso("as datas especiais aparecem no cartão e somem quando passam", () => {
+  const datas = (id, dia) => datasEspeciais(LOJAS.find((l) => l.id === id).excecoes, new Date(`${dia}T22:00:00-03:00`));
+  for (const id of ["praia-do-canto", "jardim-camburi"]) {
+    assert.deepEqual(datas(id, "2026-12-24"), [["24 e 31/12", "11h–16h"], ["25/12 e 01/01", "fechado"]]);
+    assert.deepEqual(datas(id, "2026-12-26"), [["31/12", "11h–16h"], ["01/01", "fechado"]]);
+    assert.deepEqual(datas(id, "2027-01-02"), []);
+  }
+  assert.deepEqual(datas("shopping-vitoria", "2026-12-24")[0], ["24 e 31/12", "10h–18h"]);
+  assert.deepEqual(datasEspeciais(undefined), []);
+  for (const f of ["../src/novo/Novo.jsx", "../src/App.jsx"]) assert.match(fs.readFileSync(new URL(f, import.meta.url), "utf8"), /\.\.\.datasEspeciais\(l\.excecoes\)/, f);
 });
 
 console.log("Quiz de sabor");

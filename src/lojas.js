@@ -28,6 +28,9 @@
 // as datas do "horário especial de fim de ano" que o shopping publicou para
 // lojas e stands (lido em 23/12/2026): sem elas, o site diria "aberta agora" em
 // 25/12 e 01/01, com o shopping fechado. Passada a data, a linha pode sair.
+// As datas da Praia do Canto e de Jardim Camburi são as do comunicado do dono
+// (24/12/2026): 24 e 31/12 até as 16h, 25/12 e 01/01 fechadas. A abertura às
+// 11h é a de quinta-feira das duas. O pedido online segue o horário do totem.
 // lat/lng são os da ficha "Bio Mundo shopping Vitória" no Google Maps (não há
 // ficha da Bentô no shopping): servem ao mapa e à rota, nada mais.
 export const LOJAS = [
@@ -35,12 +38,14 @@ export const LOJAS = [
    endereco:"R. Joaquim Lírio, 455, Quiosque 02 — Praia do Canto, Vitória – ES, 29055-460",
    lat:-20.297442,lng:-40.2931064,zap:"5527999159995",zapLabel:"(27) 99915-9995",
    dias:{0:[12,17],1:[11,19],2:[11,19],3:[11,19],4:[11,19],5:[11,19],6:[12,20]},
+   excecoes:{"2026-12-24":[11,16],"2026-12-25":null,"2026-12-31":[11,16],"2027-01-01":null},
    resumo:[["Seg a Sex","11h–19h"],["Sáb","12h–20h"],["Dom","12h–17h"]],
    ifood:"https://www.ifood.com.br/delivery/vitoria-es/bento-gelatos-saudaveis-praia-do-canto/fcfff152-838e-4743-88f3-0e18eff6b867?utm_medium=share"},
   {id:"jardim-camburi",nome:"Jardim Camburi",bairro:"Jardim Camburi · Vitória-ES",
    endereco:"Rua Silvino Grecco, 800, Loja 17 — Jardim Camburi, Vitória – ES",
    lat:-20.2593357,lng:-40.2689271,zap:"5527999159995",zapLabel:"(27) 99915-9995",
    dias:{0:[12,17],1:null,2:[11,19],3:[11,19],4:[11,19],5:[11,19],6:[12,20]},
+   excecoes:{"2026-12-24":[11,16],"2026-12-25":null,"2026-12-31":[11,16],"2027-01-01":null},
    resumo:[["Seg","fechado"],["Ter a Sex","11h–19h"],["Sáb","12h–20h"],["Dom","12h–17h"]],
    ifood:"https://www.ifood.com.br/delivery/vitoria-es/bento-gelatos-jardim-camburi/e654e388-ebc8-480c-bb0d-7d0c31f6cc3a?utm_medium=share"},
   {id:"shopping-vitoria",nome:"Shopping Vitória",bairro:"Enseada do Suá · Vitória-ES",ponto:true,
@@ -77,6 +82,26 @@ export function diasVigentes(dias, excecoes, agora = new Date()) {
     if (Object.prototype.hasOwnProperty.call(excecoes, data)) out[DIA_SEMANA[FMT_SEMANA_SP.format(d)]] = excecoes[data];
   }
   return out;
+}
+
+/* As datas de exceção que ainda não passaram, prontas para a tela, com as de
+   mesmo horário juntas: [["24 e 31/12","11h–16h"],["25/12 e 01/01","fechado"]].
+   Sem isto o cartão mostrava só a semana normal, e quem lia "Seg a Sex
+   11h–19h" na véspera de Natal não via que a loja fecha às 16h. Passada a data,
+   a linha some sozinha. */
+const horaCurta = (h) => { const i = Math.floor(h), m = Math.round((h - i) * 60); return String(i).padStart(2, "0") + "h" + (m ? String(m).padStart(2, "0") : ""); };
+export function datasEspeciais(excecoes, agora = new Date()) {
+  const hoje = FMT_DATA_SP.format(agora), grupos = new Map();
+  for (const data of Object.keys(excecoes || {}).sort()) {
+    if (data < hoje) continue;
+    const r = excecoes[data], txt = r ? `${horaCurta(r[0])}–${horaCurta(r[1])}` : "fechado";
+    grupos.set(txt, [...(grupos.get(txt) || []), data]);
+  }
+  return [...grupos].map(([txt, datas]) => {
+    // O mês só aparece na última data de cada mês: "24 e 31/12", "25/12 e 01/01".
+    const rot = datas.map((d, i) => { const [, m, dia] = d.split("-"); return datas[i + 1] && datas[i + 1].slice(0, 7) === d.slice(0, 7) ? dia : `${dia}/${m}`; });
+    return [rot.length > 1 ? `${rot.slice(0, -1).join(", ")} e ${rot[rot.length - 1]}` : rot[0], txt];
+  });
 }
 
 /* Janela de entrega. A casa não entrega antes das 11h nem depois das 20h, então
