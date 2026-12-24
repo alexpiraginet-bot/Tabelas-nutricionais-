@@ -131,7 +131,7 @@ escrever número, preço ou tabela na tela por conta própria.
   acontece). `public/llms.txt` é gerado no build — não edite.
 - `npm run test:ia` trava tudo isso com um cliente falso, sem rede.
 - Visual no padrão da marca ("Deep Tech Clean": off-white, pistache, números em
-  JetBrains Mono, foto real do produto). Já reprovado como "amador": ícone em
+  DM Sans alinhada, foto real do produto). Já reprovado como "amador": ícone em
   quadradinho colorido, card dentro de card, chips de status por todo lado,
   pontinhos pulando de "pensando", tela inicial com linhas idênticas. Use uma
   superfície por resposta com linha fina entre itens, **um botão principal por
@@ -204,6 +204,11 @@ continua inteiro e atende todo fluxo que o novo não refez.
   `npm run test:novo` varre o código e quebra se faltar.
 - `/?cardapio` agora é o cardápio oficial (site novo). `/?evento` é o orçamento
   em 3 passos; `/?eventos`, o completo.
+- **Fluxo aberto por link volta para a home nova** quando fecha (`FLUXOS`,
+  `voltarAoSite` em `App.jsx`): sem isso a pessoa fechava o orçamento e caía na
+  home antiga. `/?classico` e `/?amigo` continuam na clássica.
+- O "Cardápio" do clássico abre o cardápio oficial (`src/novo/Cardapio.jsx`). O
+  escrito à mão, com preço velho, foi apagado.
 - Na home nova não entram os flutuantes do clássico (suporte, pílula da Lex) nem
   o preload de banner. A contagem de acessos da Vercel (`<Analytics/>`) está em
   `Home.jsx`: no clássico ela mora no `App.jsx`.
@@ -270,13 +275,13 @@ abria "cardápio" para pedir se perdia ali.
   domingo**, fuso de São Paulo) só diz quando abre. Sem resposta, não afirma.
 - `npm run test:novo` trava tudo isso e o quiz de sabor (`src/novo/quiz.js`).
 
-## Padrão visual: campos de cor (site novo)
+## Padrão visual: campos de cor (site inteiro)
 
 Pedido do dono em 23/12/2026: "Padronize todo site com esse novo estilo visual",
 o da abertura e dos shakes. Vale para tudo que for novo:
 
 - Cada bloco é um **campo chapado de cor de sabor** com o produto recortado em
-  cima. A paleta é uma só, no topo de `src/novo/novo.css` (`.is-pist`, `-rosa`,
+  cima. A paleta é uma só, em `src/paleta.css` (`.is-pist`, `-rosa`,
   `-ambar`, `-ceu`, `-aperol`, `-verde`, `-cacau`, `-papel`), usada com `n-cor`.
   Ela define `--vt-fundo`/`--vt-tinta`, então botão (`n-btn-tinta`,
   `n-btn-vazado`), fio e texto secundário (`--vt-suave`) funcionam em qualquer
@@ -292,6 +297,18 @@ o da abertura e dos shakes. Vale para tudo que for novo:
   (`--noite`, `--painel`…) são só das telas internas (`Painel.jsx`).
 - A cartela do WellPro (`--cartela`) e a receita da fábrica (`--foco`) andam com
   a rolagem e nunca desligam com "Reduzir Movimento".
+- **O clássico usa a mesma língua** (`src/classico.css`, classes `c-*`). Todo
+  modal é uma `<Folha>` (`src/shared.jsx`): topo em campo de cor, foco preso,
+  Esc. Página inteira é uma pilha de `c-faixa n-cor is-*`; campo de formulário é
+  `<label className="c-rot" htmlFor>` + `c-campo`. O estilo inline antigo que
+  sobrou é só espaçamento; cor nova sai da paleta ou de `T`.
+- **Esc fecha só o modal de cima** (pilha em `useModal`). Antes fechava todos.
+- Alegação do cadastro vem em caixa alta; na tela passa por `frase()`. Número na
+  tela passa por `br()` (vírgula), nunca `{valor}` cru: a ficha chegou a mostrar
+  "66,6666…" mg de sódio. Alérgico e a lupa "ALTO EM" ficam em caixa alta.
+- `/sorvete-proteico-vitoria` (`scripts/generate-seo-pages.mjs`) lê as cores de
+  `src/paleta.css` no build. A ficha impressa tem regra própria no fim do
+  `classico.css` (folha branca, 2 páginas).
 - **Estouro lateral no celular**: `scrollWidth - innerWidth` dá 0 mesmo
   estourando, porque o navegador alarga os dois juntos. Compare com a largura
   pedida ao abrir a página.
@@ -536,9 +553,12 @@ npm run cardapio:oficial   # refaz a cópia do cardápio do pedido (precisa de r
   site clássico segue no padrão fixo — trocar é tarefa à parte.
 - Totem deve expor o catálogo em JSON (`GET /api/cardapio`); enquanto não expõe,
   o site lê o catálogo de dentro da página `/pedir`.
-- O `CARDAPIO` de `src/modals.jsx` está com preços diferentes dos do pedido. O
-  link `/?cardapio` já abre o oficial; o antigo ainda aparece para quem abre o
-  cardápio de dentro da home clássica (`/?classico`).
+- `public/portfolio-bento.pdf` (botão "Baixar PDF" do portfólio e da
+  apresentação) segue com o visual e a logo antigos, e a capa diz "sem adição de
+  açúcares" para a linha toda, o que não vale para os sabores com açúcar
+  adicionado. O gerador é `scripts/portfolio-pdf.py`.
+- `npm test` tem duas falhas antigas, iguais no `main`: `framboesa-duo` morre por
+  memória na nuvem e `movement-link-preview` espera a ordem antiga do build.
 - Shakes: ficha técnica do Framboesa Duo e do Creamy Chocolate; o cadastro do
   totem diz "25g proteína" nos de fruta e a ficha dá de 21,1 a 28,6 g conforme a
   base; a ficha do Açaí com Banana é de um item que o pedido não vende mais.

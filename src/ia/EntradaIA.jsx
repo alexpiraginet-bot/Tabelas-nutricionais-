@@ -51,14 +51,14 @@ export default function EntradaIA({ onAbrir }) {
         <img src="/bento-logo.webp" alt="" width={28} height={28} style={{ borderRadius: "50%", flexShrink: 0, display: "block" }} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: T.ink, lineHeight: 1.3 }}>Pergunte à Bentô IA</span>
-          <span key={i} className="ia-troca" style={{ display: "block", fontSize: 13, color: T.inkSoft, lineHeight: 1.4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{SUGESTOES[i].pergunta}</span>
+          <span key={i} className="ia-troca" style={{ display: "block", fontSize: 14, color: T.inkSoft, lineHeight: 1.4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{SUGESTOES[i].pergunta}</span>
         </span>
         <span aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 14, background: T.pistacheDark, color: T.surface, display: "grid", placeItems: "center", flexShrink: 0 }}><ArrowUp size={18} strokeWidth={2} /></span>
       </button>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
         {SUGESTOES.slice(0, 3).map(({ rotulo, pergunta, Icone }) => (
           <button key={rotulo} onClick={() => tk("Home · Bentô IA · Sugestão", () => onAbrir(pergunta))} className="fb ia-atalho"
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 14px", fontSize: 13, fontWeight: 500, color: T.ink, background: "rgba(255,253,247,.85)", border: `1px solid ${T.border}`, borderRadius: 999, cursor: "pointer" }}>
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 14px", fontSize: 14, fontWeight: 500, color: T.ink, background: "rgba(255,253,247,.85)", border: `1px solid ${T.border}`, borderRadius: 999, cursor: "pointer" }}>
             <Icone size={14} strokeWidth={1.75} color={T.pistacheDark} aria-hidden="true" />{rotulo}
           </button>
         ))}

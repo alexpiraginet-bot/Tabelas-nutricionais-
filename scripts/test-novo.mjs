@@ -392,7 +392,7 @@ caso("picolés: imagens no lugar, texto legível e a mesma cor antes e depois de
   assert.ok(le("../index.html").includes(`html.home-nova body { background: ${cor}; }`));
   assert.ok(le("../index.html").includes(`/novo/picoles/${primeiro.id}.webp`), "o preload não é o do primeiro sabor");
   assert.ok(le("../novo.html").includes(`content="${cor}"`));
-  assert.ok(le("../src/novo/novo.css").includes(`--vt-fundo: ${rgb}`));
+  assert.ok(le("../src/paleta.css").includes(`--vt-fundo: ${rgb}`));
 });
 
 caso("telas novas não trazem o item que saiu do site nem citam IA", () => {
@@ -484,7 +484,7 @@ caso("rota: telas internas de exemplo só na entrada de protótipo", () => {
 
 /* ---------- campos de cor: a paleta única do site novo ---------- */
 caso("campos de cor: tinta com 7:1 ou mais sobre o fundo, e o texto secundário com 4,5:1", () => {
-  const css = fs.readFileSync(new URL("../src/novo/novo.css", import.meta.url), "utf8");
+  const css = fs.readFileSync(new URL("../src/paleta.css", import.meta.url), "utf8");
   const campos = [...css.matchAll(/^\.is-(\w+) \{ --vt-fundo: rgb\((\d+) (\d+) (\d+)\); --vt-tinta: rgb\((\d+) (\d+) (\d+)\); \}/gm)];
   assert.deepEqual(campos.map((m) => m[1]).sort(), ["aperol", "ambar", "cacau", "ceu", "papel", "pist", "rosa", "verde"].sort());
   const razao = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
