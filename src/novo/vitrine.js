@@ -61,7 +61,9 @@ export function useVitrine({ lista, forma, pronto, aoArrastar }) {
     const { p, W, C, sai } = s, largo = W >= LARGO, e = suave(s.entra), a = Math.floor(p), t = suave(p - a);
     const A = itens[indice(a, n)], B = itens[indice(a + 1, n)], resto = p - Math.round(p);
     el.style.setProperty("--vt-fundo", mistura(A.fundo, B.fundo, t));
-    el.style.setProperty("--vt-tinta", mistura(A.tinta, B.tinta, t));
+    // A tinta vira depressa, na metade do caminho: misturada no mesmo passo do fundo, de
+    // um sabor claro para um escuro as duas se encontram e o título some no arrasto.
+    el.style.setProperty("--vt-tinta", mistura(A.tinta, B.tinta, limita((t - .5) * 6 + .5, 0, 1)));
     if (A.luz !== undefined) el.style.setProperty("--vt-luz", (A.luz + (B.luz - A.luz) * t).toFixed(3));
     el.style.setProperty("--vt-texto", limita(1.15 - Math.abs(resto) * 3, 0, 1).toFixed(3));
     el.style.setProperty("--vt-desvio", `${(-resto * 120).toFixed(1)}px`);

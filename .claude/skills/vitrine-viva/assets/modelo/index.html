@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[FALTA DADO: nome da marca e o que ela vende]</title>
+<meta name="description" content="[FALTA DADO: uma frase]">
+<!-- Troque tudo o que está [entre colchetes] neste arquivo, igual ao conteudo.js: é o
+     que aparece antes do JavaScript, no buscador e na prévia de arquivo do celular. -->
+<!-- Cor do primeiro item da vitrine: pinta a barra do navegador e o fundo antes do JS. -->
+<meta name="theme-color" content="#CED89C">
+<link rel="stylesheet" href="marca.css">
+<link rel="stylesheet" href="vitrine.css">
+<style>.vv { --vv-fundo: rgb(206 216 156); --vv-tinta: rgb(35 43 18); }</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="topo">
+  <a class="topo-marca" href="#" data-t="marca">[MARCA]</a>
+  <nav aria-label="Principal"><a href="#linha">Linha</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></nav>
+  <a class="btn btn-cheio" data-acao="principal" href="#contato">[AÇÃO]</a>
+</header>
+
+<main id="conteudo">
+  <!-- 1. Abertura: a vitrine. O título é a frase da marca, não o nome do produto. -->
+  <section class="vv" id="vitrine" aria-label="Produtos em destaque">
+    <h1 class="vv-titulo" data-t="titulo">[Frase da marca]</h1>
+    <div class="vv-palco"></div>
+    <div class="vv-lado">
+    <div class="vv-nome">
+      <h2 data-v="nome"></h2>
+      <p class="vv-preco" data-v="preco" hidden><span data-t="precoDe">a partir de</span> <b></b></p>
+      <p data-v="frase"></p>
+    </div>
+    <div class="vv-ficha">
+      <dl data-v="numeros"></dl>
+      <button type="button" class="elo" data-v="abrir">Ver detalhes</button>
+    </div>
+    </div>
+    <div class="vv-acoes">
+      <p data-t="apoio">[O que é, em uma frase.]</p>
+      <a class="btn btn-cheio" data-acao="principal" href="#contato">[AÇÃO]</a>
+      <a class="btn btn-vazado" href="#linha">Ver a linha</a>
+    </div>
+    <div class="vv-fila" role="group" aria-label="Escolher o produto"></div>
+    <p class="so-leitor" aria-live="polite" data-v="aviso"></p>
+  </section>
+
+  <!-- 2. A linha: um cartão por produto, cada um no campo de cor dele. -->
+  <section class="campo is-papel faixa" id="linha">
+    <h2 class="t2" data-t="linha">[Título da linha]</h2>
+    <div class="grade" data-grade></div>
+  </section>
+
+  <!-- 3. Um assunto por faixa, trocando o campo de cor. -->
+  <section class="campo is-c faixa" id="sobre">
+    <div class="dupla">
+      <div style="display:grid;gap:22px;justify-items:start"><h2 class="t2" data-t="sobre">[Título]</h2><p class="chamada" data-t="sobreTexto">[Texto curto, com um fato que só esta marca tem.]</p></div>
+      <figure class="dupla-foto" data-foto="sobre" hidden></figure>
+    </div>
+  </section>
+
+  <!-- 4. Fecho com uma ação só. -->
+  <section class="campo is-tinta faixa" id="contato">
+    <div style="display:grid;gap:26px;justify-items:start"><h2 class="t1" data-t="fecho">[Chamada final]</h2><a class="btn btn-cheio" data-acao="principal" href="#contato">[AÇÃO]</a></div>
+  </section>
+</main>
+
+<footer class="campo is-papel faixa rodape"><ul data-rodape></ul><small data-t="legal">[Razão social, CNPJ, endereço]</small></footer>
+
+<dialog class="folha" aria-labelledby="folha-nome">
+  <div class="folha-topo campo"><button type="button" class="icone folha-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 class="t3" id="folha-nome"></h2></div>
+  <div class="folha-corpo"><p data-f="texto"></p><dl data-f="detalhes"></dl><a class="btn btn-cheio" data-acao="principal" href="#contato">[AÇÃO]</a></div>
+</dialog>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>

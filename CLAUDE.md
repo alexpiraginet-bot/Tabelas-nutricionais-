@@ -417,6 +417,8 @@ Shakes, pedidos pelo dono em 23/12/2026 a partir de um vídeo de referência:
 - Caloria e proteína só com ficha em `SHAKES`, na base escolhida. **Framboesa
   Duo e Creamy Chocolate não têm ficha**: ficam sem número e com "confirme com a
   equipe" nos alérgicos. O "Choco Power" da ficha é outra receita (cacau 100%).
+- A tinta vira depressa na metade da troca (`--vt-tinta`): no mesmo passo do fundo, de um
+  sabor claro para um escuro o título chegava a 1,0:1 e sumia no arrasto.
 - Uma posição contínua (`p`, em `vitrine.js`) comanda fundo, palavra, produto,
   ingredientes e texto, nas duas vitrines. É gesto de quem usa: não desliga com "Reduzir Movimento"; só
   o balanço das frutas paradas desliga. O corte de três colunas é 1200px, igual
@@ -550,6 +552,13 @@ As skills do projeto ficam em `.claude/skills/`, e o `skills-lock.json` guarda a
 commit e o hash de cada uma (`npx skills check` diz se a origem mudou). A `find-skills`
 veio de github.com/vercel-labs/skills em 23/12/2026, a pedido do dono: um arquivo de texto,
 sem script, licença MIT.
+
+**`vitrine-viva` é nossa** (24/12/2026): o modelo deste site (vitrine arrastável, campos de
+cor, regras do dono) pronto para as outras marcas. "Vitrine Viva" é o nome do modelo. O
+motor de lá (`assets/modelo/vitrine.js`) é uma versão sem React do `src/novo/vitrine.js`:
+conserto num deles vale conferir no outro. Não entra no `skills-lock.json`, que é só para
+skill de fora. O dono instala nos outros projetos pelo arquivo `.skill`; mudou aqui, gere e
+mande de novo.
 
 **Antes de começar uma mudança, procure a skill** (pedido do dono, 23/12/2026). Use a
 `find-skills` e veja se existe skill para o assunto: primeiro entre as instaladas, depois
