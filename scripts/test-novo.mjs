@@ -16,8 +16,10 @@ import { hojeSP, dataOk, convidadosOk, formatosPara, formatoSugerido, estimativa
 import { WELLPRO } from "../src/novo/wellpro.js";
 import { EV_PRECO_PESSOA, EV_MIN, calcEvento } from "../src/eventos-regras.js";
 import { ZAP } from "../src/ia/catalogo.js";
-import { VITRINE, montarVitrine, distancia, indice, paradaDo, liquidoDa } from "../src/novo/shakes.js";
-import { SHAKES } from "../src/data.js";
+import { VITRINE, montarVitrine, liquidoDa } from "../src/novo/shakes.js";
+import { PICOLES, montarPicoles, hex, ITEM_MINI } from "../src/novo/picoles.js";
+import { distancia, indice, paradaDo } from "../src/novo/vitrine.js";
+import { SHAKES, proteinClaim, sugarClaim } from "../src/data.js";
 
 let n = 0;
 const caso = (nome, fn) => { fn(); n++; console.log(`  ok  ${nome}`); };
@@ -342,24 +344,59 @@ caso("shakes: caloria e proteína só com ficha, e a da base certa", () => {
   assert.equal(VITRINE.find((x) => x.id === "creamy-chocolate").ficha, null);
   assert.deepEqual(["ÁGUA 150ml", "Leite amêndoas", "Leite A2 integral", "Suco"].map(liquidoDa), ["Água", "Leite de amêndoas", "Leite integral", null]);
 });
-caso("shakes: a volta fecha no caminho curto e o arrasto anda no máximo um sabor", () => {
+caso("vitrines: a volta fecha no caminho curto e o arrasto anda no máximo um sabor", () => {
   assert.deepEqual([distancia(0, 3, 4), distancia(3, 0, 4), distancia(1, 0, 4), distancia(0, 0, 4)], [1, -1, 1, 0]);
   assert.deepEqual([indice(-1, 4), indice(4, 4), indice(2.4, 4)], [3, 0, 2]);
   assert.equal(paradaDo(.2, 0, 0), 0); assert.equal(paradaDo(.6, 0, 0), 1); assert.equal(paradaDo(.2, 0, .004), 1);
   assert.equal(paradaDo(2.7, 0, .01), 1); assert.equal(paradaDo(-.3, 0, -.004), -1);
 });
-caso("shakes: vêm logo depois dos picolés, com toda imagem no lugar e texto legível no fundo", () => {
-  const novo = fs.readFileSync(new URL("../src/novo/Novo.jsx", import.meta.url), "utf8");
-  assert.match(novo, /const ORDEM_PAGINA = \[[^\]]*"bentole", "shakes",/);
-  const lum = (c) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
-  for (const x of VITRINE) {
-    for (const arq of [x.id, `${x.id}-textura`, ...x.pecas.map((p) => p[0]), ...x.perto.map((p) => `${p}-perto`)]) assert.ok(fs.existsSync(new URL(`../public/novo/shakes/${arq}.webp`, import.meta.url)), arq);
-    const [a, b] = [lum(x.fundo), lum(x.tinta)]; assert.ok((a + .05) / (b + .05) >= 7, `${x.nome}: contraste ${((a + .05) / (b + .05)).toFixed(1)}`);
+const lum = (c) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const confereVitrine = (itens, pasta, extras = []) => {
+  for (const x of itens) {
+    for (const arq of [x.id, `${x.id}-textura`, ...extras.map((e) => x.id + e), ...x.pecas.map((p) => p[0]), ...x.perto.map((p) => `${p}-perto`)]) assert.ok(fs.existsSync(new URL(`../public/novo/${pasta}/${arq}.webp`, import.meta.url)), arq);
+    const [claro, escuro] = [lum(x.fundo), lum(x.tinta)].sort((a, b) => b - a), c = (claro + .05) / (escuro + .05);
+    assert.ok(c >= 7, `${x.id}: contraste ${c.toFixed(1)}`);
+    assert.equal(new Set(x.pecas.map((p) => p[0])).size, x.pecas.length, `${x.id}: ingrediente repetido`);
   }
+};
+const NOVO_JSX = fs.readFileSync(new URL("../src/novo/Novo.jsx", import.meta.url), "utf8");
+caso("shakes: vêm logo depois dos picolés, com toda imagem no lugar e texto legível no fundo", () => {
+  assert.match(NOVO_JSX, /<Hero [^>]*\/>\s*\{ORDEM_PAGINA\.map/);
+  assert.match(NOVO_JSX, /const ORDEM_PAGINA = \["shakes",/);
+  confereVitrine(VITRINE, "shakes");
+});
+caso("picolés: só entra na vitrine 'proteica' sabor com a alegação na ficha", () => {
+  const v = montarPicoles(COPIA_CARDAPIO);
+  assert.equal(v.length, PICOLES.length);
+  for (const x of v) {
+    const p = PRODUCTS.find((q) => q.id === x.produto);
+    assert.equal(x.alegacoes[0], proteinClaim(p)); assert.ok(x.alegacoes[0], x.nome);
+    assert.equal(x.alegacoes[1], sugarClaim(p) ? sugarClaim(p).label : undefined, x.nome);
+    assert.deepEqual([x.nome, x.n, x.porcao], [p.name, p.nutrition, p.portionLabel]);
+  }
+  assert.equal(proteinClaim(PRODUCTS.find((p) => p.id === "bentole-framboesa-duo")), null);
+  assert.ok(!v.some((x) => x.id === "framboesa-duo"));
+  // O Dubai tem açúcar adicionado: não pode ganhar a alegação dos outros.
+  assert.equal(v.find((x) => x.id === "choco-dubai").alegacoes.length, 1);
+});
+caso("picolés: preço é o do mini no pedido; sem o item, sai o preço e fica o picolé", () => {
+  const mini = COPIA_CARDAPIO.categorias.flatMap((c) => c.itens).find((i) => i.id === ITEM_MINI);
+  assert.match(mini.nome, /^BENTÔLÉ P Proteico/);
+  assert.ok(montarPicoles(COPIA_CARDAPIO).every((x) => x.centavos === mini.centavos));
+  assert.ok(montarPicoles(null).every((x) => x.centavos === null)); assert.equal(montarPicoles(null).length, PICOLES.length);
+});
+caso("picolés: imagens no lugar, texto legível e a mesma cor antes e depois de o JS chegar", () => {
+  confereVitrine(PICOLES, "picoles", ["-mini"]);
+  const primeiro = montarPicoles(null)[0], cor = hex(primeiro.fundo), rgb = `rgb(${primeiro.fundo.join(" ")})`;
+  const le = (f) => fs.readFileSync(new URL(f, import.meta.url), "utf8");
+  assert.ok(le("../index.html").includes(`html.home-nova body { background: ${cor}; }`));
+  assert.ok(le("../index.html").includes(`/novo/picoles/${primeiro.id}.webp`), "o preload não é o do primeiro sabor");
+  assert.ok(le("../novo.html").includes(`content="${cor}"`));
+  assert.ok(le("../src/novo/novo.css").includes(`--vt-fundo: ${rgb}`));
 });
 
 caso("telas novas não trazem o item que saiu do site nem citam IA", () => {
-  for (const f of ["shakes.js", "Shakes.jsx", "reservas.js", "Reservas.jsx", "evento-passos.js", "Evento.jsx", "wellpro.js", "WellPro.jsx"]) {
+  for (const f of ["picoles.js", "Hero.jsx", "vitrine.js", "VitrineCamadas.jsx", "shakes.js", "Shakes.jsx", "reservas.js", "Reservas.jsx", "evento-passos.js", "Evento.jsx", "wellpro.js", "WellPro.jsx"]) {
     const t = fs.readFileSync(new URL(`../src/novo/${f}`, import.meta.url), "utf8");
     assert.ok(!/magn[eé]sio|inositol|relief/i.test(t), f);
     // "IA" só em maiúsculas: o caminho de import "../ia/catalogo.js" não é menção.
@@ -397,7 +434,7 @@ caso("rota: home, campanha, endereço solto e os atalhos do site novo abrem a ho
   }
   const r = rota("/");
   assert.deepEqual(r.classes, ["home-nova"]);
-  assert.equal(r.tema, "#F1EADC"); // topo da home nova é papel desde a identidade Bentô Gelatos
+  assert.equal(r.tema, hex(PICOLES[0].fundo)); // o topo é a cor do primeiro picolé da abertura
   assert.ok(r.viewport.includes("viewport-fit=cover"));
 });
 caso("rota: todo link que o site clássico atende continua nele, sozinho ou com campanha junto", () => {

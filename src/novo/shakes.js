@@ -56,22 +56,6 @@ export const VITRINE = [
 
 export const imagem = (nome) => `/novo/shakes/${nome}.webp`;
 
-/* Distância do sabor k até a posição p numa volta de n, no caminho mais curto:
-   do último para o primeiro é um passo, não a volta inteira. */
-export function distancia(k, p, n) {
-  const d = (((k - p) % n) + n) % n;
-  return d >= n / 2 ? d - n : d;
-}
-export const indice = (p, n) => ((Math.round(p) % n) + n) % n;
-
-/* Onde o gesto para: o passo mais perto de onde a mão ia chegar, sem pular
-   mais de um sabor por arrasto. `v` em passos por milissegundo. */
-export function paradaDo(p, inicio, v) {
-  const alvo = Math.round(p + Math.max(-.6, Math.min(.6, v * 180)));
-  const base = Math.round(inicio);
-  return Math.max(base - 1, Math.min(base + 1, alvo));
-}
-
 const LIQUIDO = [[/am[êe]ndoa/i, "Leite de amêndoas"], [/integral/i, "Leite integral"], [/[áa]gua/i, "Água"]];
 /* "Leite amêndoas" do pedido e "Leite de amêndoas" da ficha são o mesmo líquido. */
 export const liquidoDa = (base) => (LIQUIDO.find(([re]) => re.test(base)) || [null, null])[1];

@@ -26,13 +26,14 @@ import { EV_PRECO_PESSOA, EV_MIN, EV_SUGERE, EV_FMT, calcEvento } from "../event
 import { PEDIR_URL, STUDIO_URL, ZAP, lojasAgora } from "../ia/catalogo.js";
 import { br, orderIngredients, useModal, usePrendeFoco } from "../shared.jsx";
 import { sintetizar, residuosEm, DA_POR_RESIDUO } from "./peptideo.js";
-import { Helice, Chuva, Cadeia, Sintetizador, SEGREDOS, useSegredos, useTeclasSecretas, reduzMovimento } from "./Laboratorio.jsx";
+import { Chuva, Cadeia, Sintetizador, SEGREDOS, useSegredos, useTeclasSecretas, reduzMovimento } from "./Laboratorio.jsx";
 import Painel from "./Painel.jsx";
 import Cardapio from "./Cardapio.jsx";
 import Quiz from "./Quiz.jsx";
 import Reservas from "./Reservas.jsx";
 import Evento from "./Evento.jsx";
 import WellPro from "./WellPro.jsx";
+import Hero from "./Hero.jsx";
 import Shakes from "./Shakes.jsx";
 import { RESERVAS } from "./reservas.js";
 import { WELLPRO } from "./wellpro.js";
@@ -66,9 +67,10 @@ const fotoAlta = (p) => { const k = FOTO_ALTA[p.id.replace(/-g$/, "")]; return k
    as listas; o tamanho de cada bloco é do bloco (as linhas somam 12 colunas).
    "reservas" (fim de ano) e "wellpro" não têm clique medido: são decisão do
    dono em 03/12/2026. Reservas vem logo depois dos atalhos porque é a venda da
-   estação; cada um some com o `ativa: false` do próprio arquivo. "shakes" logo
-   depois dos picolés também é decisão do dono (23/12/2026). */
-const ORDEM_PAGINA = ["atalhos", "reservas", "sabores", "bentole", "shakes", "lojas", "wellpro", "fabrica"]
+   estação; cada um some com o `ativa: false` do próprio arquivo. A abertura são
+   os picolés proteicos (Hero.jsx) e os shakes vêm logo depois deles: também é
+   decisão do dono (23/12/2026). */
+const ORDEM_PAGINA = ["shakes", "atalhos", "reservas", "sabores", "lojas", "wellpro", "fabrica"]
   .filter((id) => (id !== "reservas" || RESERVAS.ativa) && (id !== "wellpro" || WELLPRO.ativa));
 const ORDEM_ATALHOS = ["cardapio", "pedir", "tabelas", "eventos", "bytes", "parceria", "studio", "proteina"];
 const GELATOS = PRODUCTS.filter((p) => p.category === "gelato");
@@ -134,19 +136,6 @@ function Revela({ as: Tag = "div", className = "", atraso = 0, children, ...rest
   return <Tag ref={ref} className={className} style={{ "--atraso": `${atraso}ms` }} {...resto}>{children}</Tag>;
 }
 
-// Botão magnético: só onde existe ponteiro fino; no toque é um botão normal.
-function Magnetico({ as: Tag = "a", className = "", children, ...resto }) {
-  const ref = useRef(null);
-  const mover = (e) => {
-    const el = ref.current; if (!el || e.pointerType !== "mouse") return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${(e.clientX - (r.left + r.width / 2)) * 0.22}px`);
-    el.style.setProperty("--my", `${(e.clientY - (r.top + r.height / 2)) * 0.3}px`);
-  };
-  const soltar = () => { const el = ref.current; if (el) { el.style.setProperty("--mx", "0px"); el.style.setProperty("--my", "0px"); } };
-  return <Tag ref={ref} className={"n-btn n-magnetico " + className} onPointerMove={mover} onPointerLeave={soltar} {...resto}><span className="n-btn-dentro">{children}</span></Tag>;
-}
-
 // Seta dos botões principais: mora num disco próprio, no fim da pílula.
 const Seta = ({ reta = false }) => <i className="n-seta" aria-hidden="true">{reta ? <ArrowRight size={16} /> : <ArrowUpRight size={16} />}</i>;
 
@@ -163,10 +152,10 @@ function Proteina({ g, aoTocar, className = "" }) {
 // Na ordem em que aparecem ao rolar (ORDEM_PAGINA): a seção ativa anda da
 // esquerda para a direita, na barra e na doca.
 const SECOES = [
+  { id: "shakes", rotulo: "Shakes", titulo: "Nossos shakes", termos: ["shake", "whey", "copo", "vitamina"], Icone: CupSoda },
   { id: "eventos", rotulo: "Eventos", Icone: PartyPopper },
   ...(RESERVAS.ativa ? [{ id: "reservas", rotulo: "Reservas", titulo: "Pré-reservas de fim de ano", termos: ["encomenda", "fim de ano", "natal", "torta", "semifreddo", "aperol", "kit"], Icone: Gift }] : []),
   { id: "sabores", rotulo: "Sabores", Icone: IceCream },
-  { id: "shakes", rotulo: "Shakes", titulo: "Nossos shakes", termos: ["shake", "whey", "copo", "vitamina"], Icone: CupSoda },
   { id: "lojas", rotulo: "Lojas", Icone: MapPin },
   { id: "fabrica", rotulo: "Fábrica", Icone: Factory },
 ];
@@ -229,83 +218,6 @@ function Navegacao({ ativa, aoBuscar, aoSelo }) {
         <a href={PEDIR_URL} className="n-doca-pedir"><ShoppingBag size={21} aria-hidden="true" /><span>Pedir</span></a>
       </nav>
     </>
-  );
-}
-
-/* ====================== HERO ====================== */
-function Hero({ aoProteina }) {
-  const d = DESTAQUE, n = d.nutrition;
-  return (
-    <section className="n-hero" aria-label="Abertura">
-      <Helice className="n-helice" />
-      <div className="n-hero-grade" aria-hidden="true" />
-      <div className="n-hero-texto">
-        <p className="n-sobre">Fábrica de gelatos do futuro · Vitória-ES</p>
-        <h1 className="n-titulo">Gelato com <em>propósito</em></h1>
-        <p className="n-hero-sub">Sobremesas funcionais com estética premium. Sem adição de açúcares, alto padrão nutricional.</p>
-        <div className="n-hero-acoes">
-          <Magnetico className="n-btn-pist n-btn-seta" href={PEDIR_URL}>Pedir agora <Seta /></Magnetico>
-          <a className="n-btn n-btn-linha n-btn-seta" href="?cardapio" onClick={abrirCardapio}><span className="n-btn-dentro">Ver cardápio <Seta reta /></span></a>
-          <a className="n-link" href="#sabores" onClick={(e) => { e.preventDefault(); irPara("sabores"); }}>Tabelas & sabores <ArrowRight size={16} aria-hidden="true" /></a>
-        </div>
-      </div>
-      <figure className="n-capsula-area">
-        <div className="n-capsula"><img src={fotoAlta(d) || foto(d)} alt={`Bentôlé ${d.name}`} width="619" height="1100" fetchpriority="high" /></div>
-        <figcaption className="n-specs">
-          <span className="n-spec n-spec-1"><b className="n-mono">{d.name}</b><i>{d.portionLabel}</i></span>
-          <span className="n-spec n-spec-2"><Proteina g={n.protein} aoTocar={aoProteina} /><i>proteína</i></span>
-          <span className="n-spec n-spec-3"><b>{br(n.kcal)}<small>kcal</small></b><i>por porção</i></span>
-          <span className="n-spec n-spec-4"><b>{br(n.addedSugars)}<small>g</small></b><i>açúcares adicionados</i></span>
-        </figcaption>
-      </figure>
-      <div className="n-esteira-letras" aria-hidden="true">
-        <div>
-          {[0, 1].map((k) => (
-            <span key={k}>
-              {["GELATO", "WHEY", "PISTACHE", "LEITE", "GELATO", "WHEY", "PISTACHE", "LEITE"].map((w, i) => (
-                <b key={i}>{sintetizar(w).formula}<i>·</i></b>
-              ))}
-            </span>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ====================== HISTÓRIA (pin + scrub) ====================== */
-function Historia({ aoProteina, aoAbrir }) {
-  const ref = useRef(null);
-  const [i, setI] = useState(0);
-  const barra = useRef(null);
-  useProgresso(ref, (p) => {
-    setI(Math.min(MINIS.length - 1, Math.floor(p * MINIS.length)));
-    if (barra.current) barra.current.style.transform = `scaleY(${p})`;
-  });
-  const p = MINIS[i], n = p.nutrition, acucar = sugarClaim(p), prot = proteinClaim(p);
-  return (
-    <section ref={ref} className="n-historia" style={{ "--passos": MINIS.length }} aria-label="A linha Bentôlé, sabor a sabor">
-      <div className="n-historia-fixa">
-        <div className="n-historia-trilho" aria-hidden="true"><i ref={barra} /></div>
-        <div className="n-historia-foto">
-          {MINIS.map((m, k) => (
-            <img key={m.id} src={fotoAlta(m) || foto(m)} alt={k === i ? `Bentôlé ${m.name}` : ""} className={k === i ? "is-ativa" : ""} loading="lazy" width="619" height="1100" />
-          ))}
-        </div>
-        <div className="n-historia-texto">
-          <p className="n-sobre">Bentôlé · {String(i + 1).padStart(2, "0")}/{String(MINIS.length).padStart(2, "0")}</p>
-          <h2 className="n-historia-nome" key={p.id}>{p.name}</h2>
-          <p className="n-historia-sub">{p.sub}</p>
-          <dl className="n-numeros">
-            <div><dt>Proteína</dt><dd><Proteina g={n.protein} aoTocar={aoProteina} /></dd></div>
-            <div><dt>Energia</dt><dd>{br(n.kcal)}<small>kcal</small></dd></div>
-            <div><dt>Açúcares adicionados</dt><dd>{br(n.addedSugars)}<small>g</small></dd></div>
-          </dl>
-          <p className="n-historia-porcao n-mono">por {p.portionLabel}{acucar ? ` · ${acucar.label}` : ""}{prot ? ` · ${prot}` : ""}</p>
-          <button type="button" className="n-btn n-btn-linha n-btn-seta" onClick={() => aoAbrir(p.id)}><span className="n-btn-dentro">Abrir ficha <Seta reta /></span></button>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -822,7 +734,6 @@ export default function Novo({ prototipo = false }) {
   const blocos = {
     atalhos: <Bento key="atalhos" aoProteina={aoProteina} aoAbrir={setFicha} />,
     sabores: <Explorador key="sabores" aoAbrir={setFicha} />,
-    bentole: <Historia key="bentole" aoProteina={aoProteina} aoAbrir={setFicha} />,
     fabrica: <Fabrica key="fabrica" idLinha={linha} aoTrocarLinha={setLinha} aoSintetizar={aoSintetizar} aoProteina={aoProteina} />,
     shakes: <Shakes key="shakes" />,
     lojas: <Lojas key="lojas" />,
@@ -835,7 +746,7 @@ export default function Novo({ prototipo = false }) {
       <a className="n-pular" href="#sabores">Pular para os sabores</a>
       <Navegacao ativa={ativa} aoBuscar={() => setBusca(true)} aoSelo={aoSelo} />
       <main>
-        <Hero aoProteina={aoProteina} />
+        <Hero aoAbrir={setFicha} abrirCardapio={abrirCardapio} Proteina={Proteina} aoProteina={aoProteina} />
         {ORDEM_PAGINA.map((id) => blocos[id])}
       </main>
       <Rodape achados={achados} prototipo={prototipo} />

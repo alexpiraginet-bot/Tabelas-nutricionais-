@@ -229,7 +229,8 @@ no repositório.
 - Cores medidas da arte: papel `#F1EDE2`, ouro `#C49E62` (escuro `#9E763D`,
   claro `#E6CA97`), sálvia `#888F64`, tinta `#333111`. No site novo viraram
   `--creme: #F1EADC`, `--ouro`, `--ouroL` (`novo.css`). O topo da home nova é
-  papel: `index.html`, `novo.html` e `test-novo.mjs` conferem a mesma cor.
+  a cor do primeiro picolé da abertura (`src/novo/picoles.js`): `index.html`,
+  `novo.html`, `novo.css` e `test-novo.mjs` conferem a mesma cor.
 - Fundos `public/marca/papel-*.webp` (hero) e `verde-*.webp` (rodapé) foram
   gerados só com texto, sem a logo de referência: não há produto nem marca
   neles. Retrato no celular, paisagem no resto.
@@ -269,11 +270,27 @@ abria "cardápio" para pedir se perdia ali.
   domingo**, fuso de São Paulo) só diz quando abre. Sem resposta, não afirma.
 - `npm run test:novo` trava tudo isso e o quiz de sabor (`src/novo/quiz.js`).
 
-## Shakes (site novo)
+## Vitrines arrastáveis: abertura e shakes (site novo)
 
-Vitrine arrastável em tela cheia, logo depois dos picolés, pedida pelo dono em
-23/12/2026 a partir de um vídeo de referência (fundo que muda de cor, palavra
-gigante atrás do copo, frutas soltas, "monte o seu").
+A abertura da home são os **picolés proteicos** (`src/novo/Hero.jsx`) e os
+shakes vêm logo depois (`src/novo/Shakes.jsx`): fundo que muda de cor, palavra
+gigante atrás do produto, ingredientes soltos, troca no arrasto. O motor é um só
+(`src/novo/vitrine.js`; camadas em `VitrineCamadas.jsx`; CSS `n-vit-*`): mexer
+nele muda as duas. Cada vitrine tem seu arquivo de dados sem JSX.
+
+Abertura (`src/novo/picoles.js`):
+
+- Só entra sabor com `proteinClaim` na ficha, porque a tela diz "picolé
+  proteico". O Framboesa Duo (1,2 g) fica fora por isso; segue nas tabelas.
+- Número, porção e alegação vêm de `data.js`; o preço, do mini no pedido
+  (`ITEM_MINI`). O Dubai tem açúcar adicionado e não ganha a alegação dos outros.
+- Trocar o primeiro sabor muda a cor de quatro arquivos e o preload da foto no
+  `index.html`; o teste acusa o que faltar.
+- Fotos: os Bentôlés de `public/portfolio/heros`, recortados com o palito
+  inteiro (620×1500). Ingredientes gerados, sem marca nem produto.
+- A seção "Cada picolé, de perto" (rolagem presa) saiu: repetia a abertura.
+
+Shakes, pedidos pelo dono em 23/12/2026 a partir de um vídeo de referência:
 
 - `src/novo/shakes.js` diz **quais** sabores e com que cor, palavra e fruta.
   Preço e bases vêm do cardápio do pedido (campo `bases` em
@@ -286,8 +303,8 @@ gigante atrás do copo, frutas soltas, "monte o seu").
 - Caloria e proteína só com ficha em `SHAKES`, na base escolhida. **Framboesa
   Duo e Creamy Chocolate não têm ficha**: ficam sem número e com "confirme com a
   equipe" nos alérgicos. O "Choco Power" da ficha é outra receita (cacau 100%).
-- Uma posição contínua (`p`, em `Shakes.jsx`) comanda fundo, palavra, copo,
-  frutas e texto. É gesto de quem usa: não desliga com "Reduzir Movimento"; só
+- Uma posição contínua (`p`, em `vitrine.js`) comanda fundo, palavra, produto,
+  ingredientes e texto, nas duas vitrines. É gesto de quem usa: não desliga com "Reduzir Movimento"; só
   o balanço das frutas paradas desliga. O corte de três colunas é 1200px, igual
   no JS (`LARGO`) e no `novo.css`.
 - Imagens em `public/novo/shakes/`: copos recortados das fotos do dono (a tampa

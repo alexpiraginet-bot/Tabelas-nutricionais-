@@ -34,15 +34,20 @@
         try {
           document.documentElement.classList.add("home-nova");
           var tc = document.querySelector('meta[name="theme-color"]');
-          if (tc) tc.setAttribute("content", "#F1EADC");
+          if (tc) tc.setAttribute("content", "#CED89C");
           var vp = document.querySelector('meta[name="viewport"]');
           if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1.0, viewport-fit=cover");
+          // Maior elemento da primeira tela: o picolé do primeiro sabor (src/novo/picoles.js).
+          var pi = document.createElement("link");
+          pi.rel = "preload"; pi.as = "image"; pi.fetchPriority = "high"; pi.href = "/novo/picoles/pistache-cb.webp";
+          document.head.appendChild(pi);
         } catch (e) {}
       })();
     </script>
     <style>
-      /* Fundo da home nova antes de o JS chegar: sem clarão creme. */
-      html.home-nova body { background: #F1EADC; }
+      /* Fundo da home nova antes de o JS chegar: a cor do primeiro sabor da
+         abertura (src/novo/picoles.js; npm run test:novo confere). */
+      html.home-nova body { background: #CED89C; }
     </style>
     <meta name="google-site-verification" content="eX0D1MRPNqCxhooNElvd0TG8b54lNzF1kDzh3oXvvvI" />
 
