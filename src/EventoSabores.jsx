@@ -38,7 +38,7 @@ const plural = (n, um, varios) => (n === 1 ? um : varios);
 function Chip({ ativo, onClick, children, radio = false }) {
   return (
     <button type="button" onClick={onClick} {...(radio ? { role: "radio", "aria-checked": ativo } : { "aria-pressed": ativo })} className="fb"
-      style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontSize: 13, fontWeight: 500,
+      style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontSize: 14, fontWeight: 500,
         border: `1px solid ${ativo ? T.pistacheDark : T.border}`, background: ativo ? T.pistacheDark : T.surface, color: ativo ? T.surface : T.ink, transition: "background .15s, color .15s, border-color .15s" }}>
       {children}
     </button>
@@ -127,7 +127,7 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
     <div style={{ display: "grid", gap: 18 }}>
       <div>
         <div className="fd" style={{ fontSize: 22, color: T.ink, lineHeight: 1.2 }}>Sabores do seu evento</div>
-        <div className="fb" style={{ fontSize: 13.5, color: T.inkSoft, marginTop: 6, lineHeight: 1.5 }}>
+        <div className="fb" style={{ fontSize: 15, color: T.inkSoft, marginTop: 6, lineHeight: 1.5 }}>
           {evento.formatoNome} · {evento.convidados} convidados. Escolha até {regra}.
         </div>
       </div>
@@ -135,21 +135,21 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
       {/* A combinação já vem montada: o resumo vem primeiro e diz que está pronta. */}
       <section ref={resumo} aria-label="Sua combinação" style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 16, overflow: "hidden", scrollMarginTop: 90 }}>
         <div className="fb" style={{ padding: "14px 16px 0", fontSize: 15, fontWeight: 600, color: T.ink }}>Sua combinação</div>
-        <div className="fb" style={{ padding: "2px 16px 0", fontSize: 13, color: completa ? T.pistacheDark : T.inkSoft, lineHeight: 1.5 }}>
+        <div className="fb" style={{ padding: "2px 16px 0", fontSize: 14, color: completa ? T.pistacheDark : T.inkSoft, lineHeight: 1.5 }}>
           {completa ? "Pronta. Pode continuar ou trocar sabores na lista abaixo." : "Falta escolher: veja na lista abaixo."}
         </div>
         {conflitos.length > 0 && (
-          <div className="fb" role="alert" style={{ margin: "12px 16px 0", padding: "12px 14px", borderRadius: 12, border: `1px solid ${T.alertaBorda}`, background: T.alertaBg, fontSize: 13.5, color: T.alerta, lineHeight: 1.5 }}>
+          <div className="fb" role="alert" style={{ margin: "12px 16px 0", padding: "12px 14px", borderRadius: 12, border: `1px solid ${T.alertaBorda}`, background: T.alertaBg, fontSize: 15, color: T.alerta, lineHeight: 1.5 }}>
             <strong style={{ fontWeight: 600 }}>{conflitos.map((c) => `${c.nome} contém ${c.alergia}`).join(" · ")}.</strong> Você avisou alergia a isso: troque o sabor ou confirme com a equipe.
           </div>
         )}
         {valor.motivo && (
           <div className="fb" aria-live="polite" style={{ display: "flex", gap: 10, margin: "12px 16px 0", padding: "12px 14px", borderRadius: 12, background: T.bg }}>
             <Selo tam={20} />
-            <div style={{ fontSize: 13.5, color: T.ink, lineHeight: 1.5, flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 15, color: T.ink, lineHeight: 1.5, flex: 1, minWidth: 0 }}>
               <strong style={{ fontWeight: 600 }}>{valor.origem === "ia" ? "Sugestão da Bentô IA" : "Sugestão da Bentô"}.</strong> {valor.motivo}
               {antesDaIA && (
-                <button type="button" onClick={desfazer} className="fb" style={{ display: "inline-flex", alignItems: "center", gap: 5, minHeight: 32, marginLeft: 6, padding: "0 6px", border: "none", background: "transparent", color: T.pistacheDark, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+                <button type="button" onClick={desfazer} className="fb" style={{ display: "inline-flex", alignItems: "center", gap: 5, minHeight: 32, marginLeft: 6, padding: "0 6px", border: "none", background: "transparent", color: T.pistacheDark, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
                   <Undo2 size={14} strokeWidth={1.75} aria-hidden="true" />Desfazer
                 </button>
               )}
@@ -159,11 +159,11 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
         {linhas.map((l) => (
           <div key={l} style={{ padding: "14px 16px", borderBottom: `1px solid ${T.borderSoft}` }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-              <span className="fb" style={{ fontSize: 13, fontWeight: 600, color: T.ink }}>{l === "gelato" ? "Gelato" : "Picolé"}</span>
-              <span className="fm" style={{ fontSize: 12, color: T.inkSoft, fontVariantNumeric: "tabular-nums" }}>{escolhidos[l].length} de {max[l]}</span>
+              <span className="fb" style={{ fontSize: 14, fontWeight: 600, color: T.ink }}>{l === "gelato" ? "Gelato" : "Picolé"}</span>
+              <span className="fm" style={{ fontSize: 14, color: T.inkSoft, fontVariantNumeric: "tabular-nums" }}>{escolhidos[l].length} de {max[l]}</span>
             </div>
             {escolhidos[l].length === 0
-              ? <div className="fb" style={{ fontSize: 13, color: T.inkSoft, marginTop: 8 }}>Nenhum ainda — escolha abaixo.</div>
+              ? <div className="fb" style={{ fontSize: 14, color: T.inkSoft, marginTop: 8 }}>Nenhum ainda — escolha abaixo.</div>
               : (
                 <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0, display: "grid", gap: 8 }}>
                   {escolhidos[l].map((id) => {
@@ -172,7 +172,7 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
                     return (
                       <li key={id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 10, overflow: "hidden", flexShrink: 0, background: T.bgWarm }}><ProductArt product={p} size={40} /></span>
-                        <span className="fb" style={{ flex: 1, minWidth: 0, fontSize: 14.5, color: T.ink }}>{p.name}</span>
+                        <span className="fb" style={{ flex: 1, minWidth: 0, fontSize: 15, color: T.ink }}>{p.name}</span>
                         <button type="button" onClick={() => alterar(l, escolhidos[l].filter((x) => x !== id))} aria-label={`Tirar ${p.name}`}
                           style={{ width: 44, height: 44, borderRadius: 10, border: "none", background: "transparent", color: T.inkSoft, display: "grid", placeItems: "center", cursor: "pointer" }}>
                           <X size={16} strokeWidth={1.75} />
@@ -185,8 +185,8 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
           </div>
         ))}
         <div className="fb" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", padding: "8px 16px 10px" }}>
-          <span style={{ fontSize: 12.5, color: T.inkSoft, lineHeight: 1.5 }}>A equipe confirma a disponibilidade dos sabores para a data.</span>
-          {onEquipeEscolhe && <button type="button" onClick={onEquipeEscolhe} className="fb" style={{ minHeight: 44, padding: "0 4px", border: "none", background: "transparent", color: T.pistacheDark, fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>Prefiro que a Bentô escolha</button>}
+          <span style={{ fontSize: 14, color: T.inkSoft, lineHeight: 1.5 }}>A equipe confirma a disponibilidade dos sabores para a data.</span>
+          {onEquipeEscolhe && <button type="button" onClick={onEquipeEscolhe} className="fb" style={{ minHeight: 44, padding: "0 4px", border: "none", background: "transparent", color: T.pistacheDark, fontSize: 15, fontWeight: 600, cursor: "pointer" }}>Prefiro que a Bentô escolha</button>}
         </div>
       </section>
 
@@ -196,8 +196,8 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
             style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, minHeight: 56, padding: "8px 16px", border: "none", background: "transparent", cursor: "pointer", textAlign: "left", borderRadius: 16 }}>
             <Selo tam={26} />
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontSize: 14.5, fontWeight: 600, color: T.ink }}>Ajustar com a Bentô IA</span>
-              <span style={{ display: "block", fontSize: 12.5, color: T.inkSoft, marginTop: 1, lineHeight: 1.4 }}>Conte quem vai ao evento e ela sugere outra combinação</span>
+              <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: T.ink }}>Ajustar com a Bentô IA</span>
+              <span style={{ display: "block", fontSize: 14, color: T.inkSoft, marginTop: 1, lineHeight: 1.4 }}>Conte quem vai ao evento e ela sugere outra combinação</span>
             </span>
             <ChevronDown size={18} strokeWidth={1.75} color={T.inkSoft} aria-hidden="true" style={{ flexShrink: 0, transform: abrirIA ? "rotate(180deg)" : "none", transition: "transform .2s" }} />
           </button>
@@ -210,15 +210,15 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
                   </Chip>
                 ))}
               </div>
-              <label className="fb" htmlFor="ev-sabores-notas" style={{ display: "block", fontSize: 12.5, color: T.inkSoft, marginTop: 12, marginBottom: 6 }}>Algo mais que a gente deva saber? (opcional)</label>
+              <label className="fb" htmlFor="ev-sabores-notas" style={{ display: "block", fontSize: 14, color: T.inkSoft, marginTop: 12, marginBottom: 6 }}>Algo mais que a gente deva saber? (opcional)</label>
               <textarea id="ev-sabores-notas" className="fb ev-campo" rows={2} value={notas} maxLength={300} onChange={(e) => onNotas(e.target.value)}
                 aria-describedby="ev-sabores-notas-ajuda" placeholder="Ex.: aniversário de 6 anos, um convidado alérgico a amendoim" />
-              <div id="ev-sabores-notas-ajuda" className="fb" style={{ fontSize: 12.5, color: T.inkSoft, marginTop: 6, lineHeight: 1.45 }}>Vai junto nas observações do orçamento, para a equipe ver.</div>
+              <div id="ev-sabores-notas-ajuda" className="fb" style={{ fontSize: 14, color: T.inkSoft, marginTop: 6, lineHeight: 1.45 }}>Vai junto nas observações do orçamento, para a equipe ver.</div>
               <button type="button" onClick={pedirIA} disabled={carregando} className="fb"
-                style={{ marginTop: 12, minHeight: 44, padding: "0 18px", borderRadius: 12, border: "none", background: carregando ? T.border : T.pistacheDark, color: carregando ? T.inkSoft : T.surface, fontSize: 14.5, fontWeight: 600, cursor: carregando ? "default" : "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}>
+                style={{ marginTop: 12, minHeight: 44, padding: "0 18px", borderRadius: 12, border: "none", background: carregando ? T.border : T.pistacheDark, color: carregando ? T.inkSoft : T.surface, fontSize: 15, fontWeight: 600, cursor: carregando ? "default" : "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}>
                 {carregando ? <><LoaderCircle size={16} className="ev-gira" aria-hidden="true" />Montando a combinação…</> : "Sugerir combinação"}
               </button>
-              {erroIA && <div className="fb" role="alert" style={{ fontSize: 13, color: T.alerta, marginTop: 10, lineHeight: 1.5 }}>{erroIA}</div>}
+              {erroIA && <div className="fb" role="alert" style={{ fontSize: 14, color: T.alerta, marginTop: 10, lineHeight: 1.5 }}>{erroIA}</div>}
             </div>
           )}
         </section>
@@ -230,7 +230,7 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
           <div role="tablist" aria-label="Linha" style={{ display: "inline-flex", marginTop: 10, padding: 3, background: T.bgWarm, borderRadius: 12 }}>
             {linhas.map((l) => (
               <button key={l} type="button" role="tab" aria-selected={linha === l} onClick={() => { setLinha(l); setAviso(null); }} className="fb"
-                style={{ minHeight: 44, padding: "0 16px", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 13.5, fontWeight: 600,
+                style={{ minHeight: 44, padding: "0 16px", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 15, fontWeight: 600,
                   background: linha === l ? T.surface : "transparent", color: linha === l ? T.ink : T.inkSoft, boxShadow: linha === l ? "0 1px 2px rgba(35,38,25,.12)" : "none" }}>
                 {l === "gelato" ? "Gelatos" : "Picolés"}
               </button>
@@ -243,7 +243,7 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
           </div>
         )}
         {lista.length === 0
-          ? <div className="fb" style={{ fontSize: 13.5, color: T.inkSoft, marginTop: 14 }}>Nenhum {linha === "gelato" ? "gelato" : "picolé"} com esse filtro.</div>
+          ? <div className="fb" style={{ fontSize: 15, color: T.inkSoft, marginTop: 14 }}>Nenhum {linha === "gelato" ? "gelato" : "picolé"} com esse filtro.</div>
           : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(140px,1fr))", gap: 10, marginTop: 12 }}>
               {lista.map((x) => {
@@ -257,8 +257,8 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
                     <span aria-hidden="true" style={{ display: "block", aspectRatio: "1 / 1", background: T.bgWarm }}><ProductArt product={p} size="100%" /></span>
                     {sel && <span aria-hidden="true" style={{ position: "absolute", top: 8, right: 8, width: 26, height: 26, borderRadius: "50%", background: T.pistacheDark, color: T.surface, display: "grid", placeItems: "center" }}><Check size={15} strokeWidth={2.25} /></span>}
                     <span style={{ display: "block", padding: "10px 12px 12px" }}>
-                      <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: T.ink, lineHeight: 1.25 }}>{x.nome}</span>
-                      <span style={{ display: "block", fontSize: 12, color: T.inkSoft, marginTop: 4, lineHeight: 1.35 }}>
+                      <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: T.ink, lineHeight: 1.25 }}>{x.nome}</span>
+                      <span style={{ display: "block", fontSize: 14, color: T.inkSoft, marginTop: 4, lineHeight: 1.35 }}>
                         {/* Sem lactose não é sem leite (Framboesa Duo): quem tem alergia ao leite precisa ver. */}
                         {[x.semLactose && (x.semLeite ? "Sem lactose" : "Sem lactose · contém leite"), x.nozes && "Tem castanha ou amendoim", !x.semGluten && "Contém glúten", !x.semLactose && !x.nozes && x.semGluten && x.sub].filter(Boolean).join(" · ")}
                       </span>
@@ -273,7 +273,7 @@ export default function EventoSabores({ evento, limites, valor, onChange, iaAtiv
       {/* Rodapé fixo: contadores, aviso de limite e os botões do orçamento,
           sempre à vista enquanto a pessoa percorre a grade. */}
       <div className="ev-rodape" style={{ position: "sticky", bottom: 0, zIndex: 1, margin: "0 -22px -22px", padding: "12px 22px calc(14px + env(safe-area-inset-bottom))", background: T.surface, borderTop: `1px solid ${T.border}`, boxShadow: "0 -12px 24px -20px rgba(35,38,25,.45)" }}>
-        <div className="fb" role="status" aria-live="polite" style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "4px 14px", fontSize: 13, color: T.inkSoft, marginBottom: 10 }}>
+        <div className="fb" role="status" aria-live="polite" style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "4px 14px", fontSize: 14, color: T.inkSoft, marginBottom: 10 }}>
           {linhas.map((l) => (
             <span key={l}>{l === "gelato" ? "Gelato" : "Picolé"} <span className="fm" style={{ fontWeight: 600, color: escolhidos[l].length ? T.pistacheDark : T.ink, fontVariantNumeric: "tabular-nums" }}>{escolhidos[l].length}/{max[l]}</span></span>
           ))}

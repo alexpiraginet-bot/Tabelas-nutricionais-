@@ -1,3 +1,5 @@
+@import "../paleta.css";
+
 /* ============================================================================
    Estilos do site novo (home de bentogelateria.com e /novo.html). Arquivo
    próprio (como movimento/movement.css): o site clássico segue com estilos inline.
@@ -40,23 +42,6 @@
 .n-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .n-pular { position: fixed; left: 12px; top: -80px; z-index: 90; background: var(--papel); color: var(--tinta); padding: 12px 16px; border-radius: 12px; }
 .n-pular:focus { top: 12px; }
-
-/* ---------- campos de cor ----------
-   A linguagem do site: cada bloco é um campo de cor de sabor, chapado, com a
-   tinta que se lê sobre ele. As duas variáveis são as mesmas das vitrines
-   (vitrine.js), então botão, fio e texto secundário funcionam em qualquer campo.
-   Contraste tinta/fundo de 7:1 ou mais em todos: `npm run test:novo` confere.
-   Não crie preto, cinza nem degradê novo: escolha um campo daqui. */
-.is-pist { --vt-fundo: rgb(206 216 156); --vt-tinta: rgb(35 43 18); }
-.is-rosa { --vt-fundo: rgb(243 193 205); --vt-tinta: rgb(66 14 32); }
-.is-ambar { --vt-fundo: rgb(229 186 106); --vt-tinta: rgb(48 26 10); }
-.is-ceu { --vt-fundo: rgb(190 213 221); --vt-tinta: rgb(24 36 46); }
-.is-aperol { --vt-fundo: rgb(243 156 92); --vt-tinta: rgb(50 18 6); }
-.is-verde { --vt-fundo: rgb(62 80 50); --vt-tinta: rgb(248 241 222); }
-.is-cacau { --vt-fundo: rgb(58 30 20); --vt-tinta: rgb(250 236 214); }
-.is-papel { --vt-fundo: rgb(251 247 238); --vt-tinta: rgb(35 38 25); }
-.n-cor { --vt-suave: color-mix(in srgb, var(--vt-tinta) 82%, var(--vt-fundo)); --vt-fio: color-mix(in srgb, var(--vt-tinta) 22%, transparent); --vt-veu: color-mix(in srgb, var(--vt-tinta) 8%, transparent); color: var(--vt-tinta); background-color: var(--vt-fundo); }
-.n-cor :where(a, button, input, select):focus-visible { outline-color: var(--vt-tinta); }
 
 /* Título de seção: a mesma voz da abertura. Sem sobretítulo, sem palavra em
    itálico ou de outra cor. */

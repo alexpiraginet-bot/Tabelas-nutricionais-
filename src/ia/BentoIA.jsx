@@ -60,7 +60,7 @@ async function lerFluxo(resp, onEvento) {
 const linhaFina = `1px solid ${T.borderSoft}`;
 const superficie = { background: T.surface, border: `1px solid ${T.border}`, borderRadius: 16, overflow: "hidden" };
 const ICONE = { size: 16, strokeWidth: 1.75, "aria-hidden": true };
-const base = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, borderRadius: 12, fontSize: 14, fontWeight: 600, cursor: "pointer", textDecoration: "none", whiteSpace: "nowrap" };
+const base = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, borderRadius: 12, fontSize: 15, fontWeight: 600, cursor: "pointer", textDecoration: "none", whiteSpace: "nowrap" };
 const BOTAO = {
   primario: { ...base, padding: "0 16px", border: "none", background: T.pistacheDark, color: T.surface },
   secundario: { ...base, padding: "0 14px", border: `1px solid ${T.border}`, background: T.surface, color: T.ink },
@@ -72,13 +72,13 @@ const AVISO_CRUZADO = "Produção compartilhada: pode conter traços de outros a
 const ALERTA = T.alerta;
 
 function Alegacao({ children }) {
-  return <span className="fb" style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12.5, fontWeight: 500, color: T.pistacheDark }}><Check size={13} strokeWidth={2.25} aria-hidden="true" />{children}</span>;
+  return <span className="fb" style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 14, fontWeight: 500, color: T.pistacheDark }}><Check size={13} strokeWidth={2.25} aria-hidden="true" />{children}</span>;
 }
 function Numero({ valor, rotulo, destaque }) {
   return (
     <span style={{ display: "grid", gap: 1 }}>
       <span className="fm" style={{ fontSize: 15, fontWeight: destaque ? 600 : 500, color: destaque ? T.pistacheDark : T.ink, fontVariantNumeric: "tabular-nums" }}>{valor}</span>
-      <span className="fb" style={{ fontSize: 12, color: T.inkSoft }}>{rotulo}</span>
+      <span className="fb" style={{ fontSize: 14, color: T.inkSoft }}>{rotulo}</span>
     </span>
   );
 }
@@ -97,7 +97,7 @@ function Veredito({ v, style }) {
   // A conclusão em negrito; a ressalva ("pode haver traços…") em texto normal.
   const [conclusao, ...ressalva] = String(v.texto).split(" · ");
   return (
-    <div className="fb" style={{ display: "flex", alignItems: "flex-start", gap: 7, fontSize: 14, lineHeight: 1.4, ...style }}>
+    <div className="fb" style={{ display: "flex", alignItems: "flex-start", gap: 7, fontSize: 15, lineHeight: 1.4, ...style }}>
       <Icone size={16} strokeWidth={2} color={cor} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
       <span><strong style={{ fontWeight: 600, color: cor }}>{conclusao}</strong>{ressalva.length > 0 && <span style={{ color: T.inkSoft }}> · {ressalva.join(" · ")}</span>}</span>
     </div>
@@ -105,10 +105,10 @@ function Veredito({ v, style }) {
 }
 // De onde vem o que o card mostra: dito no próprio card, não só no rodapé do painel.
 function Origem({ children }) {
-  return <div className="fb" style={{ padding: "10px 16px 12px", fontSize: 12, color: T.inkSoft, lineHeight: 1.45 }}>{children}</div>;
+  return <div className="fb" style={{ padding: "10px 16px 12px", fontSize: 14, color: T.inkSoft, lineHeight: 1.45 }}>{children}</div>;
 }
-const textoAlergicos = { fontSize: 13.5, color: T.ink, marginTop: 10, lineHeight: 1.5 };
-const textoMiudo = { fontSize: 12.5, color: T.inkSoft, marginTop: 4, lineHeight: 1.5 };
+const textoAlergicos = { fontSize: 15, color: T.ink, marginTop: 10, lineHeight: 1.5 };
+const textoMiudo = { fontSize: 14, color: T.inkSoft, marginTop: 4, lineHeight: 1.5 };
 const rodapeAcoes = { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", padding: "12px 16px 0", borderTop: linhaFina };
 
 /* ---------- blocos (UI gerada a partir de ids validados) ---------- */
@@ -125,7 +125,7 @@ function LinhaShake({ x, destaque, foco }) {
     <div style={{ display: "flex", gap: 14, padding: 16 }}>
       <span aria-hidden="true" style={{ width: 76, height: 76, borderRadius: 14, background: x.color.bg, color: x.color.ink, display: "grid", placeItems: "center", flexShrink: 0 }}><CupSoda size={28} strokeWidth={1.5} /></span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="fb" style={{ fontSize: 12, color: T.inkSoft }}>Shake proteico · batido na hora</div>
+        <div className="fb" style={{ fontSize: 14, color: T.inkSoft }}>Shake proteico · batido na hora</div>
         <div className="fd" style={{ fontSize: 18, color: T.ink, lineHeight: 1.2, marginTop: 2 }}>{x.name}</div>
         <Veredito v={foco ? vereditoFoco(x, foco) : null} style={{ marginTop: 8 }} />
         <div style={{ display: "flex", gap: 18, marginTop: 10, flexWrap: "wrap" }}>
@@ -159,7 +159,7 @@ function LinhaSabor({ id, acoes, destaque, foco }) {
     <div style={{ display: "flex", gap: 14, padding: 16 }}>
       <Foto x={x} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="fb" style={{ fontSize: 12, color: T.inkSoft }}>{x.category === "bentole" ? "Picolé Bentôlé" : "Gelato"} · {x.portionLabel.replace(/ \(.*\)/, "")}</div>
+        <div className="fb" style={{ fontSize: 14, color: T.inkSoft }}>{x.category === "bentole" ? "Picolé Bentôlé" : "Gelato"} · {x.portionLabel.replace(/ \(.*\)/, "")}</div>
         <div className="fd" style={{ fontSize: 18, color: T.ink, lineHeight: 1.2, marginTop: 2 }}>{x.name}</div>
         <Veredito v={foco ? vereditoFoco(x, foco) : null} style={{ marginTop: 8 }} />
         <div style={{ display: "flex", gap: 18, marginTop: 10, flexWrap: "wrap" }}>
@@ -226,15 +226,15 @@ function Comparacao({ ids, acoes }) {
   ];
   const tabela = (
     <div style={{ overflowX: "auto" }}>
-      <table className="fb" style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+      <table className="fb" style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
         <caption style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Comparação por porção</caption>
         <thead>
           <tr>
-            <th scope="col" style={{ textAlign: "left", padding: "14px 12px 12px 16px", fontWeight: 500, fontSize: 12, color: T.inkSoft, verticalAlign: "top" }}>Por porção</th>
+            <th scope="col" style={{ textAlign: "left", padding: "14px 12px 12px 16px", fontWeight: 500, fontSize: 14, color: T.inkSoft, verticalAlign: "top" }}>Por porção</th>
             {ps.map((p) => (
               <th key={p.id} scope="col" style={{ textAlign: "left", padding: "14px 12px 12px 8px", fontWeight: 400, minWidth: 84, verticalAlign: "top" }}>
                 <Foto x={p} tam={40} raio={10} />
-                <span className="fd" style={{ display: "block", fontSize: 14.5, color: T.ink, lineHeight: 1.2, marginTop: 8 }}>{p.name}</span>
+                <span className="fd" style={{ display: "block", fontSize: 15, color: T.ink, lineHeight: 1.2, marginTop: 8 }}>{p.name}</span>
               </th>
             ))}
           </tr>
@@ -249,8 +249,8 @@ function Comparacao({ ids, acoes }) {
                 {ps.map((p, i) => {
                   const top = vals && vals[i] === alvo;
                   return (
-                    <td key={p.id} className={texto ? "fb" : "fm"} style={{ padding: "9px 12px 9px 8px", fontSize: 13, color: top ? T.pistacheDark : T.ink, fontWeight: top ? 600 : 400, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-                      {f(p)}{top && <span className="fb" style={{ fontSize: 11, fontWeight: 600, marginLeft: 6 }}>{melhor === "max" ? "maior" : "menor"}</span>}
+                    <td key={p.id} className={texto ? "fb" : "fm"} style={{ padding: "9px 12px 9px 8px", fontSize: 14, color: top ? T.pistacheDark : T.ink, fontWeight: top ? 600 : 400, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+                      {f(p)}{top && <span className="fb" style={{ fontSize: 13, fontWeight: 600, marginLeft: 6 }}>{melhor === "max" ? "maior" : "menor"}</span>}
                     </td>
                   );
                 })}
@@ -286,8 +286,8 @@ function Ficha({ id, foco, acoes }) {
         {/* Ingredientes e quantidades da ficha técnica: o texto da IA não pode
             citar número, então a receita tem de estar no card. */}
         <div style={{ padding: "12px 16px 0", borderTop: linhaFina }}>
-          <div className="fb" style={{ fontSize: 13, fontWeight: 600, color: T.ink }}>Ingredientes</div>
-          <ul className="fb" style={{ listStyle: "none", margin: "6px 0 0", padding: 0, display: "grid", gap: 6, fontSize: 13.5, color: T.ink, lineHeight: 1.45 }}>
+          <div className="fb" style={{ fontSize: 14, fontWeight: 600, color: T.ink }}>Ingredientes</div>
+          <ul className="fb" style={{ listStyle: "none", margin: "6px 0 0", padding: 0, display: "grid", gap: 6, fontSize: 15, color: T.ink, lineHeight: 1.45 }}>
             {x.ingredients.map((i) => (
               <li key={i.name} style={{ display: "flex", gap: 10, justifyContent: "space-between" }}>
                 <span style={{ minWidth: 0 }}>{i.name}{i.note && <span style={{ color: T.inkSoft }}> · {i.note}</span>}</span>
@@ -296,7 +296,7 @@ function Ficha({ id, foco, acoes }) {
             ))}
           </ul>
         </div>
-        <div className="fb" style={{ fontSize: 13, color: T.ink, padding: "12px 16px 0", lineHeight: 1.5 }}>{AVISO_CRUZADO}</div>
+        <div className="fb" style={{ fontSize: 14, color: T.ink, padding: "12px 16px 0", lineHeight: 1.5 }}>{AVISO_CRUZADO}</div>
         <Origem>Ficha técnica oficial da Bentô.</Origem>
       </div>
     );
@@ -315,11 +315,11 @@ function Ficha({ id, foco, acoes }) {
           <Foto x={x} tam={48} raio={12} />
           <div style={{ minWidth: 0 }}>
             <div className="fd" style={{ fontSize: 18, color: T.ink, lineHeight: 1.2 }}>{x.name}</div>
-            <div className="fb" style={{ fontSize: 12.5, color: T.inkSoft, marginTop: 2 }}>Alérgicos e restrições</div>
+            <div className="fb" style={{ fontSize: 14, color: T.inkSoft, marginTop: 2 }}>Alérgicos e restrições</div>
           </div>
         </div>
         <Veredito v={f ? vereditoFoco(x, f) : null} style={{ marginTop: 12 }} />
-        <dl className="fb" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "8px 16px", margin: "14px 0 0", fontSize: 14 }}>
+        <dl className="fb" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "8px 16px", margin: "14px 0 0", fontSize: 15 }}>
           {itens.map(([r, v, forte]) => (
             <div key={r} style={{ display: "contents" }}>
               <dt style={{ color: T.inkSoft }}>{r}</dt>
@@ -327,7 +327,7 @@ function Ficha({ id, foco, acoes }) {
             </div>
           ))}
         </dl>
-        <p className="fb" style={{ fontSize: 13, color: T.ink, margin: "12px 0 0", lineHeight: 1.5 }}>{AVISO_CRUZADO}</p>
+        <p className="fb" style={{ fontSize: 14, color: T.ink, margin: "12px 0 0", lineHeight: 1.5 }}>{AVISO_CRUZADO}</p>
         <button onClick={() => tk("IA · Ficha · Abrir", () => acoes.ficha(x.id))} style={{ ...BOTAO.texto, marginTop: 6, marginLeft: -6 }}>Abrir ficha completa<ChevronRight {...ICONE} size={15} /></button>
       </div>
       <Origem>Ficha técnica oficial da Bentô.</Origem>
@@ -396,17 +396,17 @@ function Lojas({ bloco, acoes }) {
           <div key={l.id} style={{ padding: "14px 16px", borderTop: i ? linhaFina : "none" }}>
             <div className="fd" style={{ fontSize: 17, color: T.ink, lineHeight: 1.2 }}>Bentô {l.nome}</div>
             {s && (
-              <div className="fb" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: 13.5, color: T.ink, flexWrap: "wrap" }}>
+              <div className="fb" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: 15, color: T.ink, flexWrap: "wrap" }}>
                 <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: s.aberta ? T.pistache : T.border, flexShrink: 0 }} />
                 <strong style={{ fontWeight: 600 }}>{s.aberta ? "Aberta agora" : "Fechada"}</strong>
                 <span style={{ color: T.inkSoft }}>{s.aberta ? `até ${s.fecha_as}` : s.abre ? `abre ${s.abre}` : `hoje ${s.hoje}`}</span>
               </div>
             )}
-            <div className="fb" style={{ fontSize: 13, color: T.inkSoft, marginTop: 4, lineHeight: 1.5 }}>{l.endereco}</div>
+            <div className="fb" style={{ fontSize: 14, color: T.inkSoft, marginTop: 4, lineHeight: 1.5 }}>{l.endereco}</div>
             {/* O ponto do shopping é balcão: dizer isso aqui evita a pessoa procurar o pedido online dele. */}
-            {l.ponto && <div className="fb" style={{ fontSize: 13, color: T.inkSoft, marginTop: 4, lineHeight: 1.5 }}>Venda no balcão, sem pedido online nem entrega.</div>}
+            {l.ponto && <div className="fb" style={{ fontSize: 14, color: T.inkSoft, marginTop: 4, lineHeight: 1.5 }}>Venda no balcão, sem pedido online nem entrega.</div>}
             {e && e.oferece_entrega === true && (
-              <div className="fb" style={{ display: "flex", alignItems: "flex-start", gap: 6, marginTop: 6, fontSize: 13, lineHeight: 1.45, color: e.entregando_agora ? T.pistacheDark : T.inkSoft }}>
+              <div className="fb" style={{ display: "flex", alignItems: "flex-start", gap: 6, marginTop: 6, fontSize: 14, lineHeight: 1.45, color: e.entregando_agora ? T.pistacheDark : T.inkSoft }}>
                 <Truck {...ICONE} size={15} style={{ flexShrink: 0, marginTop: 1 }} /><span>{textoEntrega(e)}</span>
               </div>
             )}
@@ -433,7 +433,7 @@ function Evento({ bloco, acoes }) {
   if (o.abaixo_do_minimo) {
     return (
       <div style={{ ...superficie, padding: 16 }}>
-        <div className="fb" style={{ fontSize: 14, color: T.ink, lineHeight: 1.55 }}>Para {o.convidados} pessoas o orçamento é feito pela equipe (o online começa em {o.minimo_online} convidados).</div>
+        <div className="fb" style={{ fontSize: 15, color: T.ink, lineHeight: 1.55 }}>Para {o.convidados} pessoas o orçamento é feito pela equipe (o online começa em {o.minimo_online} convidados).</div>
         <a href={zapLink(`Olá! Quero um orçamento de evento para ${o.convidados} pessoas.`)} target="_blank" rel="noopener noreferrer" onClick={() => tk("IA · Evento · WhatsApp")} style={{ ...BOTAO.primario, marginTop: 12 }}><MessageCircle {...ICONE} size={15} />Pedir pelo WhatsApp</a>
       </div>
     );
@@ -450,7 +450,7 @@ function Evento({ bloco, acoes }) {
         {precoUnico && (
           <div className="fb" style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
             <span className="fm" style={{ fontSize: 20, fontWeight: 600, color: T.ink, fontVariantNumeric: "tabular-nums" }}>{brl(fs[0].subtotal_servico)}</span>
-            <span style={{ fontSize: 13, color: T.inkSoft }}>de serviço · {brl(fs[0].servico_por_pessoa)} por pessoa, em qualquer formato</span>
+            <span style={{ fontSize: 14, color: T.inkSoft }}>de serviço · {brl(fs[0].servico_por_pessoa)} por pessoa, em qualquer formato</span>
           </div>
         )}
       </div>
@@ -459,15 +459,15 @@ function Evento({ bloco, acoes }) {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
             <span style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", minWidth: 0 }}>
               <span className="fd" style={{ fontSize: 16, color: T.ink }}>{f.nome}</span>
-              {f.sugerido && <span className="fb" style={{ fontSize: 12, fontWeight: 600, color: T.pistacheDark }}>Indicado para {o.convidados} convidados</span>}
+              {f.sugerido && <span className="fb" style={{ fontSize: 14, fontWeight: 600, color: T.pistacheDark }}>Indicado para {o.convidados} convidados</span>}
             </span>
             {!precoUnico && <span className="fm" style={{ fontSize: 15, fontWeight: 600, color: T.ink, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{brl(f.subtotal_servico)}</span>}
           </div>
-          <div className="fb" style={{ fontSize: 13, color: T.inkSoft, marginTop: 4, lineHeight: 1.45 }}>{f.servico} · {f.rendimento}</div>
+          <div className="fb" style={{ fontSize: 14, color: T.inkSoft, marginTop: 4, lineHeight: 1.45 }}>{f.servico} · {f.rendimento}</div>
         </div>
       ))}
       <div style={{ padding: "14px 16px 0", borderTop: linhaFina }}>
-        <div className="fb" style={{ fontSize: 13, color: T.inkSoft, lineHeight: 1.5 }}>Logística (pelo endereço) e personalização entram no orçamento online. Lá você também escolhe os sabores.</div>
+        <div className="fb" style={{ fontSize: 14, color: T.inkSoft, lineHeight: 1.5 }}>Logística (pelo endereço) e personalização entram no orçamento online. Lá você também escolhe os sabores.</div>
         <button onClick={() => tk("IA · Evento · Abrir orçamento", () => acoes.eventos(o.convidados))} style={{ ...BOTAO.primario, width: "100%", minHeight: 46, marginTop: 12 }}><PartyPopper {...ICONE} size={16} />Montar orçamento com {o.convidados} convidados</button>
       </div>
       <Origem>Mesmo cálculo do orçamento oficial do site.</Origem>
@@ -492,8 +492,8 @@ function Atalho({ bloco, acoes }) {
     <button onClick={ir} className="fb ia-linha" style={{ ...superficie, display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "14px 16px", cursor: "pointer", minHeight: 64 }}>
       {bloco.destino === "whatsapp" && <MessageCircle {...ICONE} size={18} color={T.pistacheDark} style={{ flexShrink: 0 }} />}
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 14.5, fontWeight: 600, color: T.ink }}>{d.rotulo}</span>
-        <span style={{ display: "block", fontSize: 12.5, color: T.inkSoft, marginTop: 2, lineHeight: 1.45 }}>{d.desc}</span>
+        <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: T.ink }}>{d.rotulo}</span>
+        <span style={{ display: "block", fontSize: 14, color: T.inkSoft, marginTop: 2, lineHeight: 1.45 }}>{d.desc}</span>
       </span>
       <ChevronRight {...ICONE} size={18} color={T.inkSoft} style={{ flexShrink: 0 }} />
     </button>
@@ -539,7 +539,7 @@ function TextoResposta({ m }) {
   const lojasVivo = useLojasVivo(em);
   if (!m.texto) return null;
   if (lojas && !lojasVivo) {
-    return <div className="fb" style={{ fontSize: 14, color: T.inkSoft, lineHeight: 1.55 }}>{em > 0 ? `Resposta das ${horaDe(em)} sobre as lojas: ` : "Resposta sobre as lojas: "}horário e entrega mudam ao longo do dia. Toque em Ver agora para a situação atual.</div>;
+    return <div className="fb" style={{ fontSize: 15, color: T.inkSoft, lineHeight: 1.55 }}>{em > 0 ? `Resposta das ${horaDe(em)} sobre as lojas: ` : "Resposta sobre as lojas: "}horário e entrega mudam ao longo do dia. Toque em Ver agora para a situação atual.</div>;
   }
   return <div className="fb" style={{ fontSize: 15.5, color: T.ink, lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{m.texto}</div>;
 }
@@ -552,11 +552,11 @@ function Resposta({ m, vivo, acoes, aviso = true }) {
         : <TextoResposta m={m} />}
       {(m.blocos || []).map((b, i) => <Bloco key={i} b={b} acoes={acoes} />)}
       {aviso && !vivo && (m.interrompida === "falha" || m.interrompida === "parada") && (
-        <div className="fb" style={{ fontSize: 13, color: T.inkSoft, lineHeight: 1.5 }}>{m.interrompida === "parada" ? "Você parou esta resposta antes do fim." : "Esta resposta foi interrompida antes do fim."}</div>
+        <div className="fb" style={{ fontSize: 14, color: T.inkSoft, lineHeight: 1.5 }}>{m.interrompida === "parada" ? "Você parou esta resposta antes do fim." : "Esta resposta foi interrompida antes do fim."}</div>
       )}
       {vivo && m.status && (
         <>
-          <div className="fb" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, color: T.inkSoft }}>
+          <div className="fb" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, color: T.inkSoft }}>
             <LoaderCircle size={15} strokeWidth={2} className="ia-gira" aria-hidden="true" />{m.status}
           </div>
           <Esqueleto status={m.status} />
@@ -767,11 +767,11 @@ export default function BentoIA({ onClose, pergunta, focar, onFicha, onEventos, 
         .ia-painel button:focus-visible,.ia-painel a:focus-visible{outline:2px solid ${T.pistacheDark};outline-offset:2px}
       `}</style>
       <div ref={painel} tabIndex={-1} className="ia-painel" onClick={(e) => e.stopPropagation()} style={altura ? { height: altura.h, top: altura.top, bottom: "auto" } : undefined}>
-        <header style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 8px 10px 16px", borderBottom: `1px solid ${T.border}`, background: T.surface }}>
+        <header className="n-cor is-pist" style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 10px 12px 16px" }}>
           <img src="/bento-logo.webp" alt="" width={36} height={36} style={{ borderRadius: "50%", flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <h2 className="fd" style={{ margin: 0, fontSize: 18, fontWeight: 400, color: T.ink, lineHeight: 1.15 }}>Bentô IA</h2>
-            <div className="fb" style={{ fontSize: 12, color: T.inkSoft, marginTop: 2 }}>Cardápio e tabelas oficiais da Bentô</div>
+            <div className="fb" style={{ fontSize: 14, color: T.inkSoft, marginTop: 2 }}>Cardápio e tabelas oficiais da Bentô</div>
           </div>
           {(msgs.length > 0 || ocupado) && <button onClick={novaConversa} aria-label="Nova conversa" title="Nova conversa" className="ia-icone" style={iconeBotao}><SquarePen size={19} strokeWidth={1.75} /></button>}
           <button onClick={onClose} aria-label="Fechar" className="ia-icone" style={iconeBotao}><X size={21} strokeWidth={1.75} /></button>
@@ -787,11 +787,11 @@ export default function BentoIA({ onClose, pergunta, focar, onFicha, onEventos, 
                 })}
               </div>
               <h3 className="fd" style={{ fontSize: 26, fontWeight: 400, lineHeight: 1.15, color: T.ink, margin: "18px 0 0" }}>Pergunte sobre qualquer sabor</h3>
-              <p className="fb" style={{ fontSize: 14.5, color: T.inkSoft, lineHeight: 1.55, margin: "8px 0 0", maxWidth: 360 }}>Tabelas nutricionais, alérgicos, lojas e eventos, sempre com os dados oficiais da Bentô.</p>
+              <p className="fb" style={{ fontSize: 15, color: T.inkSoft, lineHeight: 1.55, margin: "8px 0 0", maxWidth: 360 }}>Tabelas nutricionais, alérgicos, lojas e eventos, sempre com os dados oficiais da Bentô.</p>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 22, maxWidth: 440 }}>
                 {SUGESTOES.map(({ rotulo, pergunta: p, Icone }) => (
                   <button key={rotulo} onClick={() => tk("IA · Sugestão", () => enviar(p))} className="fb ia-chip"
-                    style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, padding: "0 14px", borderRadius: 999, border: `1px solid ${T.border}`, background: T.surface, color: T.ink, fontSize: 13.5, fontWeight: 500, cursor: "pointer" }}>
+                    style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, padding: "0 14px", borderRadius: 999, border: `1px solid ${T.border}`, background: T.surface, color: T.ink, fontSize: 15, fontWeight: 500, cursor: "pointer" }}>
                     <Icone size={15} strokeWidth={1.75} color={T.pistacheDark} aria-hidden="true" />{rotulo}
                   </button>
                 ))}
@@ -810,7 +810,7 @@ export default function BentoIA({ onClose, pergunta, focar, onFicha, onEventos, 
                 ? <Info size={18} strokeWidth={1.75} color={T.inkSoft} style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true" />
                 : <CircleAlert size={18} strokeWidth={1.75} color={ALERTA} style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true" />}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="fb" style={{ fontSize: 14, color: T.ink, lineHeight: 1.5 }}>{erro}</div>
+                <div className="fb" style={{ fontSize: 15, color: T.ink, lineHeight: 1.5 }}>{erro}</div>
                 <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
                   <button onClick={tentarDeNovo} style={BOTAO.secundario}><RotateCcw {...ICONE} size={15} />Tentar de novo</button>
                   <a href={zapLink("")} target="_blank" rel="noopener noreferrer" style={BOTAO.texto}><MessageCircle {...ICONE} size={15} />Falar no WhatsApp</a>
@@ -832,7 +832,7 @@ export default function BentoIA({ onClose, pergunta, focar, onFicha, onEventos, 
               ? <button type="button" onClick={parar} aria-label="Parar resposta" title="Parar" style={{ width: 44, height: 44, borderRadius: "50%", border: "none", background: T.ink, color: T.surface, display: "grid", placeItems: "center", flexShrink: 0, cursor: "pointer" }}><Square size={13} strokeWidth={2.25} fill="currentColor" /></button>
               : <button type="submit" disabled={!entrada.trim()} aria-label="Enviar pergunta" style={{ width: 44, height: 44, borderRadius: "50%", border: "none", background: entrada.trim() ? T.pistacheDark : T.border, color: T.surface, display: "grid", placeItems: "center", flexShrink: 0, cursor: entrada.trim() ? "pointer" : "default", transition: "background .2s" }}><ArrowUp size={18} strokeWidth={2} /></button>}
           </form>
-          <p className="fb" style={{ fontSize: 12, color: T.inkSoft, textAlign: "center", margin: "8px 0 0", lineHeight: 1.4 }}>
+          <p className="fb" style={{ fontSize: 14, color: T.inkSoft, textAlign: "center", margin: "8px 0 0", lineHeight: 1.4 }}>
             Alergia grave? Confirme com a equipe antes de consumir · <a href="/?privacidade=1" target="_blank" rel="noopener noreferrer" style={{ color: T.pistacheDark, display: "inline-block", padding: "14px 6px", margin: "-14px -6px" }}>Privacidade</a>
           </p>
         </div>

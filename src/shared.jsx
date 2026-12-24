@@ -1,6 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { X } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { MOOD_META } from "./data.js";
+import { visualPicole } from "./novo/picoles.js";
 
 export const tk = (name, fn) => {
   try { track(name); } catch {}
@@ -38,11 +40,13 @@ export function distanciaM(aLat, aLng, bLat, bLng) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+// Os mesmos tons da home nova (paleta.css e novo.css). Campo de cor é classe
+// (n-cor is-pist…), não token: aqui ficam só papel, tinta, fio e alerta.
 export const T = {
-  bg:"#F6F1E7",bgWarm:"#EFE7D6",surface:"#FFFDF7",
+  bg:"#F1EADC",bgWarm:"#E9E0CE",surface:"#FBF7EE",
   ink:"#232619",inkSoft:"#5E6353",
-  pistache:"#7C8C66",pistacheDark:"#46583A",
-  border:"#E4DCC9",borderSoft:"#EFE8D8",accent:"#C9A24A",accentInk:"#7A5E1E",
+  pistache:"#7C8C66",pistacheDark:"#3E5032",realce:"#E6EACB",
+  border:"#DDD2BC",borderSoft:"#E6DCC9",accent:"#C49E62",accentInk:"#7A5E1E",
   // Alerta (conflito de alergia, erro): um só tom em todo o site.
   alerta:"#8A3B12",alertaBg:"#FBF1EA",alertaBorda:"#E7C9B5",
 };
@@ -77,30 +81,57 @@ export function PicoleSVG({p,size=200,id}){
 }
 
 
+// Foto do sabor: o Bentôlé recortado (vai sobre a cor dele, visualPicole) ou a
+// foto do gelato. A mesma escolha da home nova.
+export const fotoSabor=(p)=>visualPicole(p.id)?.foto||(p.category==="gelato"?`/novo/sabores/${p.id}.jpg`:p.image||`/sabores/${p.id}.jpg`);
+
 export function ProductArt({product,size}){
-  // Foto por convenção (/sabores/<id>.jpg); se faltar, cai para a arte SVG.
+  // Se a foto faltar, cai para a arte SVG.
   const [err,setErr]=useState(false);
-  const src=product.image||`/sabores/${product.id}.jpg`;
-  if(src&&!err) return <img src={src} alt={product.name} loading="lazy" decoding="async" width={size} height={size} onError={()=>setErr(true)} style={{width:size,height:size,objectFit:"cover",borderRadius:10,background:T.bgWarm}}/>;
-  return product.category==="gelato"?<GelatoSVG p={product.palette} size={size} id={product.id}/>:<PicoleSVG p={product.palette} size={size} id={product.id}/>;
+  const v=visualPicole(product.id);
+  if(err) return product.category==="gelato"?<GelatoSVG p={product.palette} size={size} id={product.id}/>:<PicoleSVG p={product.palette} size={size} id={product.id}/>;
+  return <img src={fotoSabor(product)} alt={product.name} loading="lazy" decoding="async" width={size} height={size} onError={()=>setErr(true)}
+    style={{...(v?v.estilo:null),width:size,height:size,objectFit:v?"contain":"cover",padding:v?size*.07:0,boxSizing:"border-box",borderRadius:size*.24,background:v?"var(--vt-fundo)":T.bgWarm}}/>;
 }
 
 
-export function MoodChip({mood,small}){
+export function MoodChip({mood}){
   const m=MOOD_META[mood];if(!m)return null;
-  return(<span style={{fontSize:small?9:10,letterSpacing:"0.1em",padding:small?"3px 7px":"4px 9px",background:m.bg,color:m.color,borderRadius:9,textTransform:"uppercase",whiteSpace:"nowrap",display:"inline-flex",alignItems:"center",gap:4,fontFamily:"'JetBrains Mono',monospace"}}><span>{m.icon}</span>{m.label}</span>);
+  return <span className="c-chip">{m.label}</span>;
 }
 
 export function Chip({children,tone="neutral"}){
-  const t={neutral:{bg:T.bgWarm,color:T.ink,border:T.border},good:{bg:"#E5EBD3",color:T.pistacheDark,border:"#C7D29F"},warn:{bg:"#F2E2C5",color:"#7A5320",border:"#D9BD8A"}}[tone];
-  return(<span style={{fontSize:10,letterSpacing:"0.12em",padding:"4px 8px",background:t.bg,color:t.color,border:`1px solid ${t.border}`,borderRadius:9,textTransform:"uppercase",fontFamily:"'JetBrains Mono',monospace"}}>{children}</span>);
+  return <span className={`c-chip is-${tone}`}>{children}</span>;
 }
 
 export function MacroBar({label,value,max,color=T.pistacheDark}){
   const pct=Math.min(100,(value/max)*100);
-  return(<div style={{marginBottom:9}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}><span style={{fontSize:9,letterSpacing:"0.18em",color:T.inkSoft,textTransform:"uppercase",fontFamily:"'JetBrains Mono',monospace"}}>{label}</span><span style={{fontSize:10,color:T.ink,fontWeight:500,fontFamily:"'JetBrains Mono',monospace"}}>{value}g</span></div><div style={{height:5,background:T.borderSoft,borderRadius:99,overflow:"hidden"}}><div style={{height:"100%",width:`${pct}%`,background:color,borderRadius:99,transition:"width .6s cubic-bezier(.2,.8,.2,1)"}}/></div></div>);
+  return(<div style={{marginBottom:10}}><div className="fb" style={{display:"flex",justifyContent:"space-between",marginBottom:4,fontSize:14}}><span style={{color:T.inkSoft}}>{label}</span><span style={{color:T.ink,fontWeight:600}}>{br(value)} g</span></div><div style={{height:5,background:T.borderSoft,borderRadius:99,overflow:"hidden"}}><div style={{height:"100%",width:`${pct}%`,background:color,borderRadius:99,transition:"width .6s cubic-bezier(.2,.8,.2,1)"}}/></div></div>);
 }
 
+/* Folha: a moldura de todo modal do site clássico. Topo em campo de cor (cor =
+   classe de paleta.css), título em Fraunces e fechar de 44px; no celular sobe de
+   baixo e ocupa a largura. Prende o Tab e recebe o foco ao abrir. Quem trava a
+   rolagem e ouve o Esc continua sendo o useModal de cada modal. */
+export function Folha({rotulo,titulo,apoio,cor="is-pist",largura=480,z=300,onClose,raizRef,children}){
+  const propria=useRef(null), raiz=raizRef||propria;
+  usePrendeFoco(raiz);
+  useEffect(()=>{raiz.current?.focus({preventScroll:true});},[raiz]);
+  return(
+    <div className="c-fundo fade no-print" onClick={onClose} role="dialog" aria-modal="true" aria-label={rotulo||titulo} style={{zIndex:z}}>
+      <div ref={raiz} tabIndex={-1} className="c-folha rise" onClick={e=>e.stopPropagation()} style={{maxWidth:largura}}>
+        <div className={`c-topo n-cor ${cor}`}>
+          <div>
+            <h2 className="c-titulo">{titulo}</h2>
+            {apoio&&<p className="c-apoio">{apoio}</p>}
+          </div>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="c-x"><X size={20} strokeWidth={1.8}/></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 // Botões flutuantes (horários, suporte, selo da Lex, avisos do Clube) por cima
 // de um modal tapam conteúdo e botão — no celular, o "Suporte" cobria o
@@ -158,13 +189,20 @@ function soltarRolagem(){
   }
 }
 
+// Pilha, porque modal abre modal (parceria → formulário): o Esc fecha só o de
+// cima. Antes fechava todos de uma vez, e o formulário ia junto com a página.
+const abertos=[];
 export function useModal(onClose){
+  const fechar=useRef(onClose);
+  useEffect(()=>{fechar.current=onClose;});
   useEffect(()=>{
-    const h=e=>{if(e.key==="Escape")onClose();};
+    const eu={};
+    abertos.push(eu);
+    const h=e=>{if(e.key==="Escape"&&abertos[abertos.length-1]===eu)fechar.current();};
     document.addEventListener("keydown",h);
     travarRolagem();
-    return()=>{document.removeEventListener("keydown",h);soltarRolagem();};
-  },[onClose]);
+    return()=>{document.removeEventListener("keydown",h);abertos.splice(abertos.indexOf(eu),1);soltarRolagem();};
+  },[]);
 }
 
 // Tab não sai do modal. aria-modal esconde o fundo do leitor de tela, mas não
@@ -205,6 +243,8 @@ export const onImgErr=e=>{if(!e.currentTarget.dataset.fb){e.currentTarget.datase
 export const VD={kcal:2000,carbs:300,addedSugars:50,protein:50,fat:65,satFat:20,fiber:25,sodium:2000};
 // Arredondamento/formatação pt-BR (vírgula decimal); sódio < 5 mg = não significativo → "0"
 
+// Alegação vem do cadastro em caixa alta ("FONTE DE PROTEÍNA"); na tela, como frase.
+export const frase=t=>t?t.charAt(0)+t.slice(1).toLowerCase():"";
 export const br=v=>Number.isInteger(v)?String(v):String(v).replace(".",",");
 // Ordem da lista de ingredientes: decrescente de quantidade na receita
 // (RDC 727/2022, art. 22 — obrigatória no rótulo). g e mL são tratados como

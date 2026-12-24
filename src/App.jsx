@@ -8,14 +8,16 @@ import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } fro
 // Regra da casa: movimento comandado pela rolagem NUNCA desliga — Reduce
 // Motion corta animação autônoma, não gesto do usuário (ver CLAUDE.md).
 import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from "motion/react";
-import { ArrowLeft, ChevronRight, Search, Leaf, Beaker, Filter, Heart, Scale, X, Sparkles, Target, Printer, Clock } from "lucide-react";
+import { Bike, ArrowLeft, ChevronRight, Search, Leaf, Beaker, Filter, Heart, Scale, X, Sparkles, Target, Printer, Clock, ArrowUpRight } from "lucide-react";
 import { PRODUCTS, SHAKES, AVISO_POLIOL, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim } from "./data.js";
 import { Analytics } from "@vercel/analytics/react";
 import { track } from "@vercel/analytics";
-import { tk, T, LOJAS, PEDIR_URL, ENTREGA_ESTADO_URL, distanciaM, DECK_URL, BentoLogo, GelatoSVG, PicoleSVG, ProductArt, MoodChip, Chip, MacroBar, useModal, onImgErr, IMG_FB, VD, br, orderIngredients } from "./shared.jsx";
+import { tk, T, LOJAS, PEDIR_URL, ENTREGA_ESTADO_URL, distanciaM, DECK_URL, BentoLogo, GelatoSVG, PicoleSVG, ProductArt, MoodChip, Chip, MacroBar, useModal, onImgErr, fotoSabor, frase, IMG_FB, VD, br, orderIngredients } from "./shared.jsx";
 import { janelaEntrega as janelaDe } from "./lojas.js";
 import { diasVigentes } from "./lojas.js";
 import WorldFundo from "./WorldFundo.jsx";
+import { visualPicole, imagem as imagemPicole } from "./novo/picoles.js";
+import "./classico.css";
 import EntradaIA, { useIAAtiva } from "./ia/EntradaIA.jsx";
 import { registrarFerramentasWebMCP } from "./ia/webmcp.js";
 // Movimento cinematográfico de rolagem para os cards REAIS da home:
@@ -51,7 +53,8 @@ const QuizModal = lazy(() => import("./modals.jsx").then(m => ({ default: m.Quiz
 const CompareModal = lazy(() => import("./modals.jsx").then(m => ({ default: m.CompareModal })));
 const FavoritesModal = lazy(() => import("./modals.jsx").then(m => ({ default: m.FavoritesModal })));
 const ClubeBento = lazy(() => import("./modals.jsx").then(m => ({ default: m.ClubeBento })));
-const CardapioDigital = lazy(() => import("./modals.jsx").then(m => ({ default: m.CardapioDigital })));
+// O cardápio é o do pedido online, o mesmo da home nova (itens e preços do totem).
+const CardapioOficial = lazy(() => Promise.all([import("./novo/Cardapio.jsx"), import("./novo/novo.css")]).then(([m]) => ({ default: m.default })));
 const SejaParceiro = lazy(() => import("./modals.jsx").then(m => ({ default: m.SejaParceiro })));
 const EventosModal = lazy(() => import("./modals.jsx").then(m => ({ default: m.EventosModal })));
 const FaqModal = lazy(() => import("./modals.jsx").then(m => ({ default: m.FaqModal })));
@@ -64,16 +67,13 @@ const GLP1Modal = lazy(() => import("./modals.jsx").then(m => ({ default: m.GLP1
 const BentoIA = lazy(() => import("./ia/BentoIA.jsx"));
 
 function GStyle(){return(<style>{`
-.fd{font-family:'Fraunces',Georgia,serif}
-.fb{font-family:'DM Sans',system-ui,sans-serif}
-.fm{font-family:'JetBrains Mono',ui-monospace,monospace}
 .fade{animation:fade .35s ease both}
 .rise{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .hl{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .2s}
 .hl:hover{transform:translateY(-3px);border-color:${T.accent};box-shadow:0 18px 44px -20px rgba(70,88,58,.30)}
-.hd{background-image:linear-gradient(90deg,${T.border} 50%,transparent 0);background-size:6px 1px;background-repeat:repeat-x;height:1px}
+.hd{height:1px;background:${T.border}}
 .gn{position:relative}
 .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none;overscroll-behavior-x:contain}
 /* A rolagem para em quem a recebeu. Sem isto, chegar ao fim de um modal faz o
@@ -85,12 +85,10 @@ function GStyle(){return(<style>{`
 button{cursor:pointer}
 :focus{outline:none}
 :focus-visible{outline:2px solid ${T.pistacheDark};outline-offset:2px}
-.hdr{position:sticky;top:0;z-index:40;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.hdr{position:sticky;top:0;z-index:40}
 /* vidro fosco estilo iOS — usado nos painéis que flutuam sobre o filme da home */
 .glass{background:rgba(255,253,247,var(--vidro,.62));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.55)}
 .shell{min-height:100dvh}
-.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start}
-@media(max-width:760px){.detail-grid{grid-template-columns:1fr}}
 .cmp-first{position:sticky;left:0;background:${T.surface};z-index:1}
 @media print{
   @page{margin:12mm}
@@ -111,30 +109,16 @@ button{cursor:pointer}
 
 function Header({onHome,compareCount,onOpenCompare,onQuiz,favorites,onOpenFavs}){
   return(
-    <header className="hdr no-print" style={{background:`${T.bg}C9`,borderBottom:`1px solid ${T.border}`}}>
-      <div style={{maxWidth:1152,margin:"0 auto",padding:"12px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
-        <button onClick={onHome} aria-label="Início" style={{display:"flex",alignItems:"center",gap:12,background:"none",border:"none"}}>
-          <BentoLogo size={38}/>
-          <div style={{lineHeight:1.3,textAlign:"left"}}>
-            <div className="fd" style={{fontSize:14,color:T.ink}}>Bentô</div>
-            <div className="fm" style={{fontSize:8,letterSpacing:"0.3em",color:T.inkSoft,textTransform:"uppercase"}}>Gelatos</div>
-          </div>
+    <header className="hdr c-barra no-print">
+      <div className="c-barra-dentro">
+        <button onClick={onHome} aria-label="Bentô Gelatos: voltar ao site" className="c-marca">
+          <BentoLogo size={44}/>
+          <span className="c-marca-nome">Bentô Gelatos</span>
         </button>
-        <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-          {favorites.length>0&&(
-            <button onClick={onOpenFavs} aria-label={`Abrir meus ${favorites.length} favoritos`} className="fm" style={{display:"flex",alignItems:"center",gap:5,fontSize:9,letterSpacing:"0.14em",color:T.pistacheDark,textTransform:"uppercase",background:T.bgWarm,border:`1px solid ${T.border}`,borderRadius:999,padding:"8px 13px",cursor:"pointer"}}>
-              <Heart size={12} fill={T.pistacheDark} style={{color:T.pistacheDark}}/> {favorites.length}
-            </button>
-          )}
-          {compareCount>0&&(
-            <button onClick={onOpenCompare} className="fb" aria-label={`Comparar ${compareCount} sabores`} style={{background:T.bgWarm,color:T.ink,border:`1px solid ${T.border}`,borderRadius:999,padding:"9px 15px",fontSize:12,display:"flex",alignItems:"center",gap:6,position:"relative"}}>
-              <Scale size={13}/><span className="fm" style={{fontSize:9,letterSpacing:"0.14em"}}>Comparar</span>
-              <span style={{position:"absolute",top:-6,right:-6,background:T.pistacheDark,color:T.surface,borderRadius:"50%",width:18,height:18,fontSize:10,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"monospace"}}>{compareCount}</span>
-            </button>
-          )}
-          <button onClick={onQuiz} className="fb" style={{background:T.pistacheDark,color:T.surface,border:"none",borderRadius:999,padding:"10px 17px",fontSize:12,fontWeight:500,display:"flex",alignItems:"center",gap:6}}>
-            <Sparkles size={13}/>Encontre seu sabor
-          </button>
+        <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",justifyContent:"flex-end"}}>
+          {favorites.length>0&&<button onClick={onOpenFavs} aria-label={`Abrir meus ${favorites.length} favoritos`} className="c-btn c-btn-vazado"><Heart size={16} fill="currentColor"/>{favorites.length}</button>}
+          {compareCount>0&&<button onClick={onOpenCompare} aria-label={`Comparar ${compareCount} sabores`} className="c-btn c-btn-vazado">Comparar <span className="c-conta">{compareCount}</span></button>}
+          <button onClick={onQuiz} className="c-btn c-btn-tinta">Achar meu sabor</button>
         </div>
       </div>
     </header>
@@ -200,9 +184,9 @@ function PhotoBanner({as="button",href,target,onClick,img,imgPos,selo,title,sub,
           style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",objectPosition:imgPos||"center",scale:1.14,y:parYCol,willChange:"transform"}}/>
       </div>
       <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",justifyContent:"center",padding:"15px 8px 15px 18px"}}>
-        {selo&&<span className="fm" style={{display:"inline-block",alignSelf:"flex-start",fontSize:8.5,letterSpacing:"0.22em",textTransform:"uppercase",color:T.accent,background:"transparent",border:`1px solid ${T.accent}`,borderRadius:999,padding:"3px 11px",marginBottom:8}}>{selo}</span>}
+        {selo&&<span className="fm" style={{display:"inline-block",alignSelf:"flex-start",fontSize:13,color:T.accent,background:"transparent",border:`1px solid ${T.accent}`,borderRadius:999,padding:"3px 11px",marginBottom:8}}>{selo}</span>}
         <div className="fd" style={{fontSize:"clamp(18px,3vw,22px)",color:T.pistacheDark,lineHeight:1.08,letterSpacing:"-0.01em"}}>{title}</div>
-        <div className="fb" style={{fontSize:12.5,color:T.inkSoft,marginTop:4,lineHeight:1.4}}>{sub}</div>
+        <div className="fb" style={{fontSize:14,color:T.inkSoft,marginTop:4,lineHeight:1.4}}>{sub}</div>
       </div>
       <span aria-hidden="true" style={{display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,alignSelf:"center",margin:"0 14px 0 4px",width:34,height:34,borderRadius:"50%",background:T.pistacheDark,color:T.surface}}><ChevronRight size={18} strokeWidth={2}/></span>
     </>
@@ -262,7 +246,7 @@ function FilmRail(){
   };
   return(
     <div style={{position:"fixed",right:22,top:"50%",transform:"translateY(-50%)",zIndex:40,display:"flex",flexDirection:"column",alignItems:"center",gap:10}}>
-      <span className="fm" style={{fontSize:8.5,letterSpacing:"0.3em",textTransform:"uppercase",color:T.inkSoft,writingMode:"vertical-rl"}}>filme do ateliê</span>
+      <span className="fm" style={{fontSize:13,color:T.inkSoft,writingMode:"vertical-rl"}}>filme do ateliê</span>
       <div style={{position:"relative",width:1,height:168,background:"rgba(58,69,40,.22)"}}>
         <motion.span aria-hidden="true" style={{position:"absolute",left:-2.5,top:cursorTop,width:6,height:6,marginTop:-3,borderRadius:"50%",background:T.accent,boxShadow:"0 0 0 3px rgba(201,162,74,.22)"}}/>
         {Array.from({length:6},(_,i)=>(
@@ -273,7 +257,7 @@ function FilmRail(){
           </button>
         ))}
       </div>
-      <span className="fm" style={{fontSize:9,letterSpacing:"0.14em",color:T.pistacheDark}}>0{leg+1}<span style={{color:T.inkSoft}}>/06</span></span>
+      <span className="fm" style={{fontSize:13,color:T.pistacheDark}}>0{leg+1}<span style={{color:T.inkSoft}}>/06</span></span>
     </div>
   );
 }
@@ -479,8 +463,8 @@ function AreaEntrega({loja,estado}){
   const km=(raio/1000).toFixed(1).replace(".",",");
   return(
     <div style={{marginTop:12,padding:"12px 14px",background:T.bg,border:`1px solid ${T.border}`,borderRadius:12}}>
-      <div className="fb" style={{fontSize:12.5,color:T.ink,lineHeight:1.5}}>
-        🛵 <b>Nossa entrega chega a {km} km</b> a partir desta loja, das {faixaHorario(estado)}.
+      <div className="fb" style={{fontSize:14,color:T.ink,lineHeight:1.5}}>
+        <b>Nossa entrega chega a {km} km</b> a partir desta loja, das {faixaHorario(estado)}.
       </div>
       {/* Fora do horário a informação CONTINUA na tela — quem chega de
           madrugada precisa saber que existe entrega e qual é a área. Só ganha
@@ -489,20 +473,20 @@ function AreaEntrega({loja,estado}){
           nem iFood — mesmo que a janela de entrega já tenha começado (domingo
           abre ao meio-dia e a janela abre às 11h). */}
       {(!lojaAberta||!noHorario(estado))&&(
-        <div className="fb" style={{fontSize:11.5,color:T.inkSoft,marginTop:6,lineHeight:1.45}}>
+        <div className="fb" style={{fontSize:13,color:T.inkSoft,marginTop:6,lineHeight:1.45}}>
           {lojaAberta
-            ? <>Agora estamos fora do horário de entrega — dá para retirar na loja{loja.ifood?" ou pedir pelo iFood":""}.</>
-            : <>Agora estamos fora do horário — a loja está fechada e a entrega, o iFood e a retirada voltam no próximo horário de funcionamento.</>}
+            ? <>Agora estamos fora do horário de entrega. Dá para retirar na loja{loja.ifood?" ou pedir pelo iFood":""}.</>
+            : <>A loja está fechada agora. A entrega, o iFood e a retirada voltam no próximo horário de funcionamento.</>}
         </div>
       )}
-      <button onClick={conferir} className="fm" style={{marginTop:9,fontSize:9.5,letterSpacing:"0.12em",textTransform:"uppercase",background:"transparent",color:T.pistacheDark,border:`1px solid ${T.pistacheDark}`,borderRadius:999,padding:"8px 14px",cursor:"pointer"}}>
+      <button onClick={conferir} className="c-btn c-btn-vazado" style={{marginTop:12,minHeight:44,padding:"0 18px"}}>
         Entrega no meu endereço?
       </button>
-      {msg&&<div className="fb" style={{fontSize:11.5,color:T.inkSoft,marginTop:8}}>{msg}</div>}
+      {msg&&<div className="fb" style={{fontSize:13,color:T.inkSoft,marginTop:8}}>{msg}</div>}
       {res&&(res.dentro?(
         <div role="status" style={{marginTop:8}}>
-          <div className="fb" style={{fontSize:12.5,lineHeight:1.5,color:T.pistacheDark,fontWeight:700}}>
-            Sim! Você está a {res.km} km da loja — dentro da nossa área de entrega.
+          <div className="fb" style={{fontSize:14,lineHeight:1.5,color:T.pistacheDark,fontWeight:700}}>
+            Sim! Você está a {res.km} km da loja, dentro da nossa área de entrega.
           </div>
           {/* Confirmar a área e não ter para onde ir era um beco sem saída: quem
               descobre que é atendido precisa do caminho do pedido ali mesmo. Só
@@ -510,17 +494,17 @@ function AreaEntrega({loja,estado}){
               entrega, mesmo que a janela de entrega já tenha começado. */}
           {lojaAberta&&noHorario(estado)&&
             <a href={PEDIR_URL} target="_blank" rel="noopener" onClick={()=>tk("Entrega · Dentro da área · Pedir · "+loja.nome)}
-              className="fm" style={{display:"inline-block",marginTop:9,fontSize:9.5,letterSpacing:"0.12em",textTransform:"uppercase",background:T.pistacheDark,color:T.surface,border:"none",borderRadius:999,padding:"9px 15px",textDecoration:"none"}}>
+              className="c-btn c-btn-tinta" style={{marginTop:12,minHeight:44,padding:"0 18px"}}>
               Pedir com entrega
             </a>}
         </div>
       ):(
         <div role="status" style={{marginTop:8}}>
-          <div className="fb" style={{fontSize:12.5,color:T.inkSoft,lineHeight:1.5}}>
-            Você está a {res.km} km, fora da nossa entrega própria.{lojaAberta?" Dá para retirar na loja — ou receber pelo iFood:":" A loja está fechada agora; volte no horário de funcionamento para retirar ou pedir pelo iFood."}
+          <div className="fb" style={{fontSize:14,color:T.inkSoft,lineHeight:1.5}}>
+            Você está a {res.km} km, fora da nossa entrega própria.{lojaAberta?" Dá para retirar na loja ou receber pelo iFood:":" A loja está fechada agora; volte no horário de funcionamento para retirar ou pedir pelo iFood."}
           </div>
           {lojaAberta&&loja.ifood&&<a href={loja.ifood} target="_blank" rel="noopener" onClick={()=>tk("Entrega · Fora de área · iFood · "+loja.nome)}
-            className="fm" style={{display:"inline-block",marginTop:9,fontSize:9.5,letterSpacing:"0.12em",textTransform:"uppercase",background:T.ink,color:T.bg,border:"none",borderRadius:999,padding:"9px 15px",textDecoration:"none"}}>
+            className="c-btn c-btn-tinta" style={{marginTop:12,minHeight:44,padding:"0 18px"}}>
             Pedir pelo iFood
           </a>}
         </div>
@@ -540,9 +524,9 @@ function FaixaEntregaGratis({cfg}){
   const texto=String(gratis.texto||gratis.selo||"Entrega grátis").slice(0,60);
   return(
     <div className="rise fb" role="status" style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"center",gap:9,
-      background:T.ink,color:T.bg,border:"1px solid #C9A24A",borderRadius:999,padding:"11px 18px",marginTop:14,
-      fontSize:13,fontWeight:600,letterSpacing:"0.01em",textAlign:"center",animationDelay:"210ms"}}>
-      <Sparkles size={15} aria-hidden="true" style={{color:"#C9A24A",flexShrink:0}}/>
+      background:T.pistacheDark,color:T.surface,borderRadius:999,padding:"13px 20px",marginTop:14,
+      fontSize:14,fontWeight:600,textAlign:"center",animationDelay:"210ms"}}>
+      <Bike size={18} aria-hidden="true" style={{flexShrink:0}}/>
       <span>{texto}</span>
     </div>
   );
@@ -593,36 +577,33 @@ function Home({onTabelas,onPitch,onParceria,onDelivery,onEventos,onVagas,quiz,on
         {/* Hero premium — painel de vidro iOS flutuando sobre o filme do atelier.
             HeroRecede: ao rolar, o painel recua em profundidade e o filme assume. */}
         <HeroRecede>
-        <div className="glass" style={{width:"100%",borderRadius:28,padding:"28px 18px 26px",display:"flex",flexDirection:"column",alignItems:"center",boxShadow:"0 24px 60px -38px rgba(35,38,25,.45)"}}>
+        <div className="n-cor is-pist" style={{width:"100%",borderRadius:36,padding:"32px 20px 30px",display:"flex",flexDirection:"column",alignItems:"center"}}>
         <div className="rise"><BentoLogo size={84}/></div>
-        <h1 className="fd rise" style={{fontSize:"clamp(28px,5.2vw,48px)",lineHeight:1.04,color:T.ink,marginTop:16,fontWeight:400,letterSpacing:"-0.02em",animationDelay:"50ms"}}>
-          Gelato com <em style={{color:T.pistacheDark,fontStyle:"italic"}}>propósito</em>
-        </h1>
-        <p className="fb rise" style={{maxWidth:400,margin:"10px auto 0",color:T.inkSoft,fontSize:13.5,lineHeight:1.6,animationDelay:"100ms"}}>
-          Sobremesas funcionais com estética premium. Sem adição de açúcares, alto padrão nutricional.
+        <h1 className="c-h1 rise" style={{fontSize:"clamp(44px,8vw,76px)",marginTop:18,animationDelay:"50ms"}}>Gelato com propósito</h1>
+        <p className="c-lead rise" style={{maxWidth:"34ch",margin:"16px auto 0",animationDelay:"100ms"}}>
+          Gelato, picolé e shake com a tabela nutricional de cada sabor aberta.
         </p>
-        <div className="rise" style={{display:"flex",gap:10,flexWrap:"wrap",justifyContent:"center",marginTop:20,animationDelay:"150ms"}}>
-          <button onClick={()=>tk("Ver cardápio",verCardapio)} className="fb" style={{background:T.pistacheDark,color:T.surface,border:"none",borderRadius:999,padding:"12px 22px",fontSize:13,fontWeight:500,cursor:"pointer",letterSpacing:"0.01em"}}>Ver cardápio</button>
-          <button onClick={()=>tk("Tabelas & sabores",onTabelas)} className="fb" style={{background:"transparent",color:T.ink,border:`1px solid ${T.border}`,borderRadius:999,padding:"12px 22px",fontSize:13,fontWeight:500,cursor:"pointer"}}>Tabelas & sabores</button>
+        <div className="rise" style={{display:"flex",gap:10,flexWrap:"wrap",justifyContent:"center",marginTop:24,animationDelay:"150ms"}}>
+          <button onClick={()=>tk("Ver cardápio",verCardapio)} className="c-btn c-btn-tinta">Ver cardápio</button>
+          <button onClick={()=>tk("Tabelas & sabores",onTabelas)} className="c-btn c-btn-vazado">Tabelas e sabores</button>
         </div>
 
         {/* Bentô IA — pergunta livre respondida com o cardápio e as tabelas oficiais */}
         {onIA&&<EntradaIA onAbrir={onIA}/>}
 
         {/* Clube Bentô — entrada do hub de missões/conquistas/recompensas */}
-        <button onClick={()=>tk("Clube Bentô · Abrir",onClube)} className="rise hl fb" style={{display:"flex",alignItems:"center",gap:9,marginTop:14,background:T.ink,color:T.bg,border:"1px solid #C9A24A",borderRadius:999,padding:"10px 18px",fontSize:12.5,fontWeight:600,cursor:"pointer",animationDelay:"180ms"}}>
-          <Sparkles size={14} style={{color:"#C9A24A"}}/>
+        <button onClick={()=>tk("Clube Bentô · Abrir",onClube)} className="c-btn c-btn-vazado rise" style={{marginTop:14,padding:"0 18px",whiteSpace:"nowrap",animationDelay:"180ms"}}>
           <span>Clube Bentô</span>
-          <span className="fm" style={{fontSize:9,letterSpacing:"0.12em",textTransform:"uppercase",color:"#C9A24A"}}>{clubeEarned>0?`${clubeEarned}/5 conquistas`:"comece sua missão"}</span>
-          <ChevronRight size={14} style={{color:"#C9A24A"}}/>
+          <span style={{fontWeight:400}}>{clubeEarned>0?`${clubeEarned} de 5 conquistas`:"comece sua missão"}</span>
+          <ChevronRight size={16}/>
         </button>
 
         {/* Resultado salvo do quiz — razão de retorno */}
         {quiz&&(
           <div className="rise" style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",justifyContent:"center",marginTop:14,background:T.surface,border:`1px solid ${T.border}`,borderRadius:999,padding:"7px 9px 7px 16px",animationDelay:"200ms"}}>
-            <span className="fb" style={{fontSize:12.5,color:T.inkSoft}}>Seu sabor ideal: <strong style={{color:T.pistacheDark}}>{quiz.name}</strong></span>
-            <button onClick={()=>tk("Home · Quiz salvo · Ver ficha",()=>onQuizFicha(quiz.id))} className="fm" style={{fontSize:9.5,letterSpacing:"0.1em",textTransform:"uppercase",background:T.pistacheDark,color:"#fff",border:"none",borderRadius:999,padding:"7px 12px",cursor:"pointer"}}>Ver ficha</button>
-            <button onClick={()=>tk("Home · Quiz salvo · Refazer",onQuizRefazer)} className="fm" style={{fontSize:9.5,letterSpacing:"0.1em",textTransform:"uppercase",background:"transparent",color:T.inkSoft,border:`1px solid ${T.border}`,borderRadius:999,padding:"7px 12px",cursor:"pointer"}}>Refazer</button>
+            <span className="fb" style={{fontSize:14,color:T.inkSoft}}>Seu sabor ideal: <strong style={{color:T.pistacheDark}}>{quiz.name}</strong></span>
+            <button onClick={()=>tk("Home · Quiz salvo · Ver ficha",()=>onQuizFicha(quiz.id))} className="c-btn c-btn-tinta" style={{minHeight:44,padding:"0 18px"}}>Ver ficha</button>
+            <button onClick={()=>tk("Home · Quiz salvo · Refazer",onQuizRefazer)} className="fm" style={{fontSize:13,background:"transparent",color:T.inkSoft,border:`1px solid ${T.border}`,borderRadius:999,padding:"7px 12px",cursor:"pointer"}}>Refazer</button>
           </div>
         )}
         </div>
@@ -657,21 +638,13 @@ function Home({onTabelas,onPitch,onParceria,onDelivery,onEventos,onVagas,quiz,on
    dourado é selo, nunca botão). */
 function SejaBentoFinal(){
   return(
-    <a href="/seja-bento" onClick={()=>tk("Home · Seja Bentô · Card final")}
-      className="hl rise" style={{display:"block",width:"100%",marginTop:40,textDecoration:"none",
-        borderRadius:24,padding:"clamp(26px,4vw,38px) clamp(20px,4vw,32px)",textAlign:"center",
-        background:"rgba(255,253,247,.72)",backdropFilter:"blur(22px) saturate(170%)",WebkitBackdropFilter:"blur(22px) saturate(170%)",
-        border:`1px solid ${T.accent}66`,boxShadow:"0 24px 60px -38px rgba(35,38,25,.5)"}}>
-      <span className="fm" style={{fontSize:10,letterSpacing:"0.28em",textTransform:"uppercase",color:T.accentInk}}>Revenda · Franquia · Parceria</span>
-      <h2 className="fd" style={{fontSize:"clamp(24px,4.6vw,34px)",color:T.ink,margin:"10px 0 8px",lineHeight:1.1}}>
-        Quer crescer com a <em style={{color:T.pistacheDark,fontStyle:"italic"}}>Bentô</em>?
-      </h2>
-      <p className="fb" style={{fontSize:14,color:T.inkSoft,lineHeight:1.6,maxWidth:470,margin:"0 auto 18px"}}>
-        Revenda em seu estabelecimento ou abra uma franquia. Responda um questionário rápido e receba uma proposta sob medida para o seu perfil.
+    <a href="/seja-bento" onClick={()=>tk("Home · Seja Bentô · Card final")} className="n-cor is-aperol rise"
+      style={{display:"block",width:"100%",marginTop:20,textDecoration:"none",borderRadius:36,padding:"clamp(30px,5vw,48px) clamp(24px,5vw,44px)",textAlign:"left"}}>
+      <h2 className="c-h2">Quer crescer com a Bentô?</h2>
+      <p className="c-lead" style={{margin:"16px 0 24px"}}>
+        Revenda no seu ponto ou abra uma franquia. Responda ao questionário e receba uma proposta para o seu perfil.
       </p>
-      <span className="fb" style={{display:"inline-flex",alignItems:"center",gap:8,background:T.pistacheDark,color:T.surface,borderRadius:999,padding:"13px 26px",fontSize:14,fontWeight:600}}>
-        Responder questionário <ChevronRight size={17} strokeWidth={2}/>
-      </span>
+      <span className="c-btn c-btn-tinta">Responder ao questionário</span>
     </a>
   );
 }
@@ -687,59 +660,42 @@ function VisitSection(){
   const lojas=lojasComConfig(site);
   const[cur,setCur]=useState(lojas[0].id);
   const l=lojas.find(x=>x.id===cur)||lojas[0];
-  const btn=(primary)=>({display:"inline-flex",alignItems:"center",gap:6,fontSize:11,letterSpacing:"0.14em",textTransform:"uppercase",textDecoration:"none",cursor:"pointer",borderRadius:10,padding:"10px 16px",fontWeight:600,
-    background:primary?T.pistacheDark:T.surface,color:primary?T.surface:T.pistacheDark,border:`1px solid ${primary?T.pistacheDark:T.border}`});
   return(
     <div style={{width:"100%",marginTop:40}}>
-      <div className="fm" style={{fontSize:10,letterSpacing:"0.3em",color:T.inkSoft,textTransform:"uppercase",textAlign:"center"}}>Nossas lojas · Vitória-ES</div>
-      <h2 className="fd" style={{fontSize:"clamp(24px,4.6vw,34px)",color:T.ink,textAlign:"center",margin:"6px 0 14px"}}>Venha nos visitar</h2>
-      {/* seletor de loja */}
-      <div style={{display:"flex",gap:8,justifyContent:"center",flexWrap:"wrap",marginBottom:14}}>
+      <h2 className="c-h2" style={{textAlign:"left"}}>Venha nos visitar</h2>
+      <div className="c-filtros" role="group" aria-label="Escolher a loja" style={{margin:"20px 0 16px"}}>
         {lojas.map(v=>(
-          <button key={v.id} onClick={()=>{setCur(v.id);tk("Visite · "+v.nome);}}
-            className="fm" aria-pressed={v.id===cur}
-            style={{fontSize:10,letterSpacing:"0.2em",textTransform:"uppercase",cursor:"pointer",borderRadius:999,padding:"9px 18px",
-              background:v.id===cur?T.pistacheDark:"rgba(255,253,247,.66)",color:v.id===cur?T.surface:T.pistacheDark,
-              border:`1px solid ${v.id===cur?T.pistacheDark:"rgba(228,220,201,.8)"}`}}>
-            {v.nome}
-          </button>
+          <button key={v.id} onClick={()=>{setCur(v.id);tk("Visite · "+v.nome);}} className="c-filtro" aria-pressed={v.id===cur}>{v.nome}</button>
         ))}
       </div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(290px,1fr))",gap:14,alignItems:"stretch"}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(290px,1fr))",gap:16,alignItems:"stretch"}}>
         {/* mapa — embed público do Google (sem chave), centrado no pino da loja */}
-        <div style={{borderRadius:18,overflow:"hidden",border:`1px solid ${T.border}`,minHeight:300,boxShadow:"0 14px 34px -26px rgba(35,38,25,.55)"}}>
-          <iframe key={l.id} title={"Mapa — Bentô "+l.nome} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+        <div style={{borderRadius:32,overflow:"hidden",minHeight:300}}>
+          <iframe key={l.id} title={"Mapa da Bentô "+l.nome} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
             src={`https://www.google.com/maps?q=${l.lat},${l.lng}&z=16&hl=pt-BR&output=embed`}
             style={{display:"block",width:"100%",height:"100%",minHeight:300,border:0}} allowFullScreen/>
         </div>
-        {/* cartão da loja — vidro iOS sobre o filme */}
-        <div className="glass" style={{borderRadius:18,padding:"22px 22px 20px",boxShadow:"0 14px 34px -26px rgba(35,38,25,.55)",display:"flex",flexDirection:"column",gap:12,textAlign:"left"}}>
-          <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
-            <h3 className="fd" style={{fontSize:22,color:T.pistacheDark,margin:0,textTransform:"uppercase",letterSpacing:"0.04em"}}>Vitória — {l.nome}</h3>
-            <span className="fm" style={{fontSize:9,letterSpacing:"0.2em",background:T.accentInk,color:T.surface,borderRadius:999,padding:"5px 12px",textTransform:"uppercase"}}>Loja</span>
-          </div>
-          <div className="fb" style={{fontSize:14,color:T.ink,lineHeight:1.55}}>
-            📍 {l.endereco||<>Bairro {l.bairro} — toque em <b>Ver no Google Maps</b> para o endereço e a rota exatos.</>}
-          </div>
-          <a href={"https://wa.me/"+l.zap} target="_blank" rel="noopener" onClick={()=>tk("Visite · WhatsApp")}
-            className="fb" style={{fontSize:14,color:T.pistacheDark,textDecoration:"none"}}>💬 WhatsApp: <b>{l.zapLabel}</b></a>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:"4px 12px"}}>
+        <div className="c-bloco" style={{display:"flex",flexDirection:"column",gap:14,textAlign:"left"}}>
+          <h3 style={{margin:0}}>{l.nome}</h3>
+          <p style={{fontSize:16,lineHeight:1.5}}>{l.endereco||<>Bairro {l.bairro}. Toque em <b>Ver no mapa</b> para a rota.</>}</p>
+          <div style={{display:"grid",gap:2}}>
             {l.resumo.map(([d,h])=>(
-              <div key={d} className="fb" style={{fontSize:12.5,color:h==="fechado"?T.inkSoft:T.ink}}>
-                <span className="fm" style={{fontSize:9,letterSpacing:"0.15em",color:T.inkSoft,textTransform:"uppercase"}}>{d}</span><br/>{h}
+              <div key={d} style={{display:"flex",justifyContent:"space-between",gap:12,padding:"9px 0",borderTop:`1px solid ${T.borderSoft}`,fontSize:15}}>
+                <span style={{color:T.inkSoft}}>{d}</span><span>{h}</span>
               </div>
             ))}
           </div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:"auto"}}>
-            <a href={l.maps} target="_blank" rel="noopener" onClick={()=>tk("Visite · Google Maps")} className="fm" style={btn(true)}>Ver no Google Maps</a>
-            <a href={`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`} target="_blank" rel="noopener" onClick={()=>tk("Visite · Rota")} className="fm" style={btn(false)}>Como chegar</a>
+            <a href={l.maps} target="_blank" rel="noopener" onClick={()=>tk("Visite · Google Maps")} className="c-btn c-btn-tinta">Ver no mapa</a>
+            <a href={`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`} target="_blank" rel="noopener" onClick={()=>tk("Visite · Rota")} className="c-btn c-btn-vazado">Como chegar</a>
+            <a href={"https://wa.me/"+l.zap} target="_blank" rel="noopener" onClick={()=>tk("Visite · WhatsApp")} className="c-btn c-btn-vazado">WhatsApp {l.zapLabel}</a>
             {/* Pedir online vale sempre: quem responde o que está disponível é o
                 próprio totem. O iFood só aparece aqui na loja que NÃO tem entrega
                 nossa — para quem tem, ele surge apenas no resultado "fora da área"
                 do verificador, que é o papel combinado para o marketplace. */}
-            {!l.ponto&&<a href={PEDIR_URL} target="_blank" rel="noopener" onClick={()=>tk("Visite · Pedido próprio · "+l.nome)} className="fm" style={btn(false)}>Pedir online</a>}
+            {!l.ponto&&<a href={PEDIR_URL} target="_blank" rel="noopener" onClick={()=>tk("Visite · Pedido próprio · "+l.nome)} className="c-btn c-btn-vazado">Pedir online</a>}
             {!temEntrega(estadoDaLoja(entregaEstado,l.id))&&l.ifood&&
-              <a href={l.ifood} target="_blank" rel="noopener" onClick={()=>tk("Visite · iFood · "+l.nome)} className="fm" style={btn(false)}>iFood</a>}
+              <a href={l.ifood} target="_blank" rel="noopener" onClick={()=>tk("Visite · iFood · "+l.nome)} className="c-btn c-btn-vazado">iFood</a>}
           </div>
           <AreaEntrega loja={l} estado={estadoDaLoja(entregaEstado,l.id)}/>
         </div>
@@ -748,89 +704,92 @@ function VisitSection(){
   );
 }
 
-/* ========== TABELAS (HUB DE PRODUTOS/FERRAMENTAS) ========== */
+/* ========== TABELAS ==========
+   Entrada das fichas: três linhas de produto em campo de cor e as ferramentas.
+   As contagens saem do cadastro (o cartaz antigo dizia 18 gelatos; são 17). */
+const N_GELATOS=PRODUCTS.filter(p=>p.category==="gelato").length;
+const N_BENTOLES=PRODUCTS.filter(p=>p.category==="bentole"&&!/-g$/.test(p.id)).length;
 
 function TabelasHub({onSelect,onShakes,onPote,onQuiz,onBack,onCulpa,onGLP1}){
-  const tools=[
-    {title:"Gelatos",onClick:()=>onSelect("gelato"),img:"/banners/tab-gelatos.webp",alt:"Gelatos — 18 sabores, ficha nutricional completa"},
-    {title:"Bentôlé",onClick:()=>onSelect("bentole"),img:"/banners/tab-bentole.webp",alt:"Bentôlé — 6 picolés, ficha por sabor"},
-    {title:"Shakes",onClick:onShakes,img:"/banners/tab-shakes.webp",alt:"Shakes — 4 shakes proteicos, tabela e ingredientes"},
-    {title:"Monte seu pote",onClick:onPote,img:"/banners/tab-pote.webp",alt:"Monte seu pote — combine 2 sabores, calorias e proteína"},
-    {title:"Qual é o meu sabor?",onClick:onQuiz,img:"/banners/tab-quiz.webp",alt:"Qual é o meu sabor? — quiz rápido de 3 perguntas"},
-    {title:"Sem culpa-ômetro",onClick:onCulpa,img:"/banners/tab-culpa.webp",alt:"Sem culpa-ômetro — quanto açúcar você economiza vs sorvete comum"},
-    {title:"Tá na caneta? (GLP-1)",onClick:onGLP1,img:"/banners/tab-glp1.webp",alt:"Tá na caneta? Proteína em porção pequena pra pouco apetite — para quem usa GLP-1"},
-    {title:"Mais ricos em proteína",onClick:()=>onSelect("gelato"),img:"/banners/tab-proteina.webp",alt:"Mais ricos em proteína — veja os sabores com mais proteína por porção"},
+  const usos=[
+    {t:"Monte seu pote",d:"Dois sabores e a conta de calorias e proteína do pote.",cor:"is-ceu",go:onPote},
+    {t:"Qual é o meu sabor?",d:"Três perguntas e uma sugestão.",cor:"is-ambar",go:onQuiz},
+    {t:"Mais ricos em proteína",d:"Os gelatos com 9 g ou mais por porção.",cor:"is-verde",go:()=>onSelect("gelato","prot9")},
+    {t:"Sem culpa-ômetro",d:"A sua porção contra a do sorvete comum.",cor:"is-aperol",go:onCulpa},
+    {t:"Tá na caneta?",d:"Proteína em porção pequena, para quem usa GLP-1.",cor:"is-cacau",go:onGLP1},
   ];
   return(
-    <div className="fade">
-      <section style={{maxWidth:1000,margin:"0 auto",padding:"24px 24px 40px"}}>
-        <button onClick={onBack} className="fm" style={{fontSize:10,letterSpacing:"0.28em",color:T.inkSoft,textTransform:"uppercase",background:"none",border:"none",display:"flex",alignItems:"center",gap:6,marginBottom:18,cursor:"pointer"}}><ArrowLeft size={13}/>Início</button>
-        <div className="fm" style={{fontSize:10,letterSpacing:"0.28em",color:T.pistacheDark,textTransform:"uppercase",marginBottom:8}}>Tabelas Nutricionais</div>
-        <h1 className="fd" style={{fontSize:"clamp(30px,5vw,52px)",lineHeight:1,color:T.ink,fontWeight:400,letterSpacing:"-0.02em"}}>Explore os produtos</h1>
-        <p className="fb" style={{fontSize:14,color:T.inkSoft,marginTop:8,maxWidth:560,lineHeight:1.5}}>Fichas nutricionais completas, calculadora de pote e o quiz de sabores.</p>
-
-        <div style={{maxWidth:760,margin:"22px auto 0"}}>
-          {tools.map((t,i)=>(
-            <PhotoBanner key={t.title} full onClick={()=>tk(t.title,t.onClick)} img={t.img} alt={t.alt} delay={`${i*45}ms`}/>
-          ))}
-        </div>
-      </section>
-    </div>
+    <section className="c-pagina fade">
+      <button onClick={onBack} className="c-volta"><ArrowLeft size={17}/>Voltar ao site</button>
+      <div className="c-cabeca">
+        <h1 className="c-h1">Tabelas nutricionais</h1>
+        <p className="c-lead">A ficha completa de cada sabor, por porção e por 100 g.</p>
+      </div>
+      <div className="c-linhas">
+        <button className="c-linha c-linha-foto n-cor is-ambar" onClick={()=>tk("Gelatos",()=>onSelect("gelato"))}>
+          <img src="/novo/sabores/pistache.jpg" alt="" width={800} height={800}/>
+          <span className="c-h2">Gelatos</span>
+          <p>{N_GELATOS} sabores, por porção de vitrine.</p>
+        </button>
+        <button className="c-linha c-linha-picoles n-cor is-rosa" onClick={()=>tk("Bentôlé",()=>onSelect("bentole"))}>
+          {["pistache-cb","framboesa-duo","opereta"].map(id=><img key={id} src={imagemPicole(`${id}-cartao`)} alt="" width={310} height={750}/>)}
+          <span className="c-h2">Bentôlé</span>
+          <p>{N_BENTOLES} sabores, no mini e no grande.</p>
+        </button>
+        <button className="c-linha c-linha-copos n-cor is-pist" onClick={()=>tk("Shakes",onShakes)}>
+          {["frutas-vermelhas","morango-maracuja"].map(id=><img key={id} src={`/novo/shakes/${id}.webp`} alt="" width={820} height={1400}/>)}
+          <span className="c-h2">Shakes</span>
+          <p>{SHAKES.length} receitas, com água, leite ou amêndoas.</p>
+        </button>
+      </div>
+      <div className="c-usos">
+        {usos.map(u=>(
+          <button key={u.t} className={`c-uso n-cor ${u.cor}`} onClick={()=>tk(u.t,u.go)}>
+            <ArrowUpRight size={24} strokeWidth={1.6}/>
+            <div><strong>{u.t}</strong><span>{u.d}</span></div>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
 /* ========== SHAKES (linha proteica · só tabela e ingredientes) ========== */
 
-function ShakeCard({s,delay}){
+const COR_SHAKE={"shake-frutas-vermelhas":"is-rosa","shake-acai-banana":"is-ceu","shake-morango-maracuja":"is-ambar","shake-choco-power":"is-cacau"};
+function ShakeCard({s}){
   return(
-    <div className="rise hl" style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:14,overflow:"hidden",animationDelay:`${delay}ms`,display:"flex",flexDirection:"column"}}>
-      <div style={{background:T.bgWarm,padding:"16px 18px",borderBottom:`1px solid ${T.border}`}}>
-        <div className="fm" style={{fontSize:8.5,letterSpacing:"0.18em",textTransform:"uppercase",color:T.pistacheDark}}>{s.code} · Proteico</div>
-        <div className="fd" style={{fontSize:20,color:T.ink,lineHeight:1.1,marginTop:2}}>{s.name}</div>
+    <article className="c-bloco" style={{padding:0,overflow:"hidden",display:"flex",flexDirection:"column"}}>
+      <div className={`n-cor ${COR_SHAKE[s.id]||"is-pist"}`} style={{padding:"26px 26px 24px"}}>
+        <h2 className="c-h2" style={{fontSize:34}}>{s.name.replace(/^Shake /,"")}</h2>
+        <p style={{marginTop:10,fontSize:16,lineHeight:1.5,color:"var(--vt-suave)"}}>{s.description}</p>
       </div>
-      <div style={{padding:"16px 18px",display:"flex",flexDirection:"column",gap:16,flex:1}}>
-        <p className="fb" style={{fontSize:12.5,color:T.inkSoft,lineHeight:1.5,margin:0}}>{s.description}</p>
-        <div style={{display:"flex",gap:10}}>
-          <div style={{flex:1,background:T.bg,borderRadius:12,padding:"10px 8px",textAlign:"center"}}>
-            <div className="fd" style={{fontSize:22,color:T.pistacheDark,fontWeight:500,lineHeight:1}}>{s.protein}g</div>
-            <div className="fm" style={{fontSize:8.5,letterSpacing:"0.14em",color:T.inkSoft,textTransform:"uppercase",marginTop:4}}>Proteína · c/ água</div>
-          </div>
-          <div style={{flex:2,background:T.bg,borderRadius:12,padding:"10px 12px",display:"flex",flexDirection:"column",justifyContent:"center"}}>
-            <div className="fb" style={{fontSize:12,color:T.ink,lineHeight:1.3}}>{s.sub}</div>
-            <div className="fm" style={{fontSize:8.5,letterSpacing:"0.14em",color:T.inkSoft,textTransform:"uppercase",marginTop:4}}>Preparo {s.prep}</div>
-          </div>
-        </div>
+      <div style={{padding:26,display:"grid",gap:26}}>
+        <p style={{fontSize:16,lineHeight:1.5}}><b>{br(s.protein)} g de proteína</b> com água. {s.sub}. Preparo em {s.prep}.</p>
         <div>
-          <div className="fm" style={{fontSize:9,letterSpacing:"0.18em",color:T.pistacheDark,textTransform:"uppercase",marginBottom:8}}>Ingredientes</div>
+          <h3>Ingredientes</h3>
           {s.ingredients.map((ing,i)=>(
-            <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:10,padding:"6px 0",borderTop:i?`1px solid ${T.border}`:"none"}}>
-              <div style={{minWidth:0}}>
-                <div className="fb" style={{fontSize:13,color:T.ink}}>{ing.name}</div>
-                {ing.note&&<div className="fb" style={{fontSize:10.5,color:T.inkSoft,lineHeight:1.3,marginTop:1}}>{ing.note}</div>}
-              </div>
-              <div className="fm" style={{fontSize:12.5,color:T.ink,fontWeight:500,whiteSpace:"nowrap"}}>{ing.qty}</div>
+            <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:14,padding:"9px 0",borderTop:i?`1px solid ${T.borderSoft}`:"none",fontSize:15}}>
+              <div style={{minWidth:0}}>{ing.name}{ing.note&&<div style={{fontSize:14,color:T.inkSoft,lineHeight:1.4,marginTop:2}}>{ing.note}</div>}</div>
+              <div className="fm" style={{fontWeight:600,whiteSpace:"nowrap"}}>{ing.qty}</div>
             </div>
           ))}
         </div>
         <div>
-          <div className="fm" style={{fontSize:9,letterSpacing:"0.18em",color:T.pistacheDark,textTransform:"uppercase",marginBottom:8}}>Tabela nutricional <span style={{color:T.inkSoft}}>· por porção · por líquido</span></div>
+          <h3>Tabela por porção</h3>
           <div style={{overflowX:"auto"}}>
-            <table style={{width:"100%",borderCollapse:"collapse",fontSize:11.5}}>
+            <table className="fm" style={{width:"100%",borderCollapse:"collapse",fontSize:14}}>
               <thead>
                 <tr>
-                  <th className="fm" style={{textAlign:"left",fontWeight:500,color:T.inkSoft,fontSize:9,letterSpacing:"0.08em",textTransform:"uppercase",padding:"0 6px 6px 0"}}></th>
-                  {s.nutrition.map((n,i)=>(
-                    <th key={i} className="fm" style={{textAlign:"right",fontWeight:500,color:T.ink,fontSize:9.5,letterSpacing:"0.04em",padding:"0 0 6px 6px",whiteSpace:"nowrap"}}>{n.liquid}</th>
-                  ))}
+                  <th><span style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>Nutriente</span></th>
+                  {s.nutrition.map((n,i)=><th key={i} style={{textAlign:"right",verticalAlign:"bottom",fontWeight:600,padding:"0 0 8px 8px",lineHeight:1.2}}>{n.liquid}</th>)}
                 </tr>
               </thead>
               <tbody>
-                {[["Valor energético","kcal","kcal"],["Carboidratos","carb","g"],["Proteínas","prot","g"],["Gorduras totais","fat","g"],["Gord. saturadas","sat","g"],["Fibra alimentar","fiber","g"],["Sódio","na","mg"]].map(([label,key,unit],r)=>(
-                  <tr key={key} style={{borderTop:`1px solid ${T.border}`}}>
-                    <td className="fb" style={{textAlign:"left",color:T.ink,padding:"6px 6px 6px 0"}}>{label}</td>
-                    {s.nutrition.map((n,i)=>(
-                      <td key={i} className="fm" style={{textAlign:"right",color:T.ink,fontWeight:key==="kcal"||key==="prot"?600:400,padding:"6px 0 6px 6px",whiteSpace:"nowrap"}}>{n[key]}{unit==="kcal"?"":unit==="mg"?" mg":" g"}{unit==="kcal"?" kcal":""}</td>
-                    ))}
+                {[["Energia","kcal","kcal"],["Carboidratos","carb","g"],["Proteínas","prot","g"],["Gorduras totais","fat","g"],["Gorduras saturadas","sat","g"],["Fibras","fiber","g"],["Sódio","na","mg"]].map(([label,key,unit])=>(
+                  <tr key={key} style={{borderTop:`1px solid ${T.borderSoft}`}}>
+                    <td style={{padding:"9px 6px 9px 0"}}>{label}</td>
+                    {s.nutrition.map((n,i)=><td key={i} style={{textAlign:"right",fontWeight:key==="kcal"||key==="prot"?600:400,padding:"9px 0 9px 8px",whiteSpace:"nowrap"}}>{br(n[key])} {unit}</td>)}
                   </tr>
                 ))}
               </tbody>
@@ -838,129 +797,111 @@ function ShakeCard({s,delay}){
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
 function ShakesPage({onBack,onDelivery}){
   return(
-    <div className="fade">
-      <div style={{maxWidth:1152,margin:"0 auto",padding:"28px 24px 0"}}>
-        <button onClick={onBack} className="fm" style={{fontSize:10,letterSpacing:"0.28em",color:T.inkSoft,textTransform:"uppercase",background:"none",border:"none",display:"flex",alignItems:"center",gap:6,marginBottom:20,cursor:"pointer"}}><ArrowLeft size={13}/>Voltar</button>
-        <div className="fm" style={{fontSize:10,letterSpacing:"0.28em",color:T.pistacheDark,textTransform:"uppercase",marginBottom:8}}>03 / Linha Proteica</div>
-        <h1 className="fd" style={{fontSize:"clamp(36px,5vw,58px)",lineHeight:1,color:T.ink,fontWeight:400,letterSpacing:"-0.02em"}}>Shakes</h1>
-        <p className="fb" style={{fontSize:13,color:T.inkSoft,marginTop:6,maxWidth:620,lineHeight:1.5}}>Shakes proteicos batidos na hora. A tabela mostra os valores por porção para cada opção de líquido — proteína e calorias variam conforme a escolha.</p>
+    <section className="c-pagina fade">
+      <button onClick={onBack} className="c-volta"><ArrowLeft size={17}/>Todas as tabelas</button>
+      <div className="c-cabeca">
+        <h1 className="c-h1">Shakes</h1>
+        <p className="c-lead">Batidos na hora. Proteína e calorias mudam com o líquido que você escolher.</p>
       </div>
-      <div style={{maxWidth:1152,margin:"0 auto",padding:"22px 24px 8px"}}>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))",gap:14}}>
-          {SHAKES.map((s,i)=><ShakeCard key={s.id} s={s} delay={i*45}/>)}
-        </div>
-        {onDelivery&&(
-          <div style={{marginTop:22,display:"flex",justifyContent:"center"}}>
-            <button onClick={()=>tk("Conversão · Pedido próprio · Shakes",onDelivery)} className="fb" style={{background:T.pistacheDark,color:"#fff",border:"none",borderRadius:12,padding:"14px 26px",fontSize:15,fontWeight:600,cursor:"pointer"}}>Pedir um shake</button>
-          </div>
-        )}
-        <p className="fb" style={{fontSize:11,color:T.inkSoft,marginTop:22,lineHeight:1.5,maxWidth:820}}>Valores <strong>calculados</strong> a partir dos rótulos oficiais do whey utilizado (por 30 g) somados aos valores da tabela <strong>TACO</strong> (UNICAMP) e <strong>USDA</strong> dos demais ingredientes. São estimativas de cálculo por porção e podem variar conforme o lote, o ponto da fruta, a marca do líquido e o tipo de whey escolhido. O leite de amêndoas usado é o sem açúcar. Não substituem a análise laboratorial do produto final.</p>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,420px),1fr))",gap:20,alignItems:"start"}}>
+        {SHAKES.map(s=><ShakeCard key={s.id} s={s}/>)}
       </div>
-    </div>
+      {onDelivery&&<button onClick={()=>tk("Conversão · Pedido próprio · Shakes",onDelivery)} className="c-btn c-btn-tinta" style={{marginTop:28}}>Pedir um shake</button>}
+      <p className="c-nota" style={{marginTop:28,maxWidth:820}}>Valores <strong>calculados</strong> a partir dos rótulos oficiais do whey utilizado (por 30 g) somados aos valores da tabela <strong>TACO</strong> (UNICAMP) e <strong>USDA</strong> dos demais ingredientes. São estimativas de cálculo por porção e podem variar conforme o lote, o ponto da fruta, a marca do líquido e o tipo de whey escolhido. O leite de amêndoas usado é o sem açúcar. Não substituem a análise laboratorial do produto final.</p>
+    </section>
   );
 }
 
-/* ========== LIST ========== */
+/* ========== LISTA ========== */
 
-function ProductList({category,onBack,onSelectProduct,compareIds,onToggleCompare,onOpenCompare}){
+const FILTROS=[{id:"all",l:"Todos"},{id:"prot9",l:"9 g de proteína ou mais"},{id:"kcal100",l:"Menos de 100 kcal"},{id:"nogluten",l:"Sem glúten"},{id:"nolactose",l:"Sem lactose"}];
+
+function ProductList({category,filtroInicial="all",onBack,onSelectProduct,compareIds,onToggleCompare,onOpenCompare}){
   const [search,setSearch]=useState("");
-  const [filter,setFilter]=useState("all");
+  const [filter,setFilter]=useState(filtroInicial);
   const [moodF,setMoodF]=useState(null);
   const allMoods=useMemo(()=>[...new Set(PRODUCTS.filter(p=>p.category===category).flatMap(p=>p.moods))],[category]);
   const items=useMemo(()=>PRODUCTS.filter(p=>p.category===category).filter(p=>p.name.toLowerCase().includes(search.toLowerCase())).filter(p=>filter==="nogluten"?!p.flags.gluten:filter==="nolactose"?!p.flags.lactose:filter==="prot9"?p.nutrition.protein>=9:filter==="kcal100"?p.nutrition.kcal<100:true).filter(p=>moodF?p.moods.includes(moodF):true),[category,search,filter,moodF]);
-  const meta=category==="gelato"?{tag:"01 / Linha Vitrine",title:"Gelatos",sub:"Potes para vitrine · cremoso italiano"}:{tag:"02 / Linha Take-Home",title:"Bentôlé",sub:"Mini picolés · 55–60g · embalagem individual"};
+  const meta=category==="gelato"?{title:"Gelatos",sub:"Os sabores da vitrine, com a ficha por porção."}:{title:"Bentôlé",sub:"Picolés em embalagem individual, com a ficha de cada um."};
   return(
-    <div className="fade">
-      <div style={{maxWidth:1152,margin:"0 auto",padding:"28px 24px 0"}}>
-        <button onClick={onBack} className="fm" style={{fontSize:10,letterSpacing:"0.28em",color:T.inkSoft,textTransform:"uppercase",background:"none",border:"none",display:"flex",alignItems:"center",gap:6,marginBottom:20}}><ArrowLeft size={13}/>Voltar</button>
-        <div style={{display:"flex",flexWrap:"wrap",alignItems:"flex-end",justifyContent:"space-between",gap:14,marginBottom:20}}>
-          <div>
-            <div className="fm" style={{fontSize:10,letterSpacing:"0.28em",color:T.pistacheDark,textTransform:"uppercase",marginBottom:8}}>{meta.tag}</div>
-            <h1 className="fd" style={{fontSize:"clamp(36px,5vw,58px)",lineHeight:1,color:T.ink,fontWeight:400,letterSpacing:"-0.02em"}}>{meta.title}</h1>
-            <p className="fb" style={{fontSize:13,color:T.inkSoft,marginTop:6}}>{meta.sub}</p>
+    <section className="c-pagina fade">
+      <button onClick={onBack} className="c-volta"><ArrowLeft size={17}/>Todas as tabelas</button>
+      <div className="c-cabeca">
+        <div className="c-lista-topo">
+          <h1 className="c-h1">{meta.title}</h1>
+          <label className="c-busca">
+            <Search size={18} style={{color:T.inkSoft,flex:"none"}}/>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar sabor" aria-label="Buscar sabor"/>
+          </label>
+        </div>
+        <p className="c-lead">{meta.sub}</p>
+        <div style={{display:"grid",gap:10}}>
+          <div className="c-filtros" role="group" aria-label="Filtrar pela ficha">
+            {FILTROS.map(f=><button key={f.id} onClick={()=>setFilter(f.id)} aria-pressed={filter===f.id} className="c-filtro">{f.l}</button>)}
           </div>
-          <div style={{display:"flex",alignItems:"center",gap:8,background:T.surface,border:`1px solid ${T.border}`,borderRadius:9,padding:"8px 12px",minWidth:190}}>
-            <Search size={13} style={{color:T.inkSoft}}/>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar sabor…" className="fb" style={{background:"transparent",border:"none",fontSize:13,color:T.ink,width:"100%"}}/>
+          <div className="c-filtros" role="group" aria-label="Filtrar pelo momento">
+            <button onClick={()=>setMoodF(null)} aria-pressed={!moodF} className="c-filtro">Qualquer momento</button>
+            {allMoods.map(m=>MOOD_META[m]&&<button key={m} onClick={()=>setMoodF(moodF===m?null:m)} aria-pressed={moodF===m} className="c-filtro">{MOOD_META[m].label}</button>)}
           </div>
         </div>
-        <div style={{display:"flex",gap:7,flexWrap:"wrap",marginBottom:10,alignItems:"center"}}>
-          <Filter size={12} style={{color:T.inkSoft}}/>
-          {[{id:"all",l:"Todos"},{id:"prot9",l:"Proteína ≥ 9g"},{id:"kcal100",l:"< 100 kcal"},{id:"nogluten",l:"Sem glúten"},{id:"nolactose",l:"Sem lactose"}].map(f=>(
-            <button key={f.id} onClick={()=>setFilter(f.id)} className="fm" style={{fontSize:10,letterSpacing:"0.14em",padding:"6px 12px",borderRadius:9,textTransform:"uppercase",background:filter===f.id?T.pistacheDark:"transparent",color:filter===f.id?T.surface:T.inkSoft,border:`1px solid ${filter===f.id?T.pistacheDark:T.border}`}}>{f.l}</button>
-          ))}
-        </div>
-        <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:20,alignItems:"center"}}>
-          <button onClick={()=>setMoodF(null)} className="fm" style={{fontSize:9,letterSpacing:"0.14em",padding:"5px 10px",borderRadius:9,textTransform:"uppercase",background:!moodF?T.ink:"transparent",color:!moodF?T.surface:T.inkSoft,border:`1px solid ${!moodF?T.ink:T.border}`}}>Todos os momentos</button>
-          {allMoods.map(m=>{const mm=MOOD_META[m];if(!mm)return null;const a=moodF===m;return(<button key={m} onClick={()=>setMoodF(a?null:m)} className="fm" style={{fontSize:9,letterSpacing:"0.1em",padding:"5px 10px",borderRadius:9,background:a?mm.bg:"transparent",color:a?mm.color:T.inkSoft,border:`1px solid ${a?mm.color:T.border}`}}>{mm.icon} {mm.label}</button>);})}
-        </div>
-        {compareIds.length>0&&(
-          <div style={{background:T.bgWarm,border:`1px solid ${T.border}`,borderRadius:9,padding:"10px 16px",marginBottom:18,display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
-            <span className="fb" style={{fontSize:13,color:T.ink}}><Scale size={13} style={{display:"inline",marginRight:6}}/>{compareIds.length} sabor{compareIds.length>1?"es":""} para comparar</span>
-            <button onClick={onOpenCompare} className="fb" style={{background:T.pistacheDark,color:T.surface,border:"none",borderRadius:9,padding:"7px 14px",fontSize:12,fontWeight:500}}>Comparar agora</button>
-          </div>
-        )}
       </div>
-      <div style={{maxWidth:1152,margin:"0 auto",padding:"0 24px 32px"}}>
-        {items.length===0?<div className="fb" style={{textAlign:"center",padding:"60px 0",color:T.inkSoft}}>Nenhum sabor com esses filtros.</div>:(
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(270px,1fr))",gap:14}}>
-            {items.map((p,i)=><ProductCard key={p.id} product={p} delay={i*35} onClick={()=>onSelectProduct(p.id)} inCompare={compareIds.includes(p.id)} canCompare={compareIds.length<3} onToggleCompare={()=>onToggleCompare(p.id)}/>)}
-          </div>
-        )}
-      </div>
-    </div>
+      {compareIds.length>0&&(
+        <div className="n-cor is-ceu" style={{borderRadius:28,padding:"14px 14px 14px 22px",marginBottom:28,display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10}}>
+          <span style={{fontSize:16}}>{compareIds.length} sabor{compareIds.length>1?"es":""} para comparar</span>
+          <button onClick={onOpenCompare} className="c-btn c-btn-tinta">Comparar</button>
+        </div>
+      )}
+      {items.length===0?(
+        <div style={{padding:"40px 0"}}>
+          <p className="c-lead">Nenhum sabor com esses filtros.</p>
+          <button onClick={()=>{setSearch("");setFilter("all");setMoodF(null);}} className="c-btn c-btn-vazado" style={{marginTop:18}}>Limpar filtros</button>
+        </div>
+      ):(
+        <div className="c-grade">
+          {items.map(p=><ProductCard key={p.id} product={p} onClick={()=>onSelectProduct(p.id)} inCompare={compareIds.includes(p.id)} canCompare={compareIds.length<3} onToggleCompare={()=>onToggleCompare(p.id)}/>)}
+        </div>
+      )}
+    </section>
   );
 }
 
 
-function ProductCard({product:p,onClick,delay,inCompare,canCompare,onToggleCompare}){
+function ProductCard({product:p,onClick,inCompare,canCompare,onToggleCompare}){
+  const v=visualPicole(p.id);
   return(
-    <div className="rise hl" style={{background:T.surface,border:`1px solid ${inCompare?T.pistacheDark:T.border}`,borderRadius:10,overflow:"hidden",animationDelay:`${delay}ms`,display:"flex",flexDirection:"column"}}>
-      <button onClick={onClick} style={{background:`linear-gradient(160deg,${T.bgWarm},${T.surface})`,padding:"14px 0 8px",display:"flex",justifyContent:"center",border:"none",width:"100%"}}>
-        <ProductArt product={p} size={138}/>
+    <article className="c-cartao">
+      <button onClick={onClick} className={`c-cartao-foto${v?" is-picole":""}`} style={v?v.estilo:undefined} aria-label={`Ver a ficha de ${p.name}`}>
+        <img src={fotoSabor(p)} alt="" loading="lazy" decoding="async" onError={onImgErr}/>
       </button>
-      <div style={{padding:"12px 16px 16px",flex:1,display:"flex",flexDirection:"column"}}>
-        <button onClick={onClick} style={{background:"none",border:"none",textAlign:"left",padding:0}}>
-          <div className="fd" style={{fontSize:20,color:T.ink,lineHeight:1.1,letterSpacing:"-0.01em"}}>{p.name}</div>
-          {p.sub&&<div className="fb" style={{fontSize:11.5,color:T.inkSoft,marginTop:3}}>{p.sub}</div>}
-        </button>
-        <div style={{display:"flex",gap:5,flexWrap:"wrap",marginTop:10}}>{p.moods.slice(0,2).map(m=><MoodChip key={m} mood={m} small/>)}</div>
-        <div style={{marginTop:14}}>
-          <MacroBar label={`Proteína`} value={p.nutrition.protein} max={18} color={T.pistacheDark}/>
-          <MacroBar label={`Carboidratos`} value={p.nutrition.carbs} max={31} color={T.accent}/>
-        </div>
-        <div className="hd" style={{margin:"12px 0"}}/>
-        <div style={{display:"flex",gap:8,alignItems:"center"}}>
-          <button onClick={onClick} className="fb" style={{flex:1,padding:"10px 0",background:T.pistacheDark,color:T.surface,border:"none",borderRadius:9,fontSize:12,fontWeight:500}}>Ver ficha completa</button>
-          <button onClick={e=>{e.stopPropagation();onToggleCompare();}} aria-label={inCompare?"Remover da comparação":canCompare?"Adicionar à comparação":"Máximo de 3 sabores"} style={{width:44,height:44,border:`1px solid ${inCompare?T.pistacheDark:T.border}`,borderRadius:9,background:inCompare?T.pistacheDark:"transparent",display:"flex",alignItems:"center",justifyContent:"center",color:inCompare?T.surface:T.inkSoft,opacity:(!inCompare&&!canCompare)?0.4:1}}><Scale size={14}/></button>
-        </div>
-        <div style={{display:"flex",gap:5,marginTop:10,flexWrap:"wrap"}}>
-          <Chip tone={p.flags.gluten?"warn":"good"}>{p.flags.gluten?"Contém Glúten":"Não Contém Glúten"}</Chip>
-          {!p.flags.lactose&&<Chip tone="good">Zero Lactose</Chip>}
-          {proteinClaim(p)&&<Chip tone="good">{proteinClaim(p)}</Chip>}
-          {p.nutrition.addedSugars===0&&<Chip tone="good">Sem Adição de Açúcares</Chip>}
-          {p.estimated&&<Chip tone="neutral">Macros Estimados</Chip>}
-        </div>
-        {lupaFrontal(p).map(l=>(
-          <div key={l} style={{marginTop:8,display:"inline-flex",alignSelf:"flex-start",alignItems:"center",gap:6,background:"#232619",color:"#fff",borderRadius:9,padding:"5px 9px"}}>
-            <span className="fm" style={{fontSize:9,letterSpacing:"0.12em",fontWeight:600}}>⬛ ALTO EM {l}</span>
-          </div>
-        ))}
-        {ALLERGENS[p.id]?.length>0&&(
-          <div className="fm" style={{marginTop:9,fontSize:9.5,letterSpacing:"0.06em",color:"#7A1F1F",lineHeight:1.4,fontWeight:600}}>ALÉRGICOS: CONTÉM {ALLERGENS[p.id].join(", ")}.</div>
-        )}
+      <div>
+        <button onClick={onClick} className="c-cartao-nome">{p.name}</button>
+        {p.sub&&<p className="c-cartao-sub">{p.sub}</p>}
       </div>
-    </div>
+      <p className="c-cartao-num"><b>{br(p.nutrition.protein)} g</b> de proteína, <b>{br(p.nutrition.kcal)}</b> kcal, porção {p.portionLabel}</p>
+      <div className="c-cartao-chips">
+        <Chip tone={p.flags.gluten?"warn":"good"}>{p.flags.gluten?"Contém glúten":"Não contém glúten"}</Chip>
+        {!p.flags.lactose&&<Chip tone="good">Zero lactose</Chip>}
+        {proteinClaim(p)&&<Chip tone="good">{frase(proteinClaim(p))}</Chip>}
+        {p.nutrition.addedSugars===0&&<Chip tone="good">Sem adição de açúcares</Chip>}
+        {p.estimated&&<Chip tone="neutral">Macros estimados</Chip>}
+      </div>
+      {lupaFrontal(p).map(l=><span key={l} className="c-lupa">ALTO EM {l}</span>)}
+      {ALLERGENS[p.id]?.length>0&&<p className="c-alergico">ALÉRGICOS: CONTÉM {ALLERGENS[p.id].join(", ")}.</p>}
+      <div className="c-cartao-pe">
+        <button onClick={onClick} className="c-btn c-btn-vazado">Ver ficha</button>
+        <button onClick={onToggleCompare} disabled={!inCompare&&!canCompare} aria-pressed={inCompare} aria-label={inCompare?`Tirar ${p.name} da comparação`:canCompare?`Comparar ${p.name}`:"Máximo de 3 sabores"} className={`c-redondo${inCompare?" is-ligado":""}`} style={{opacity:(!inCompare&&!canCompare)?0.4:1}}><Scale size={18}/></button>
+      </div>
+    </article>
   );
 }
 
-/* ========== DETAIL ========== */
+/* ========== FICHA ========== */
 // Valores Diários de Referência — IN 75/2020, Anexo II
 
 function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,compareIds,onToggleCompare,onCulpa}){
@@ -989,14 +930,14 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
     {k:"trans",l:"Gorduras trans",v100:per100("transFat"),v:n.transFat,u:"g",ind:true},
     {k:"fiber",l:"Fibras alimentares",v100:per100("fiber"),v:n.fiber,u:"g",vd:pct(n.fiber,VD.fiber)},
     {k:"sodium",l:"Sódio",v100:sod100,v:sod,u:"mg",vd:pct(sod,VD.sodium)},
-  ].map(r=>({...r,v100:typeof r.v100==="number"&&r.u==="g"?Math.round(r.v100*10)/10:r.v100}));
+  ].map(r=>({...r,v100:r.u==="mg"?Math.round(r.v100):r.u==="g"?Math.round(r.v100*10)/10:r.v100}));
   const similar=PRODUCTS.filter(p=>p.id!==product.id&&p.moods.some(m=>product.moods.includes(m))).slice(0,3);
+  const v=visualPicole(product.id);
   return(
-    <div className="fade">
-      <div style={{maxWidth:1152,margin:"0 auto",padding:"28px 24px 40px"}}>
-        <div className="no-print" style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:24,flexWrap:"wrap"}}>
-          <button onClick={onBack} className="fm" style={{fontSize:10,letterSpacing:"0.28em",color:T.inkSoft,textTransform:"uppercase",background:"none",border:"none",display:"flex",alignItems:"center",gap:6}}><ArrowLeft size={13}/>Voltar</button>
-          <button onClick={()=>window.print()} className="fm" style={{fontSize:10,letterSpacing:"0.2em",textTransform:"uppercase",background:T.ink,color:T.bg,border:"none",borderRadius:9,padding:"9px 16px",display:"flex",alignItems:"center",gap:7}}><Printer size={13}/>Imprimir / PDF</button>
+    <div className="c-pagina fade">
+        <div className="no-print" style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:20,flexWrap:"wrap"}}>
+          <button onClick={onBack} className="c-volta"><ArrowLeft size={17}/>{product.category==="gelato"?"Todos os gelatos":"Todos os Bentôlés"}</button>
+          <button onClick={()=>window.print()} className="c-btn c-btn-vazado"><Printer size={17}/>Imprimir ou salvar PDF</button>
         </div>
         {/* Cabeçalho visível apenas na impressão */}
         <div className="print-only" style={{display:"none",justifyContent:"space-between",alignItems:"flex-end",borderBottom:`2px solid ${T.ink}`,paddingBottom:10,marginBottom:18}}>
@@ -1004,144 +945,113 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
             <BentoLogo size={48}/>
             <div>
               <div className="fd" style={{fontSize:20,color:T.ink}}>Bentô Gelatos</div>
-              <div className="fm" style={{fontSize:9,letterSpacing:"0.3em",color:T.inkSoft,textTransform:"uppercase"}}>Ficha Técnica · Informação Nutricional</div>
+              <div className="fb" style={{fontSize:13,color:T.inkSoft}}>Ficha técnica e informação nutricional</div>
             </div>
           </div>
-          <div className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.inkSoft,textTransform:"uppercase",textAlign:"right"}}>{product.name}<br/>Emitido em {new Date().toLocaleDateString("pt-BR")}</div>
+          <div className="fb" style={{fontSize:13,color:T.inkSoft,textAlign:"right"}}>{product.name}<br/>Emitido em {new Date().toLocaleDateString("pt-BR")}</div>
         </div>
-        <div className="detail-grid print-grid">
-          {/* LEFT */}
-          <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            <div style={{background:`linear-gradient(160deg,${T.bgWarm},${T.surface})`,border:`1px solid ${T.border}`,borderRadius:10,padding:26,textAlign:"center",position:"relative"}}>
-              <div className="no-print" style={{position:"absolute",top:12,right:12,display:"flex",gap:8}}>
-                <button onClick={onToggleFav} aria-label={isFav?"Remover dos favoritos":"Adicionar aos favoritos"} style={{background:isFav?"#FFEDED":T.bgWarm,border:`1px solid ${isFav?"#E8A0A0":T.border}`,borderRadius:"50%",width:34,height:34,display:"flex",alignItems:"center",justifyContent:"center",color:isFav?"#C04040":T.inkSoft}}><Heart size={14} fill={isFav?"#C04040":"none"}/></button>
-                <button onClick={onToggleCompare} style={{background:inCmp?"#E5EBD3":T.bgWarm,border:`1px solid ${inCmp?T.pistacheDark:T.border}`,borderRadius:"50%",width:34,height:34,display:"flex",alignItems:"center",justifyContent:"center",color:inCmp?T.pistacheDark:T.inkSoft}}><Scale size={14}/></button>
-              </div>
-              <div className="fm" style={{fontSize:9,letterSpacing:"0.28em",color:T.pistacheDark,textTransform:"uppercase",marginBottom:6}}>{product.category==="gelato"?"Gelato · Vitrine":"Picolé · Bentôlé"}</div>
-              <h1 className="fd" style={{fontSize:"clamp(26px,4vw,42px)",lineHeight:1,color:T.ink,fontWeight:400,letterSpacing:"-0.015em"}}>{product.name}</h1>
-              {product.sub&&<p className="fb" style={{fontSize:13,color:T.inkSoft,marginTop:6}}>{product.sub}</p>}
-              <div style={{display:"flex",justifyContent:"center",margin:"18px 0"}}><ProductArt product={product} size={210}/></div>
-              <p className="fb" style={{fontSize:13.5,color:T.inkSoft,lineHeight:1.6}}>{product.description}</p>
-              <div style={{display:"flex",flexWrap:"wrap",gap:6,justifyContent:"center",marginTop:14}}>{product.moods.map(m=><MoodChip key={m} mood={m}/>)}</div>
-              <div className="hd" style={{margin:"16px 0"}}/>
-              {/* Alegações nutricionais — nomenclatura RDC 54/2012 (açúcares, proteína, fibras) */}
-              <div style={{display:"flex",flexWrap:"wrap",gap:6,justifyContent:"center"}}>
-                <Chip tone={product.flags.gluten?"warn":"good"}>{product.flags.gluten?"Contém Glúten":"Não Contém Glúten"}</Chip>
-                {!product.flags.lactose&&<Chip tone="good">Zero Lactose</Chip>}
-                {sugarClaim(product)&&<Chip tone="good">Sem Adição de Açúcares</Chip>}
-                {claim&&<Chip tone="good">{claim}</Chip>}
-                {n.fiber*100/product.serving>=6?<Chip tone="good">Alto Teor de Fibras</Chip>:n.fiber*100/product.serving>=3?<Chip tone="good">Fonte de Fibras</Chip>:null}
-              </div>
-              {/* Frase complementar OBRIGATÓRIA junto à alegação (RDC 54/2012) quando há açúcares próprios */}
-              {sugarClaim(product)?.note&&(
-                <p className="fb" style={{fontSize:11,color:T.inkSoft,fontStyle:"italic",marginTop:8,lineHeight:1.4}}>{sugarClaim(product).note}</p>
-              )}
-              {onCulpa&&product.category==="gelato"&&(
-                <button onClick={()=>tk("Ficha · Sem culpa-ômetro",onCulpa)} className="fm no-print" style={{marginTop:14,fontSize:9.5,letterSpacing:"0.14em",textTransform:"uppercase",background:"transparent",color:T.pistacheDark,border:`1px solid ${T.pistacheDark}`,borderRadius:999,padding:"9px 16px",cursor:"pointer"}}>Sem culpa-ômetro · vs sorvete comum →</button>
-              )}
-              {lupas.length>0&&(
-                <div style={{marginTop:14,display:"flex",gap:8,justifyContent:"center",flexWrap:"wrap"}}>
-                  {lupas.map(l=>(
-                    <div key={l} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:"#232619",color:"#fff",border:"2px solid #232619",borderRadius:12,padding:"8px 12px",minWidth:96}}>
-                      <span className="fm" style={{fontSize:9,letterSpacing:"0.1em",opacity:0.85}}>ALTO EM</span>
-                      <span className="fd" style={{fontSize:13,fontWeight:600,textAlign:"center",lineHeight:1.1}}>{l==="GORDURA SATURADA"?"GORDURA SATURADA":l}</span>
-                    </div>
-                  ))}
-                  <div className="fm" style={{fontSize:8,letterSpacing:"0.1em",color:T.inkSoft,alignSelf:"center",maxWidth:120}}>Rotulagem frontal · RDC 429/2020 (por 100 g)</div>
+        <div className="c-ficha print-grid">
+          {/* ESQUERDA */}
+          <div className="c-coluna">
+            <div className={`c-abre n-cor${v?"":" is-papel"}`} style={v?v.estilo:undefined}>
+              <div className={`c-abre-foto${v?" is-picole":""}`}>
+                <img src={fotoSabor(product)} alt={product.name} onError={onImgErr}/>
+                <div className="c-abre-acoes no-print">
+                  <button onClick={onToggleFav} aria-pressed={isFav} aria-label={isFav?"Remover dos favoritos":"Adicionar aos favoritos"} className={`c-redondo${isFav?" is-ligado":""}`}><Heart size={18} fill={isFav?"currentColor":"none"}/></button>
+                  <button onClick={onToggleCompare} aria-pressed={inCmp} aria-label={inCmp?"Tirar da comparação":"Adicionar à comparação"} className={`c-redondo${inCmp?" is-ligado":""}`}><Scale size={18}/></button>
                 </div>
-              )}
-              {n.addedSugars===0&&(
-                <p className="fb" style={{fontSize:10,color:T.inkSoft,lineHeight:1.5,marginTop:10,fontStyle:"italic"}}>
-                  Contém açúcares próprios dos ingredientes. Este não é um alimento baixo ou reduzido em valor energético.
-                </p>
-              )}
+              </div>
+              <div className="c-abre-texto">
+                <div>
+                  <h1 className="c-h1">{product.name}</h1>
+                  {product.sub&&<p className="c-lead" style={{marginTop:12}}>{product.sub}</p>}
+                </div>
+                <p style={{margin:0,fontSize:16,lineHeight:1.55}}>{product.description}</p>
+                {/* Alegações nutricionais — nomenclatura RDC 54/2012 (açúcares, proteína, fibras) */}
+                <div className="c-cartao-chips">
+                  <Chip tone={product.flags.gluten?"warn":"good"}>{product.flags.gluten?"Contém glúten":"Não contém glúten"}</Chip>
+                  {!product.flags.lactose&&<Chip tone="good">Zero lactose</Chip>}
+                  {sugarClaim(product)&&<Chip tone="good">Sem adição de açúcares</Chip>}
+                  {claim&&<Chip tone="good">{frase(claim)}</Chip>}
+                  {n.fiber*100/product.serving>=6?<Chip tone="good">Alto teor de fibras</Chip>:n.fiber*100/product.serving>=3?<Chip tone="good">Fonte de fibras</Chip>:null}
+                </div>
+                {/* Frase complementar OBRIGATÓRIA junto à alegação (RDC 54/2012) quando há açúcares próprios */}
+                {sugarClaim(product)&&<p style={{margin:0,fontSize:14,lineHeight:1.45,color:"var(--vt-suave)"}}>
+                  {sugarClaim(product).note} Este não é um alimento baixo ou reduzido em valor energético.
+                </p>}
+                {lupas.length>0&&(
+                  <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
+                    {lupas.map(l=><span key={l} className="c-lupa">ALTO EM {l}</span>)}
+                    <span style={{fontSize:13,color:"var(--vt-suave)"}}>Rotulagem frontal, RDC 429/2020 (por 100 g)</span>
+                  </div>
+                )}
+                {onCulpa&&product.category==="gelato"&&<button onClick={()=>tk("Ficha · Sem culpa-ômetro",onCulpa)} className="c-btn c-btn-vazado no-print">Comparar com o sorvete comum</button>}
+              </div>
             </div>
             {/* Calculadora */}
-            <div className="no-print" style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:10,padding:20}}>
-              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}><Target size={14} style={{color:T.pistacheDark}}/><h3 className="fm" style={{fontSize:10,letterSpacing:"0.25em",color:T.ink,textTransform:"uppercase"}}>Calculadora de proteína</h3></div>
-              <div className="fb" style={{fontSize:13,color:T.inkSoft,marginBottom:10}}>Qual é sua meta diária de proteína?</div>
-              <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
-                <input type="range" min={30} max={250} value={protGoal} onChange={e=>setProtGoal(Number(e.target.value))} style={{flex:1,accentColor:T.pistacheDark}}/>
-                <span className="fm" style={{fontSize:13,color:T.ink,minWidth:55}}>{protGoal}g</span>
-              </div>
-              <div style={{background:`${T.pistacheDark}18`,border:`1px solid ${T.pistacheDark}40`,borderRadius:10,padding:"12px 16px",display:"flex",alignItems:"center",gap:12}}>
-                <span style={{fontSize:28}}>{product.category==="gelato"?"🍨":"🍡"}</span>
-                <div>
-                  <div className="fd" style={{fontSize:20,color:T.pistacheDark,fontWeight:500}}>{units} {product.category==="gelato"?"porções":"picolés"}</div>
-                  <div className="fb" style={{fontSize:12,color:T.inkSoft,marginTop:2}}>= {(n.protein*units).toFixed(0)}g prot · {(n.kcal*units).toFixed(0)} kcal</div>
-                </div>
-              </div>
+            <div className="c-bloco n-cor is-ceu no-print">
+              <h3>Quanto dá a sua meta de proteína?</h3>
+              <label style={{display:"flex",alignItems:"center",gap:14,fontSize:16}}>
+                <span style={{position:"absolute",width:1,height:1,overflow:"hidden",clipPath:"inset(50%)"}}>Meta diária de proteína em gramas</span>
+                <input type="range" min={30} max={250} value={protGoal} onChange={e=>setProtGoal(Number(e.target.value))} style={{flex:1,minHeight:44,accentColor:"rgb(24 36 46)"}}/>
+                <b className="fm" style={{minWidth:58,textAlign:"right"}}>{protGoal} g</b>
+              </label>
+              <p style={{fontSize:16,lineHeight:1.5,color:"var(--vt-suave)"}}><b style={{color:"var(--vt-tinta)"}}>{units} {product.category==="gelato"?(units===1?"porção":"porções"):(units===1?"picolé":"picolés")}</b> somam {br(Math.round(n.protein*units))} g de proteína e {Math.round(n.kcal*units).toLocaleString("pt-BR")} kcal. É conta, não recomendação de consumo.</p>
             </div>
           </div>
-          {/* RIGHT */}
-          <div style={{display:"flex",flexDirection:"column",gap:14}}>
+          {/* DIREITA */}
+          <div className="c-coluna">
             {/* Tabela */}
-            <div className="gn nutri-print" style={{background:T.surface,border:`1px solid ${T.ink}`,borderRadius:10,overflow:"hidden"}}>
-              <div style={{background:T.ink,color:T.bg,padding:"13px 20px"}}>
-                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                  <h3 className="fd" style={{fontSize:20,fontWeight:500}}>Informação Nutricional</h3>
-                  <span className="fm" style={{fontSize:8,letterSpacing:"0.28em",opacity:0.6,textTransform:"uppercase"}}>IN 75/2020</span>
-                </div>
-                <div className="fm" style={{fontSize:9,letterSpacing:"0.12em",opacity:0.68,textTransform:"uppercase",marginTop:4}}>Porções por embalagem: {product.category==="gelato"?"variável (granel)":"1"} · Porção: {product.portionLabel}</div>
+            <div className="nutri-print" style={{background:T.surface,borderRadius:32,overflow:"hidden"}}>
+              <div className="c-tabela-topo n-cor is-verde">
+                <h2>Informação nutricional</h2>
+                <p>Porções por embalagem: {product.category==="gelato"?"variável (granel)":"1"}. Porção: {product.portionLabel}.</p>
               </div>
-              <div style={{padding:"0 20px"}}>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 64px 64px 44px",padding:"10px 0",borderBottom:`1px solid ${T.border}`,gap:4}}>
-                  {[{h:"Nutriente",a:"left"},{h:"100 g",a:"right"},{h:"Porção",a:"right"},{h:"%VD*",a:"right"}].map(c=><span key={c.h} className="fm" style={{fontSize:9,letterSpacing:"0.12em",color:T.inkSoft,textTransform:"uppercase",textAlign:c.a}}>{c.h}</span>)}
-                </div>
-                {ROWS.map((row,i)=>(
-                  <div key={row.k} style={{display:"grid",gridTemplateColumns:"1fr 64px 64px 44px",gap:4,padding:"11px 0",paddingLeft:row.ind?14:0,borderBottom:i<ROWS.length-1?`1px solid ${T.borderSoft}`:"none",background:row.main?"#EFF5E5":"transparent"}}>
-                    <span className="fb" style={{fontSize:row.ind?12:13,color:row.ind?T.inkSoft:T.ink,fontWeight:row.main?600:400}}>{row.l}</span>
-                    <span className="fm" style={{textAlign:"right",fontSize:12,color:T.inkSoft}}>{br(row.v100)}{row.u&&` ${row.u}`}</span>
-                    <span className="fm" style={{textAlign:"right",fontSize:12,color:row.main?T.pistacheDark:T.ink,fontWeight:row.main?600:400}}>{br(row.v)}{row.u&&` ${row.u}`}</span>
-                    <span className="fm" style={{textAlign:"right",fontSize:11,color:T.inkSoft}}>{row.vd!=null?`${row.vd}%`:"—"}</span>
+              <div style={{padding:"8px 26px"}}>
+                <div className="c-tab-linha" style={{color:T.inkSoft,fontSize:14}}><span>Nutriente</span><span>100 g</span><span>Porção</span><span>%VD*</span></div>
+                {ROWS.map(row=>(
+                  <div key={row.k} className="c-tab-linha" style={{fontWeight:row.main?600:400}}>
+                    <span style={{paddingLeft:row.ind?16:0}}>{row.l}</span>
+                    <span style={{color:T.inkSoft}}>{br(row.v100)}{row.u&&` ${row.u}`}</span>
+                    <span>{br(row.v)}{row.u&&` ${row.u}`}</span>
+                    <span style={{color:T.inkSoft}}>{row.vd!=null?`${row.vd}%`:"—"}</span>
                   </div>
                 ))}
               </div>
-              <div style={{background:T.bgWarm,padding:"10px 20px",borderTop:`1px solid ${T.border}`}}>
-                <p className="fb" style={{fontSize:10.5,color:T.inkSoft,lineHeight:1.5}}>*Percentual de valores diários fornecidos pela porção (dieta de 2.000 kcal — IN 75/2020).</p>
-                <p className="fb" style={{fontSize:10,color:T.inkSoft,lineHeight:1.5,marginTop:4}}>Tabela nutricional conforme <strong>RDC 429/2020</strong> e <strong>IN 75/2020</strong> · alegações nutricionais conforme <strong>RDC 54/2012</strong> (ANVISA).</p>
-                {product.hasPolyols&&(
-                <p className="fb" style={{fontSize:10.5,color:"#6B5010",lineHeight:1.5,marginTop:6,paddingTop:6,borderTop:`1px dashed #D4B840`}}>
-                  Contém polióis. <strong>{AVISO_POLIOL}</strong> <span style={{opacity:.75}}>(RDC 727/2022, art. 25)</span>
-                </p>
-                )}
-                {product.estimated&&(
-                  <p className="fb" style={{fontSize:10.5,color:T.inkSoft,lineHeight:1.5,marginTop:6,paddingTop:6,borderTop:`1px dashed ${T.border}`,fontStyle:"italic"}}>
-                    Valores nutricionais <strong>estimados</strong> por analogia de formulação — sujeitos a confirmação por análise laboratorial antes do uso em rótulo.
-                  </p>
-                )}
+              <div style={{background:T.bgWarm,padding:"18px 26px 20px",display:"grid",gap:8,fontSize:14,lineHeight:1.5,color:T.inkSoft}}>
+                <p style={{margin:0}}>*Percentual de valores diários fornecidos pela porção (dieta de 2.000 kcal, IN 75/2020).</p>
+                <p style={{margin:0}}>Tabela nutricional conforme <strong>RDC 429/2020</strong> e <strong>IN 75/2020</strong>; alegações nutricionais conforme <strong>RDC 54/2012</strong> (ANVISA).</p>
+                {product.hasPolyols&&<p style={{margin:0,color:"#6B3C12"}}>Contém polióis. <strong>{AVISO_POLIOL}</strong> (RDC 727/2022, art. 25)</p>}
+                {product.estimated&&<p style={{margin:0}}>Valores nutricionais <strong>estimados</strong> por analogia de formulação, sujeitos a confirmação por análise laboratorial antes do uso em rótulo.</p>}
               </div>
             </div>
-            {/* Alérgicos — RDC 26/2015 */}
-            <div className="nutri-print" style={{background:"#fff",border:`2px solid #232619`,borderRadius:10,padding:"14px 18px"}}>
-              <div className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.inkSoft,textTransform:"uppercase",marginBottom:6}}>Informação ao alérgico · RDC 26/2015</div>
-              <div className="fb" style={{fontSize:13,color:"#232619",fontWeight:700,lineHeight:1.5,textTransform:"uppercase"}}>
+            {/* Alérgicos — RDC 26/2015: caixa alta e negrito são exigência, não estilo */}
+            <div className="nutri-print" style={{background:"#fff",border:"2px solid #000",borderRadius:20,padding:"18px 24px"}}>
+              <div className="fb" style={{fontSize:14,color:T.inkSoft,marginBottom:8}}>Informação ao alérgico, RDC 26/2015</div>
+              <div className="fb" style={{fontSize:15,color:"#000",fontWeight:700,lineHeight:1.5,textTransform:"uppercase"}}>
                 {allergens.length>0?`Alérgicos: contém ${allergens.join(", ")}.`:"Alérgicos: não contém alérgenos de declaração obrigatória."}
               </div>
-              <div className="fb" style={{fontSize:12,color:"#5A4A08",fontWeight:600,lineHeight:1.5,textTransform:"uppercase",marginTop:4}}>
+              <div className="fb" style={{fontSize:15,color:"#000",fontWeight:700,lineHeight:1.5,textTransform:"uppercase",marginTop:4}}>
                 Alérgicos: pode conter {PODE_CONTER.join(", ")}.
               </div>
-              <div className="fb" style={{fontSize:13,color:"#232619",fontWeight:700,marginTop:8,textTransform:"uppercase"}}>
+              <div className="fb" style={{fontSize:15,color:"#000",fontWeight:700,marginTop:8,textTransform:"uppercase"}}>
                 {product.flags.gluten?"Contém glúten.":"Não contém glúten."}
               </div>
             </div>
             {/* Ingredientes */}
             {(()=>{const ordered=orderIngredients(product.ingredients);return(
-            <div style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:10,padding:20}}>
-              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}><Leaf size={14} style={{color:T.pistacheDark}}/><h3 className="fm" style={{fontSize:10,letterSpacing:"0.25em",color:T.ink,textTransform:"uppercase"}}>Ingredientes</h3></div>
-              <p className="fb" style={{fontSize:13,color:T.ink,lineHeight:1.6}}>{ordered.map(i=>i.name).join(", ")}.</p>
-              {ordered.filter(i=>i.note).map((i,k)=>(
-                <p key={k} className="fb" style={{fontSize:10.5,color:T.inkSoft,fontStyle:"italic",lineHeight:1.5,marginTop:8}}>{i.name}: {i.note}.</p>
-              ))}
+            <div className="c-bloco">
+              <h3>Ingredientes</h3>
+              <p style={{fontSize:16,lineHeight:1.6}}>{ordered.map(i=>i.name).join(", ")}.</p>
+              {ordered.filter(i=>i.note).map((i,k)=><p key={k} className="c-nota" style={{marginTop:10}}>{i.name}: {i.note}.</p>)}
             </div>
             );})()}
             {/* Ficha */}
-            <div style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:10,padding:20}}>
-              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}><Beaker size={14} style={{color:T.pistacheDark}}/><h3 className="fm" style={{fontSize:10,letterSpacing:"0.25em",color:T.ink,textTransform:"uppercase"}}>Ficha de produção</h3></div>
-              {[{l:"Rendimento",v:product.yield},{l:"Porção",v:product.portionLabel},{l:"Linha",v:product.category==="gelato"?"Gelato (vitrine)":"Picolé Bentôlé"}].map(r=>(
-                <div key={r.l} style={{display:"grid",gridTemplateColumns:"100px 1fr",gap:10,padding:"8px 0",borderBottom:`1px solid ${T.borderSoft}`}}>
-                  <span className="fm" style={{fontSize:9,letterSpacing:"0.18em",color:T.inkSoft,textTransform:"uppercase",paddingTop:2}}>{r.l}</span>
-                  <span className="fb" style={{fontSize:13.5,color:T.ink}}>{r.v}</span>
+            <div className="c-bloco">
+              <h3>Ficha de produção</h3>
+              {[{l:"Rendimento",v:product.yield},{l:"Porção",v:product.portionLabel},{l:"Linha",v:product.category==="gelato"?"Gelato (vitrine)":"Picolé Bentôlé"}].map((r,i)=>(
+                <div key={r.l} style={{display:"grid",gridTemplateColumns:"116px 1fr",gap:12,padding:"11px 0",borderTop:i?`1px solid ${T.borderSoft}`:"none",fontSize:16}}>
+                  <span style={{color:T.inkSoft}}>{r.l}</span><span>{r.v}</span>
                 </div>
               ))}
             </div>
@@ -1149,23 +1059,19 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
         </div>
         {/* Similares */}
         {similar.length>0&&(
-          <div className="no-print" style={{marginTop:28}}>
-            <div className="fm" style={{fontSize:10,letterSpacing:"0.28em",color:T.pistacheDark,textTransform:"uppercase",marginBottom:14}}>Você também pode gostar</div>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(200px,1fr))",gap:12}}>
-              {similar.map(p=>(
-                <button key={p.id} onClick={()=>onSelectProduct(p.id)} className="hl" style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:10,padding:14,display:"flex",alignItems:"center",gap:12,textAlign:"left"}}>
-                  <ProductArt product={p} size={68}/>
-                  <div>
-                    <div className="fd" style={{fontSize:15,color:T.ink}}>{p.name}</div>
-                    <div className="fb" style={{fontSize:11,color:T.inkSoft,marginTop:3}}>{p.nutrition.kcal} kcal · {p.nutrition.protein}g prot.</div>
-                    <div style={{marginTop:6,display:"flex",gap:4}}>{p.moods.slice(0,1).map(m=><MoodChip key={m} mood={m} small/>)}</div>
-                  </div>
+          <div className="no-print" style={{marginTop:"clamp(48px,6vw,80px)"}}>
+            <h2 className="c-h2" style={{marginBottom:26}}>Do mesmo momento</h2>
+            <div className="c-grade">
+              {similar.map(p=>{const vs=visualPicole(p.id);return(
+                <button key={p.id} onClick={()=>onSelectProduct(p.id)} className="c-cartao" style={{border:"none",background:"none",padding:0,color:"inherit",textAlign:"left",fontFamily:"inherit"}}>
+                  <span className={`c-cartao-foto${vs?" is-picole":""}`} style={vs?vs.estilo:undefined}><img src={fotoSabor(p)} alt="" loading="lazy" decoding="async" onError={onImgErr}/></span>
+                  <span className="c-cartao-nome">{p.name}</span>
+                  <span className="c-cartao-num"><b>{br(p.nutrition.protein)} g</b> de proteína, <b>{br(p.nutrition.kcal)}</b> kcal</span>
                 </button>
-              ))}
+              );})}
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 }
@@ -1182,25 +1088,6 @@ const PrivacidadePage = lazy(() => import("./PrivacidadePage.jsx"));
 const TermosPage = lazy(() => import("./TermosPage.jsx"));
 const PortfolioPage = lazy(() => import("./PortfolioPage.jsx"));
 const TrabalhePage = lazy(() => import("./TrabalhePage.jsx"));
-
-/* ========== SEM CULPA-ÔMETRO ========== */
-// Referência: sorvete de massa tradicional (média de mercado), por 100 g.
-
-// Intro "Sem culpa" ao entrar nas Tabelas: comparativo Bentô × sorvete comum (números reais, 1x por sessão).
-function TabelasIntro({onClose}){
-  // Card de campanha (arte estática em /banners/push-culpa.webp). Ambas as ações
-  // do design ("Pular ✕" e "Ver as fichas →") fecham o modal — um alvo único.
-  // Números impressos na arte: Pistache 60 g · 0 g açúcar adic. · 10 g proteína ·
-  // 130 kcal — manter em sincronia com src/data.js ao regravar a arte.
-  return(
-    <div className="fade" role="dialog" aria-modal="true" aria-label="Bentô comparado ao sorvete comum" onClick={onClose} style={{position:"fixed",inset:0,zIndex:250,background:"rgba(31,35,23,0.55)",backdropFilter:"blur(4px)",display:"flex",alignItems:"center",justifyContent:"center",padding:18}}>
-      <button className="rise gn" onClick={onClose} aria-label="Bentô × sorvete comum: sem adição de açúcares e quase 5 vezes mais proteína. Toque para ver as fichas." style={{background:"none",border:"none",padding:0,cursor:"pointer",maxWidth:520,width:"100%"}}>
-        <img src="/banners/push-culpa.webp" alt="" width={1120} height={1400} style={{display:"block",width:"100%",height:"auto",maxHeight:"92dvh",objectFit:"contain",borderRadius:20,boxShadow:"0 24px 60px rgba(31,35,23,.35)"}}/>
-      </button>
-    </div>
-  );
-}
-
 
 /* ========== MINIS FLUTUANTES (casquinhas e picolés gerados por IA) ==========
    Imagens premium geradas via gpt-image-1 com fundo TRANSPARENTE
@@ -1313,7 +1200,7 @@ function EntregaPushModal({onClose:fechar,pc}){
   const t={etiqueta:(pc&&pc.etiqueta)||"Por tempo limitado",
            titulo:(pc&&pc.titulo)||"Entrega grátis em Vitória",
            linha:(pc&&pc.linha)||"Praia do Canto e região. Peça pelo site e a entrega é por nossa conta.",
-           botao:(pc&&pc.botao)||"Pedir agora →",
+           botao:(pc&&pc.botao)||"Pedir agora",
            href:(pc&&pc.href)||PEDIR_URL,
            imagem:(pc&&pc.imagem)||arte.src};
   const ir=()=>{ tk("Push · "+t.titulo); try{window.open(t.href,"_blank","noopener");}catch{/* */} fechar(); };
@@ -1328,14 +1215,14 @@ function EntregaPushModal({onClose:fechar,pc}){
               style={{display:"block",width:"100%",height:"auto",objectFit:"cover"}}/>
           </span>
           <span style={{display:"block",padding:"18px 20px 20px",background:T.ink,color:T.bg}}>
-            <span className="fm" style={{display:"block",fontSize:10,letterSpacing:"0.22em",textTransform:"uppercase",color:"#C9A24A"}}>{t.etiqueta}</span>
+            <span className="fm" style={{display:"block",fontSize:13,color:"#C9A24A"}}>{t.etiqueta}</span>
             <span className="fd" style={{display:"block",fontFamily:"'Fraunces',Georgia,serif",fontSize:26,lineHeight:1.15,fontWeight:600,marginTop:8}}>
               {t.titulo}
             </span>
-            <span className="fb" style={{display:"block",fontSize:13.5,color:"#CFC9B4",marginTop:7,lineHeight:1.5}}>
+            <span className="fb" style={{display:"block",fontSize:15,color:"#CFC9B4",marginTop:7,lineHeight:1.5}}>
               {t.linha}
             </span>
-            <span className="fb" style={{display:"inline-block",marginTop:14,background:"#C9A24A",color:T.ink,borderRadius:999,padding:"11px 20px",fontSize:14,fontWeight:700}}>
+            <span className="fb" style={{display:"inline-block",marginTop:14,background:"#C9A24A",color:T.ink,borderRadius:999,padding:"11px 20px",fontSize:15,fontWeight:700}}>
               {t.botao}
             </span>
           </span>
@@ -1365,18 +1252,18 @@ function StoreHours(){
       {open&&(
         <div className="rise" style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:18,boxShadow:"0 26px 64px -30px rgba(35,38,25,.55)",padding:"16px 18px",width:308,maxWidth:"calc(100vw - 32px)"}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
-            <div className="fm" style={{fontSize:10,letterSpacing:"0.22em",textTransform:"uppercase",color:T.pistacheDark}}>Horários das lojas</div>
+            <div className="fm" style={{fontSize:13,color:T.pistacheDark}}>Horários das lojas</div>
             <button onClick={()=>setOpen(false)} aria-label="Fechar" style={{background:"none",border:"none",color:T.inkSoft,cursor:"pointer",lineHeight:0,padding:0}}><X size={16}/></button>
           </div>
           {HORARIOS.map(s=>{const ab=abertaAgora(s.dias,wd,cur);return(
             <div key={s.loja} style={{padding:"11px 0",borderTop:`1px solid ${T.border}`}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
                 <div className="fd" style={{fontSize:15.5,color:T.ink}}>{s.loja}</div>
-                <span className="fm" style={{fontSize:9,letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:700,color:ab?"#2E7D32":"#A46A6A",background:ab?"#E7F1E4":"#F3E9E7",borderRadius:999,padding:"3px 9px"}}>{ab?"Aberta agora":"Fechada"}</span>
+                <span className="fm" style={{fontSize:13,fontWeight:700,color:ab?"#2E7D32":"#A46A6A",background:ab?"#E7F1E4":"#F3E9E7",borderRadius:999,padding:"3px 9px"}}>{ab?"Aberta agora":"Fechada"}</span>
               </div>
               <div style={{marginTop:6}}>
                 {s.resumo.map(([d,h])=>(
-                  <div key={d} className="fb" style={{display:"flex",justifyContent:"space-between",fontSize:12.5,padding:"2px 0"}}>
+                  <div key={d} className="fb" style={{display:"flex",justifyContent:"space-between",fontSize:14,padding:"2px 0"}}>
                     <span style={{color:T.inkSoft}}>{d}</span>
                     <span style={{color:h==="fechado"?T.inkSoft:T.ink,fontWeight:h==="fechado"?400:500}}>{h}</span>
                   </div>
@@ -1384,10 +1271,10 @@ function StoreHours(){
               </div>
             </div>
           );})}
-          <div className="fb" style={{fontSize:10.5,color:T.inkSoft,marginTop:8,lineHeight:1.4}}>Vitória/ES · fusos e feriados podem variar.</div>
+          <div className="fb" style={{fontSize:13,color:T.inkSoft,marginTop:8,lineHeight:1.4}}>Vitória/ES · fusos e feriados podem variar.</div>
         </div>
       )}
-      <button onClick={()=>setOpen(o=>!o)} aria-label="Horários das lojas" className="fb hl" style={{display:"flex",alignItems:"center",gap:9,background:T.pistacheDark,color:"#fff",border:"none",borderRadius:999,padding:"12px 18px",fontSize:13.5,fontWeight:600,cursor:"pointer",boxShadow:"0 16px 32px -14px rgba(70,88,58,.65)"}}>
+      <button onClick={()=>setOpen(o=>!o)} aria-label="Horários das lojas" className="fb hl" style={{display:"flex",alignItems:"center",gap:9,background:T.pistacheDark,color:"#fff",border:"none",borderRadius:999,padding:"12px 18px",fontSize:15,fontWeight:600,cursor:"pointer",boxShadow:"0 16px 32px -14px rgba(70,88,58,.65)"}}>
         <Clock size={16}/>
         <span>Horários</span>
         <span style={{width:9,height:9,borderRadius:"50%",background:anyOpen?"#8BE79A":"#E4A6A6",boxShadow:anyOpen?"0 0 0 3px rgba(139,231,154,.28)":"none"}}/>
@@ -1405,7 +1292,34 @@ const BADGES=[
   {id:"sem-culpa",icon:Sparkles,title:"Sem Culpa",desc:"Compartilhou a Bentô no story"},
 ];
 
+/* Link que abre um fluxo direto (/?eventos, /?tabelas, /?parceria, /?ia…). Quem
+   chega por ele veio da home nova: a home clássica não aparece atrás, e fechar
+   o fluxo devolve a pessoa ao site novo, no ponto em que ela estava. A home
+   clássica só abre em /?classico e em /?amigo (o Clube só existe nela). */
+const FLUXOS=["eventos","parceria","franquia","ia","tabela","tabelas","cardapio"];
+function abriuFluxo(){
+  try{const p=new URLSearchParams(window.location.search);return !["classico","classic","amigo"].some(k=>p.has(k))&&FLUXOS.some(k=>p.has(k));}catch{return false;}
+}
+let saindo=false;
+function voltarAoSite(){
+  if(saindo)return; saindo=true;
+  const inicio=()=>window.location.assign("/");
+  try{
+    if(window.history.length>1&&document.referrer&&new URL(document.referrer).origin===window.location.origin){
+      // Se o "voltar" não sair daqui (não havia página antes), vai para o início.
+      const t=setTimeout(inicio,700);
+      window.addEventListener("pagehide",()=>clearTimeout(t),{once:true});
+      // Voltou para cá pelo "avançar" do navegador: a página sai do cache viva.
+      window.addEventListener("pageshow",(e)=>{if(e.persisted)window.location.reload();},{once:true});
+      window.history.back();
+      return;
+    }
+  }catch{/* */}
+  inicio();
+}
+
 export default function App(){
+  const[fluxo]=useState(abriuFluxo);
   const[assinar]=useState(()=>{ // link do cliente ?assinar=<token>
     try{ return new URLSearchParams(window.location.search).get("assinar")||null; }catch{ return null; }
   });
@@ -1454,8 +1368,6 @@ export default function App(){
   useEffect(()=>{try{const u=new URL(window.location.href);if(u.searchParams.has("ia")){u.searchParams.delete("ia");window.history.replaceState(window.history.state,"",u.pathname+(u.search||"")+u.hash);}}catch{/* */}},[]);
   const[compareIds,setCmpIds]=useState(()=>{try{return JSON.parse(localStorage.getItem("bento:cmp")||"[]");}catch{return[];}});
   useEffect(()=>{try{localStorage.setItem("bento:cmp",JSON.stringify(compareIds));}catch{}},[compareIds]);
-  const[tabIntro,setTabIntro]=useState(()=>{try{return !sessionStorage.getItem("bento:tabIntro");}catch{return true;}});
-  const fecharTabIntro=useCallback(()=>{setTabIntro(false);try{sessionStorage.setItem("bento:tabIntro","1");}catch{}},[]);
   const[favorites,setFavs]=useState(()=>{try{return JSON.parse(localStorage.getItem("bento:favs")||"[]");}catch{return[];}});
   useEffect(()=>{try{localStorage.setItem("bento:favs",JSON.stringify(favorites));}catch{}},[favorites]);
   const[showFavs,setShowFavs]=useState(false);
@@ -1494,13 +1406,14 @@ export default function App(){
   }catch{/* */}},[]);
   // Onboarding do Clube: 1 toast de boas-vindas com a primeira missão (1x por pessoa).
   useEffect(()=>{
+    if(fluxo)return; // o Clube só existe na home clássica
     try{
       if(localStorage.getItem("bento:clube:hello"))return;
       localStorage.setItem("bento:clube:hello","1");
       const t=setTimeout(()=>{setToastBadge({icon:Sparkles,kicker:"Clube Bentô",title:"Primeira missão: descubra seu sabor ideal"});setTimeout(()=>setToastBadge(null),5200);},1800);
       return()=>clearTimeout(t);
     }catch{/* */}
-  },[]);
+  },[fluxo]);
   useEffect(()=>{window.scrollTo(0,0);},[view,productId]);
   // Algum overlay aberto? (inclui os que abrem por querystring: ?cardapio,
   // ?eventos, ?delivery, ?parceria…) Usado para não empilhar o push de campanha.
@@ -1508,7 +1421,11 @@ export default function App(){
   useVisual(siteCfg);
   const overlayAberto=showQuiz||showCmp||showFavs||showClube||showPote||showPitch||showCardapio||showParceria||showRevenda||showFaq||showCulpa||showGLP1||showEventos||!!ia;
   const goHome=useCallback(()=>{setView("home");setCat(null);setProd(null);},[]);
-  const openCat=useCallback((c)=>{setCat(c);setView("list");},[]);
+  // Fechou o que o link abriu e não sobrou tela: volta para a home nova.
+  const vazio=fluxo&&view==="home"&&!overlayAberto;
+  useEffect(()=>{if(vazio)voltarAoSite();},[vazio]);
+  const[filtro,setFiltro]=useState("all");
+  const openCat=useCallback((c,f)=>{setCat(c);setFiltro(f||"all");setView("list");},[]);
   const openProd=useCallback((id)=>{const p=PRODUCTS.find(x=>x.id===id);if(p){setCat(p.category);tk("Sabor · "+p.name);try{const n=(Number(localStorage.getItem("bento:fichas"))||0)+1;localStorage.setItem("bento:fichas",String(n));if(n>=5)awardBadge("explorador");}catch{}}setProd(id);setView("detail");},[awardBadge]);
   const backList=useCallback(()=>{setView(category?"list":"home");setProd(null);},[category]);
   const toggleCmp=useCallback((id)=>setCmpIds(prev=>prev.includes(id)?prev.filter(x=>x!==id):prev.length<3?[...prev,id]:prev),[]);
@@ -1531,18 +1448,18 @@ export default function App(){
   if(termos) return(<><GStyle/><Suspense fallback={null}><TermosPage/></Suspense></>);
   if(portfolio) return(<><GStyle/><Suspense fallback={null}><PortfolioPage/></Suspense></>);
   if(vagas) return(<><GStyle/><Suspense fallback={null}><TrabalhePage/></Suspense></>);
+  const classica=view==="home"&&!fluxo; // a home antiga
   return(
-    <div className="shell fb gn" style={{background:view==="home"?"transparent":T.bg,color:T.ink}}>
+    <div className="shell fb gn" style={{background:classica?"transparent":T.bg,color:T.ink}}>
       <GStyle/>
       {/* filme 3D do atelier atrás dos cards da home (rolagem = tempo do filme) */}
-      {view==="home"&&<WorldFundo/>}
-      {view==="home"&&<FloatingTreats/>}
-      <Header onHome={goHome} compareCount={compareIds.length} onOpenCompare={()=>setShowCmp(true)} onQuiz={()=>setShowQuiz(true)} favorites={favorites} onOpenFavs={()=>{tk("Favoritos · Abrir coleção");setShowFavs(true);}}/>
-      {view==="home"&&(<Home onTabelas={()=>setView("tabelas")} onPitch={()=>setShowPitch(true)} onCardapio={()=>setShowCardapio(true)} onParceria={()=>setShowParceria(true)} onDelivery={abrirPedido} onFaq={()=>setShowFaq(true)} onEventos={()=>setShowEventos(true)} onVagas={()=>{window.location.href="/?vagas";}} quiz={quizResult&&PRODUCTS.some(p=>p.id===quizResult.id)?quizResult:null} onQuizFicha={openProd} onQuizRefazer={()=>setShowQuiz(true)} onClube={()=>setShowClube(true)} clubeEarned={badges.length} onIA={iaAtiva?abrirIA:null}/>)}
+      {classica&&<WorldFundo/>}
+      {classica&&<FloatingTreats/>}
+      {(classica||view!=="home")&&<Header onHome={goHome} compareCount={compareIds.length} onOpenCompare={()=>setShowCmp(true)} onQuiz={()=>setShowQuiz(true)} favorites={favorites} onOpenFavs={()=>{tk("Favoritos · Abrir coleção");setShowFavs(true);}}/>}
+      {classica&&(<Home onTabelas={()=>setView("tabelas")} onPitch={()=>setShowPitch(true)} onCardapio={()=>setShowCardapio(true)} onParceria={()=>setShowParceria(true)} onDelivery={abrirPedido} onFaq={()=>setShowFaq(true)} onEventos={()=>setShowEventos(true)} onVagas={()=>{window.location.href="/?vagas";}} quiz={quizResult&&PRODUCTS.some(p=>p.id===quizResult.id)?quizResult:null} onQuizFicha={openProd} onQuizRefazer={()=>setShowQuiz(true)} onClube={()=>setShowClube(true)} clubeEarned={badges.length} onIA={iaAtiva?abrirIA:null}/>)}
       {view==="tabelas"&&<TabelasHub onSelect={openCat} onSelectProduct={openProd} onShakes={()=>{tk("Tabelas · Shakes");setView("shakes");}} onPote={()=>tk("Conversão · Monte seu pote",()=>setShowPote(true))} onQuiz={()=>setShowQuiz(true)} onBack={goHome} onCulpa={()=>setShowCulpa(true)} onGLP1={()=>setShowGLP1(true)}/>}
-      {view==="tabelas"&&tabIntro&&<TabelasIntro onClose={fecharTabIntro}/>}
       {view==="shakes"&&<ShakesPage onBack={()=>setView("tabelas")} onDelivery={abrirPedido}/>}
-      {view==="list"&&<ProductList category={category} onBack={()=>setView("tabelas")} onSelectProduct={openProd} compareIds={compareIds} onToggleCompare={toggleCmp} onOpenCompare={()=>setShowCmp(true)}/>}
+      {view==="list"&&<ProductList category={category} filtroInicial={filtro} onBack={()=>setView("tabelas")} onSelectProduct={openProd} compareIds={compareIds} onToggleCompare={toggleCmp} onOpenCompare={()=>setShowCmp(true)}/>}
       {view==="detail"&&<ProductDetail productId={productId} onBack={backList} onSelectProduct={openProd} favorites={favorites} onToggleFav={()=>toggleFav(productId)} compareIds={compareIds} onToggleCompare={()=>toggleCmp(productId)} onCulpa={()=>{setCulpaProdId(productId);setShowCulpa(true);}}/>}
       <Suspense fallback={null}>
       {showQuiz&&<QuizModal onClose={()=>setShowQuiz(false)} onResult={(id)=>{tk("Conversão · Quiz concluído");setShowQuiz(false);openProd(id);}} onDelivery={()=>{setShowQuiz(false);abrirPedido();}} onSaved={(r)=>{setQuizResult(r);awardBadge("sommelier");registrarIndicacao();}}/>}
@@ -1571,7 +1488,7 @@ export default function App(){
       })()}
       {showPote&&<PoteBuilder onClose={()=>setShowPote(false)} onDelivery={()=>{setShowPote(false);abrirPedido();}}/>}
       {showPitch&&<PitchDeck onClose={()=>setShowPitch(false)} onCatalog={()=>{setShowPitch(false);openCat("gelato");}} onFaq={()=>{setShowPitch(false);setShowFaq(true);}}/>}
-      {showCardapio&&<CardapioDigital onClose={()=>setShowCardapio(false)}/>}
+      {showCardapio&&<div className="n-raiz"><CardapioOficial aoFechar={()=>setShowCardapio(false)}/></div>}
       {showParceria&&<SejaParceiro onClose={()=>setShowParceria(false)} onForm={()=>setShowRevenda(true)}/>}
       {showRevenda&&<SejaBento onClose={()=>setShowRevenda(false)}/>}
             {showFaq&&<FaqModal onClose={()=>setShowFaq(false)}/>}
@@ -1583,38 +1500,36 @@ export default function App(){
         onEventos={(n)=>{setIa(null);setEvConv(n);setShowEventos(true);}}
         onTabelas={()=>{setIa(null);setView("tabelas");}}/>}
       </Suspense>
-      <footer className="no-print" style={{maxWidth:1152,margin:"0 auto",padding:"24px 24px calc(84px + env(safe-area-inset-bottom))",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",borderTop:`1px solid ${T.border}`,background:view==="home"?"rgba(246,241,231,.7)":"transparent",backdropFilter:view==="home"?"blur(18px) saturate(150%)":undefined,WebkitBackdropFilter:view==="home"?"blur(18px) saturate(150%)":undefined}}>
-        <div className="fm" style={{fontSize:9,letterSpacing:"0.3em",color:T.inkSoft,textTransform:"uppercase"}}>Bentô Gelatos · ES · BR</div>
-        <div style={{display:"flex",gap:8,flexWrap:"wrap",justifyContent:"center"}}>
-          <button onClick={()=>tk("Rodapé · Pedido próprio",abrirPedido)} className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.pistacheDark,textTransform:"uppercase",cursor:"pointer",background:T.surface,border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Pedir</button>
-          <button onClick={()=>tk("Rodapé · Cardápio",()=>setShowCardapio(true))} className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.pistacheDark,textTransform:"uppercase",cursor:"pointer",background:T.surface,border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Cardápio</button>
-          <button onClick={()=>tk("Rodapé · Seja Bentô",()=>setShowParceria(true))} className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.pistacheDark,textTransform:"uppercase",cursor:"pointer",background:T.surface,border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Seja Bentô</button>
-          <a href="/?vagas" onClick={()=>tk("Rodapé · Vagas")} className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.pistacheDark,textTransform:"uppercase",textDecoration:"none",background:T.surface,border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Trabalhe conosco</a>
-          <button onClick={()=>tk("Rodapé · Conheça a Bentô",()=>setShowPitch(true))} className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.pistacheDark,textTransform:"uppercase",cursor:"pointer",background:T.surface,border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Conheça a Bentô</button>
-          <a href="/tabela-nutricional.csv" download onClick={()=>tk("Download CSV")} className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.inkSoft,textTransform:"uppercase",textDecoration:"none",background:"transparent",border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Tabela (CSV)</a>
-          <a href="/?privacidade=1" className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.inkSoft,textTransform:"uppercase",textDecoration:"none",background:"transparent",border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Privacidade</a>
-          <a href="/?termos=1" className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.inkSoft,textTransform:"uppercase",textDecoration:"none",background:"transparent",border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Termos</a>
-          <a href="/?portfolio=1" onClick={()=>tk("Rodapé · Portfólio")} className="fm" style={{fontSize:9,letterSpacing:"0.2em",color:T.inkSoft,textTransform:"uppercase",textDecoration:"none",background:"transparent",border:`1px solid ${T.border}`,borderRadius:9,padding:"7px 12px"}}>Portfólio</a>
+      {(classica||view!=="home")&&<footer className="c-pe n-cor is-verde no-print">
+        <div>
+          <nav aria-label="Rodapé">
+            <button onClick={()=>tk("Rodapé · Pedido próprio",abrirPedido)}>Pedir</button>
+            <button onClick={()=>tk("Rodapé · Cardápio",()=>setShowCardapio(true))}>Cardápio</button>
+            <button onClick={()=>tk("Rodapé · Seja Bentô",()=>setShowParceria(true))}>Seja Bentô</button>
+            <button onClick={()=>tk("Rodapé · Conheça a Bentô",()=>setShowPitch(true))}>Conheça a Bentô</button>
+            <a href="/?vagas" onClick={()=>tk("Rodapé · Vagas")}>Trabalhe conosco</a>
+            <a href="/?portfolio=1" onClick={()=>tk("Rodapé · Portfólio")}>Portfólio</a>
+            <a href="/tabela-nutricional.csv" download onClick={()=>tk("Download CSV")}>Tabela em CSV</a>
+            <a href="/?privacidade=1">Privacidade</a>
+            <a href="/?termos=1">Termos</a>
+          </nav>
+          <p>© {new Date().getFullYear()} ABB Gelateria Ltda, Bentô Gelatos, CNPJ 61.590.463/0001-45. Todos os direitos reservados. Conteúdo, layout e marca protegidos (Leis 9.610/98 e 9.279/96); cópia ou reprodução proibida.</p>
         </div>
-        <div className="fm" style={{fontSize:9,letterSpacing:"0.3em",color:T.inkSoft,textTransform:"uppercase"}}>v4.1 · Clean Label</div>
-        <div style={{width:"100%",borderTop:`1px solid ${T.border}`,paddingTop:12,marginTop:4}}>
-          <p className="fb" style={{fontSize:10,color:T.inkSoft,lineHeight:1.5,margin:0,textAlign:"center"}}>© {new Date().getFullYear()} ABB Gelateria Ltda · Bentô Gelatos — CNPJ 61.590.463/0001-45. Todos os direitos reservados. Conteúdo, layout e marca protegidos (Leis 9.610/98 e 9.279/96); cópia ou reprodução proibida. Veja os <a href="/?termos=1" style={{color:T.pistacheDark,textDecoration:"underline"}}>Termos</a>.</p>
-        </div>
-      </footer>
+      </footer>}
       {toastBadge&&(()=>{const TI=toastBadge.icon;return(
         <div className="rise no-print" role="status" data-flutuante="" style={{position:"fixed",top:74,left:"50%",transform:"translateX(-50%)",zIndex:400,display:"flex",alignItems:"center",gap:10,background:T.ink,color:T.bg,border:"1px solid #C9A24A",borderRadius:999,padding:"10px 18px",boxShadow:"0 18px 40px -18px rgba(0,0,0,.5)",maxWidth:"calc(100vw - 30px)"}}>
           {TI?<TI size={16} style={{color:"#C9A24A",flexShrink:0}}/>:null}
           <div style={{textAlign:"left",minWidth:0}}>
-            <div className="fm" style={{fontSize:8.5,letterSpacing:"0.18em",textTransform:"uppercase",color:"#C9A24A"}}>{toastBadge.kicker||"Conquista desbloqueada"}</div>
-            <div className="fb" style={{fontSize:13,fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{toastBadge.title}</div>
+            <div className="fm" style={{fontSize:13,color:"#C9A24A"}}>{toastBadge.kicker||"Conquista desbloqueada"}</div>
+            <div className="fb" style={{fontSize:14,fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{toastBadge.title}</div>
           </div>
         </div>
       );})()}
       {/* o push nunca monta sobre outro overlay: dois useModal disputariam o Esc
           (fechando o modal de baixo junto) e a arte cobriria o conteúdo aberto.
           Com todos fechados, o timer recomeça e o push aparece normalmente. */}
-      {view==="home"&&!overlayAberto&&<EntregaPush site={siteCfg}/>}
-      <StoreHours/>
+      {classica&&!overlayAberto&&<EntregaPush site={siteCfg}/>}
+      {!fluxo&&<StoreHours/>}
       <Analytics/>
     </div>
   );
