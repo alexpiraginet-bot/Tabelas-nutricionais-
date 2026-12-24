@@ -48,7 +48,7 @@ export default function Shakes() {
       <div className="n-vit-nome">
         <h3>{s.nome}</h3>
         <p>{s.frase}</p>
-        {s.centavos && <p className="n-vit-preco"><span>a partir de</span><b className="n-mono">{reais(s.centavos)}</b></p>}
+        {s.centavos && <p className="n-vit-preco"><span>a partir de</span><b>{reais(s.centavos)}</b></p>}
       </div>
 
       <div className="n-shakes-monte">
@@ -63,13 +63,13 @@ export default function Shakes() {
             ))}
           </fieldset>
         )}
-        <a className="n-btn n-btn-escuro n-btn-seta" href={PEDIR_URL} onClick={() => tk("Novo · Shakes · Pedir")}>
+        <a className="n-btn n-btn-tinta n-btn-seta" href={PEDIR_URL} onClick={() => tk("Novo · Shakes · Pedir")}>
           <span className="n-btn-dentro">Pedir online <i className="n-seta" aria-hidden="true"><ArrowUpRight size={16} /></i></span>
         </a>
         <button type="button" className="n-link" onClick={() => window.dispatchEvent(new Event("novo:cardapio"))}>Ver todos os shakes <ArrowRight size={16} aria-hidden="true" /></button>
         <div className="n-shakes-dados">
           {b && Number.isFinite(b.kcal) && (
-            <p><b className="n-mono">{br(b.kcal)} kcal</b> e <b className="n-mono">{br(b.proteina)} g</b> de proteína por porção com {b.nome.toLowerCase()}. Estimativa da ficha técnica.</p>
+            <p><b>{br(b.kcal)} kcal</b> e <b>{br(b.proteina)} g</b> de proteína por porção com {b.nome.toLowerCase()}. Estimativa da ficha técnica.</p>
           )}
           {s.opcoes && <p>Você escolhe o whey no pedido: {s.opcoes.join(", ")}.</p>}
           <p>Alérgicos: {s.alergicos || "confirme com a equipe antes de pedir"}.</p>

@@ -63,7 +63,7 @@ export default function Hero({ aoAbrir, abrirCardapio, Proteina, aoProteina }) {
       <div className="n-vit-nome">
         <h2>{s.nome}</h2>
         <p>{s.frase}</p>
-        {s.centavos && <p className="n-vit-preco"><span>a partir de</span> <b className="n-mono">{reais(s.centavos)}</b></p>}
+        {s.centavos && <p className="n-vit-preco"><span>a partir de</span> <b>{reais(s.centavos)}</b></p>}
       </div>
 
       <div className="n-hero-acoes">

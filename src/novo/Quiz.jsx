@@ -7,6 +7,11 @@ import { sugarClaim, proteinClaim } from "../data.js";
 import { PEDIR_URL } from "../ia/catalogo.js";
 import { br, tk, useModal, usePrendeFoco } from "../shared.jsx";
 import { PERGUNTAS, saborIdeal } from "./quiz.js";
+import { visualPicole } from "./picoles.js";
+
+// A folha muda de campo de cor a cada pergunta; o resultado usa o do sabor.
+const CAMPOS = ["is-rosa", "is-ceu", "is-ambar", "is-pist"];
+const frase = (t) => t[0] + t.slice(1).toLowerCase();
 
 export default function Quiz({ aoFechar, aoFicha, fotoDe }) {
   const ref = useRef(null);
@@ -30,11 +35,13 @@ export default function Quiz({ aoFechar, aoFicha, fotoDe }) {
   const restricao = respostas[1] && respostas[1] !== "none";
   const acucar = sabor ? sugarClaim(sabor) : null, prot = sabor ? proteinClaim(sabor) : null;
 
+  const visual = fim && sabor ? visualPicole(sabor.id) : null;
+
   return (
     <div className="n-fundo n-fundo-meio" onClick={(e) => { if (e.target === e.currentTarget) aoFechar(); }}>
-      <div ref={ref} className="n-quiz" role="dialog" aria-modal="true" aria-label="Qual é o meu sabor?" tabIndex={-1}>
+      <div ref={ref} className={"n-quiz n-cor" + (visual ? "" : " " + CAMPOS[fim ? 3 : passo % 4])} style={visual ? visual.estilo : undefined} role="dialog" aria-modal="true" aria-label="Qual é o meu sabor?" tabIndex={-1}>
         <div className="n-quiz-topo">
-          <span className="n-mono">{fim ? "Resultado" : `${String(passo + 1).padStart(2, "0")} / ${String(PERGUNTAS.length).padStart(2, "0")}`}</span>
+          <span>{fim ? "Resultado" : `${passo + 1} de ${PERGUNTAS.length}`}</span>
           <button type="button" className="n-icone" onClick={aoFechar} aria-label="Fechar quiz"><X size={20} aria-hidden="true" /></button>
         </div>
         <div className="n-quiz-barra" aria-hidden="true"><i style={{ transform: `scaleX(${fim ? 1 : passo / PERGUNTAS.length})` }} /></div>
@@ -52,16 +59,16 @@ export default function Quiz({ aoFechar, aoFicha, fotoDe }) {
 
         {fim && sabor && (
           <div className="n-quiz-corpo n-quiz-fim" aria-live="polite">
-            <img src={fotoDe(sabor)} alt={sabor.name} width="560" height="560" />
+            {visual ? <img className="is-picole" src={visual.foto} alt={sabor.name} width="310" height="750" /> : <img src={fotoDe(sabor)} alt={sabor.name} width="560" height="560" />}
             <div>
               <p className="n-quiz-rotulo">Seu sabor é o</p>
               <h2>{sabor.name}</h2>
-              <p className="n-quiz-sub">{sabor.sub} · {sabor.portionLabel}</p>
-              <dl className="n-mono">
-                <div><dt>proteína</dt><dd>{br(sabor.nutrition.protein)} g</dd></div>
-                <div><dt>energia</dt><dd>{br(sabor.nutrition.kcal)} kcal</dd></div>
+              <p className="n-quiz-sub">{sabor.sub}. Porção de {sabor.portionLabel}.</p>
+              <dl>
+                <div><dt>de proteína</dt><dd>{br(sabor.nutrition.protein)} g</dd></div>
+                <div><dt>de energia</dt><dd>{br(sabor.nutrition.kcal)} kcal</dd></div>
               </dl>
-              {(acucar || prot) && <p className="n-selos">{acucar && <span className="n-selo-ok">{acucar.label}</span>}{prot && <span className="n-selo-ok">{prot}</span>}</p>}
+              {(acucar || prot) && <p className="n-selos">{acucar && <span>{frase(acucar.label)}</span>}{prot && <span>{frase(prot)}</span>}</p>}
               {restricao && <p className="n-quiz-nota">O filtro usa a ficha oficial de cada sabor. Para alergia, confirme com a equipe antes de pedir.</p>}
             </div>
           </div>
@@ -76,8 +83,8 @@ export default function Quiz({ aoFechar, aoFicha, fotoDe }) {
         {fim && (
           <div className="n-quiz-pe">
             <button type="button" className="n-link" onClick={refazer}><RotateCcw size={16} aria-hidden="true" /> Refazer</button>
-            {sabor && <a className="n-btn n-btn-linha-clara" href={PEDIR_URL} onClick={() => tk("Novo · Quiz · Pedir")}><span className="n-btn-dentro">Pedir <ArrowUpRight size={16} aria-hidden="true" /></span></a>}
-            {sabor && <button type="button" className="n-btn n-btn-escuro" onClick={() => aoFicha(sabor.id)}><span className="n-btn-dentro">Ver a ficha</span></button>}
+            {sabor && <a className="n-btn n-btn-vazado" href={PEDIR_URL} onClick={() => tk("Novo · Quiz · Pedir")}><span className="n-btn-dentro">Pedir <ArrowUpRight size={16} aria-hidden="true" /></span></a>}
+            {sabor && <button type="button" className="n-btn n-btn-tinta" onClick={() => aoFicha(sabor.id)}><span className="n-btn-dentro">Ver a ficha</span></button>}
           </div>
         )}
       </div>

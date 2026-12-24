@@ -55,9 +55,9 @@ export default function Evento({ aoFechar, convidadosInicial }) {
 
   return (
     <div className="n-fundo n-fundo-meio" onClick={(e) => { if (e.target === e.currentTarget) aoFechar(); }}>
-      <div ref={ref} className="n-quiz n-evento" role="dialog" aria-modal="true" aria-label="Orçamento de evento" tabIndex={-1}>
+      <div ref={ref} className="n-quiz n-evento n-cor is-pist" role="dialog" aria-modal="true" aria-label="Orçamento de evento" tabIndex={-1}>
         <div className="n-quiz-topo">
-          <span className="n-mono">{passo < 3 ? `${String(passo + 1).padStart(2, "0")} / 03` : passo === 3 ? "Orçamento" : "Enviado"}</span>
+          <span>{passo < 3 ? `${passo + 1} de 3` : passo === 3 ? "Orçamento" : "Enviado"}</span>
           <button type="button" className="n-icone" onClick={aoFechar} aria-label="Fechar orçamento"><X size={20} aria-hidden="true" /></button>
         </div>
         <div className="n-quiz-barra" aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(passo, 3) / 3})` }} /></div>
@@ -109,13 +109,13 @@ export default function Evento({ aoFechar, convidadosInicial }) {
           <div className="n-quiz-corpo" key="p3">
             <div className="n-evento-total" aria-live="polite">
               <p>Serviço para {n} convidados</p>
-              <b className="n-mono">{brl(q.total)}</b>
+              <b>{brl(q.total)}</b>
             </div>
             <dl className="n-evento-linhas">
               <div><dt>Data</dt><dd>{dataBR(data)}</dd></div>
               <div><dt>Formato</dt><dd>{q.formatoNome}</dd></div>
               <div><dt>Serviço</dt><dd>{q.servico}</dd></div>
-              <div><dt>Conta</dt><dd className="n-mono">{n} × {brl(q.preco)}</dd></div>
+              <div><dt>Conta</dt><dd>{n} × {brl(q.preco)}</dd></div>
               <div><dt>Sabores</dt><dd>até {br(q.sabores)}</dd></div>
             </dl>
             <p className="n-quiz-nota">Valor do serviço. A logística depende do local e entra no orçamento da equipe, que também confirma a data. Atendemos eventos no Espírito Santo.</p>
@@ -142,10 +142,10 @@ export default function Evento({ aoFechar, convidadosInicial }) {
 
         <div className="n-quiz-pe">
           {passo > 0 && passo < 4 && <button type="button" className="n-link" onClick={() => ir(passo - 1)}><ArrowLeft size={16} aria-hidden="true" /> Voltar</button>}
-          {passo < 2 && <button type="button" className="n-btn n-btn-escuro n-evento-seguir" onClick={avancar}><span className="n-btn-dentro">Continuar <ArrowRight size={16} aria-hidden="true" /></span></button>}
-          {passo === 3 && <button type="button" className="n-btn n-btn-escuro n-evento-seguir" onClick={enviar}><span className="n-btn-dentro">Receber orçamento</span></button>}
+          {passo < 2 && <button type="button" className="n-btn n-btn-tinta n-evento-seguir" onClick={avancar}><span className="n-btn-dentro">Continuar <ArrowRight size={16} aria-hidden="true" /></span></button>}
+          {passo === 3 && <button type="button" className="n-btn n-btn-tinta n-evento-seguir" onClick={enviar}><span className="n-btn-dentro">Receber orçamento</span></button>}
           {passo === 4 && <a className="n-link" href="/?eventos">Orçamento completo, com local e sabores</a>}
-          {passo === 4 && <a className="n-btn n-btn-escuro" href={linkWhatsEvento(dados)} target="_blank" rel="noreferrer" onClick={() => tk("Novo · Evento · WhatsApp")}><span className="n-btn-dentro">Enviar no WhatsApp <ArrowUpRight size={16} aria-hidden="true" /></span></a>}
+          {passo === 4 && <a className="n-btn n-btn-tinta" href={linkWhatsEvento(dados)} target="_blank" rel="noreferrer" onClick={() => tk("Novo · Evento · WhatsApp")}><span className="n-btn-dentro">Enviar no WhatsApp <ArrowUpRight size={16} aria-hidden="true" /></span></a>}
         </div>
       </div>
     </div>

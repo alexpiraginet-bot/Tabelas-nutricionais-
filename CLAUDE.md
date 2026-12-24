@@ -270,6 +270,32 @@ abria "cardápio" para pedir se perdia ali.
   domingo**, fuso de São Paulo) só diz quando abre. Sem resposta, não afirma.
 - `npm run test:novo` trava tudo isso e o quiz de sabor (`src/novo/quiz.js`).
 
+## Padrão visual: campos de cor (site novo)
+
+Pedido do dono em 23/12/2026: "Padronize todo site com esse novo estilo visual",
+o da abertura e dos shakes. Vale para tudo que for novo:
+
+- Cada bloco é um **campo chapado de cor de sabor** com o produto recortado em
+  cima. A paleta é uma só, no topo de `src/novo/novo.css` (`.is-pist`, `-rosa`,
+  `-ambar`, `-ceu`, `-aperol`, `-verde`, `-cacau`, `-papel`), usada com `n-cor`.
+  Ela define `--vt-fundo`/`--vt-tinta`, então botão (`n-btn-tinta`,
+  `n-btn-vazado`), fio e texto secundário (`--vt-suave`) funcionam em qualquer
+  um. Não crie preto, cinza nem degradê; `npm run test:novo` cobra 7:1.
+- Título em Fraunces leve e apertado (`.n-h2`). Já saíram e não voltam:
+  sobretítulo em caixa alta, palavra em itálico ou de outra cor no título, letra
+  de 9 a 12px, número ou rótulo em fonte de código, vidro escuro sobre foto.
+- Picolé aparece recortado na cor dele (`visualPicole`, `src/novo/picoles.js`),
+  com `public/novo/picoles/<id>-cartao.webp` (310×750). Sabor novo de Bentôlé
+  precisa do recorte e da cor; o teste acusa.
+- As folhas (ficha, cardápio, quiz, evento, busca) seguem a mesma paleta; o quiz
+  troca de campo a cada pergunta e fecha no do sabor. Os tokens escuros
+  (`--noite`, `--painel`…) são só das telas internas (`Painel.jsx`).
+- A cartela do WellPro (`--cartela`) e a receita da fábrica (`--foco`) andam com
+  a rolagem e nunca desligam com "Reduzir Movimento".
+- **Estouro lateral no celular**: `scrollWidth - innerWidth` dá 0 mesmo
+  estourando, porque o navegador alarga os dois juntos. Compare com a largura
+  pedida ao abrir a página.
+
 ## Vitrines arrastáveis: abertura e shakes (site novo)
 
 A abertura da home são os **picolés proteicos** (`src/novo/Hero.jsx`) e os
