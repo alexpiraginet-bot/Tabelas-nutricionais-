@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 
-import { ALLERGENS, AVISO_POLIOL, PRODUCTS, avisoValidacao, glutenAConfirmar, sugarClaim } from "../src/data.js";
+import { ALLERGENS, AVISO_POLIOL, PRODUCTS, avisoValidacao, glutenAConfirmar, semTabela, sugarClaim } from "../src/data.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const productId = "bentole-framboesa-duo";
@@ -164,6 +164,7 @@ export async function buildStorySvg(product) {
 
 async function main() {
   const product = PRODUCTS.find(({ id }) => id === productId);
+  if (semTabela(product)) throw new Error("Tabela do Framboesa Duo em revisão (tabelaOculta em src/data.js): este story é a tabela e não deve ser publicado.");
   const svg = await buildStorySvg(product);
   await mkdir(path.dirname(outputPath), { recursive: true });
   await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(outputPath);

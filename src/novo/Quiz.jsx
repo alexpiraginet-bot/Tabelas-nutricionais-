@@ -3,7 +3,7 @@
    de sugarClaim / proteinClaim, como no resto da página. */
 import { useEffect, useRef, useState } from "react";
 import { X, ArrowRight, ArrowUpRight, RotateCcw } from "lucide-react";
-import { sugarClaim, proteinClaim } from "../data.js";
+import { sugarClaim, proteinClaim, semTabela, TABELA_EM_REVISAO } from "../data.js";
 import { PEDIR_URL } from "../ia/catalogo.js";
 import { br, tk, useModal, usePrendeFoco } from "../shared.jsx";
 import { PERGUNTAS, saborIdeal } from "./quiz.js";
@@ -64,10 +64,10 @@ export default function Quiz({ aoFechar, aoFicha, fotoDe }) {
               <p className="n-quiz-rotulo">Seu sabor é o</p>
               <h2>{sabor.name}</h2>
               <p className="n-quiz-sub">{sabor.sub}. Porção de {sabor.portionLabel}.</p>
-              <dl>
+              {semTabela(sabor) ? <p className="n-quiz-nota">{TABELA_EM_REVISAO}.</p> : <dl>
                 <div><dt>de proteína</dt><dd>{br(sabor.nutrition.protein)} g</dd></div>
                 <div><dt>de energia</dt><dd>{br(sabor.nutrition.kcal)} kcal</dd></div>
-              </dl>
+              </dl>}
               {(acucar || prot) && <p className="n-selos">{acucar && <span>{frase(acucar.label)}</span>}{prot && <span>{frase(prot)}</span>}</p>}
               {restricao && <p className="n-quiz-nota">O filtro usa a ficha oficial de cada sabor. Para alergia, confirme com a equipe antes de pedir.</p>}
             </div>

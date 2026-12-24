@@ -4,7 +4,7 @@
 //
 // Nada é digitado: o PDF antigo tinha a lista escrita à mão e saiu dizendo "sem
 // glúten" de sabor que contém glúten e "sem lactose" de três que contêm.
-import { PRODUCTS, ALLERGENS, PODE_CONTER, AVISO_POLIOL, avisoValidacao, sugarClaim, proteinClaim, textoGluten, glutenAConfirmar, avisoMarcas } from "./data.js";
+import { PRODUCTS, ALLERGENS, PODE_CONTER, AVISO_POLIOL, avisoValidacao, semTabela, sugarClaim, proteinClaim, textoGluten, glutenAConfirmar, avisoMarcas } from "./data.js";
 
 const acha = (id) => PRODUCTS.find((p) => p.id === id);
 export const PICOLES = ["pistache-cb", "choco-dubai", "kinder-bueno", "ninho-nutella", "chocolate-belga", "opereta", "snickers", "prestigio", "framboesa-duo"].map((id) => acha(`bentole-${id}`)).filter(Boolean);
@@ -22,6 +22,7 @@ export const POTES = [
 
 const uma = (v) => Math.round(v * 10) / 10;
 const numeros = (p) => {
+  if (semTabela(p)) return { porcao: p.serving };
   const n = p.nutrition;
   return {
     porcao: p.serving, proteina: uma(n.protein), kcal: Math.round(n.kcal), carboidratos: uma(n.carbs), acucares: uma(n.sugars), adicionados: uma(n.addedSugars),
@@ -45,7 +46,7 @@ export function fichaPortfolio(p) {
     contem: ALLERGENS[p.id] || [], podeConter: PODE_CONTER,
     // Ficha em validação ou estimada: o parceiro lê isso na página do sabor.
     situacao: p.emValidacao ? avisoValidacao(p) : p.estimated ? "Valores nutricionais estimados, sujeitos a confirmação por análise." : null,
-    emValidacao: !!p.emValidacao, textoGluten: textoGluten(p), glutenAConfirmar: glutenAConfirmar(p),
+    emValidacao: !!p.emValidacao, semTabela: semTabela(p), textoGluten: textoGluten(p), glutenAConfirmar: glutenAConfirmar(p),
     gluten: p.flags.gluten, lactose: p.flags.lactose, aviso: p.hasPolyols ? AVISO_POLIOL : null,
   };
 }

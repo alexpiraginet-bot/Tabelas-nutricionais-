@@ -3,7 +3,7 @@
 //   - public/ficha-tecnica.csv      : 1 linha por ingrediente, com colunas de custo p/ preencher
 //   - public/fichas-data.json       : base de dados do painel /fichas.html (nutri & P&D)
 // Uso: npm run fichas
-import { PRODUCTS, SHAKES, BASE, ALLERGENS, PODE_CONTER, sugarClaim, proteinClaim, glutenAConfirmar, lupaFrontal, AVISO_POLIOL, FRASE_ACUCARES_PROPRIOS } from "../src/data.js";
+import { PRODUCTS, SHAKES, BASE, ALLERGENS, PODE_CONTER, sugarClaim, proteinClaim, glutenAConfirmar, semTabela, lupaFrontal, AVISO_POLIOL, FRASE_ACUCARES_PROPRIOS } from "../src/data.js";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -36,13 +36,13 @@ const nutRows = PRODUCTS.map((p) => {
   const sc = sugarClaim(p);
   return [
     p.name, cat(p.category), p.portionLabel, p.yield,
-    n.kcal, n.carbs, n.sugars, n.addedSugars, n.protein, n.fat, n.satFat,
-    n.transFat, n.fiber, n.sodium, glutenAConfirmar(p) ? "a confirmar com os fornecedores" : p.flags.gluten ? "sim" : "não", p.flags.lactose ? "sim" : "não",
+    ...[n.kcal, n.carbs, n.sugars, n.addedSugars, n.protein, n.fat, n.satFat,
+      n.transFat, n.fiber, n.sodium].map((v) => (semTabela(p) ? "em revisão" : v)), glutenAConfirmar(p) ? "a confirmar com os fornecedores" : p.flags.gluten ? "sim" : "não", p.flags.lactose ? "sim" : "não",
     (ALLERGENS[p.id] || []).join(", "),
     sc ? sc.label : p.emValidacao ? "NÃO ALEGAR (ficha em validação)" : "NÃO ALEGAR (contém açúcares adicionados)",
     sc && sc.note ? sc.note : "",
     proteinClaim(p) || "",
-    lupaFrontal(p).join(", ") || "não se aplica",
+    semTabela(p) ? "em revisão" : lupaFrontal(p).join(", ") || "não se aplica",
     p.hasPolyols ? AVISO_POLIOL : "não detectado nas composições declaradas (insumos sem ficha: ver PENDENTE-AUDITORIA em src/data.js)",
     p.estimated ? "SIM — não usar em rótulo sem análise" : "não",
   ];
@@ -79,7 +79,7 @@ const fichasData = {
     return {
       id: p.id, name: p.name, category: p.category, linha: cat(p.category),
       serving: p.serving, portionLabel: p.portionLabel, yield: p.yield,
-      estimated: !!p.estimated, ...(p.emValidacao ? { emValidacao: true } : {}), hasPolyols: !!p.hasPolyols,
+      estimated: !!p.estimated, ...(p.emValidacao ? { emValidacao: true } : {}), ...(semTabela(p) ? { tabelaOculta: true } : {}), hasPolyols: !!p.hasPolyols,
       ingredients: p.ingredients.map((i) => ({ name: i.name, qty: i.qty, note: i.note || "" })),
       nutrition: p.nutrition,
       allergens: ALLERGENS[p.id] || [],

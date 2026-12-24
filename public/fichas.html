@@ -301,6 +301,7 @@ function advertencias(m){
     return out;
   }
   if(m.hasPolyols) out.push("CONTÉM POLIÓIS. "+DATA.avisoPoliol.toUpperCase());
+  if(m.tabelaOculta) out.push("⚠ TABELA FORA DO SITE E DO PORTFÓLIO: receita em revisão. Não usar estes valores em rótulo.");
   if(m.estimated) out.push("⚠ USO INTERNO: macros ESTIMADOS — não protocolar sem análise laboratorial.");
   if(!out.length) out.push("Sem advertências adicionais além das declarações de alergênicos da seção 3.");
   return out;

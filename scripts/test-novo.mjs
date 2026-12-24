@@ -20,7 +20,7 @@ import { ZAP, lojasAgora } from "../src/ia/catalogo.js";
 import { VITRINE, montarVitrine, liquidoDa } from "../src/novo/shakes.js";
 import { PICOLES, montarPicoles, visualPicole, hex, ITEM_MINI } from "../src/novo/picoles.js";
 import { distancia, indice, paradaDo } from "../src/novo/vitrine.js";
-import { SHAKES, proteinClaim, sugarClaim, fiberClaim, textoGluten, avisoValidacao, avisoMarcas, ALLERGENS } from "../src/data.js";
+import { SHAKES, proteinClaim, sugarClaim, fiberClaim, textoGluten, avisoValidacao, semTabela, lupaFrontal, avisoMarcas, ALLERGENS } from "../src/data.js";
 
 let n = 0;
 const caso = (nome, fn) => { fn(); n++; console.log(`  ok  ${nome}`); };
@@ -570,6 +570,28 @@ caso("sabor em validação: nenhuma alegação, glúten a confirmar e fora do fi
   // Conta impossível já publicada: o Pistache saiu com 61 kcal, menos que a proteína e a gordura dele somam.
   for (const p of PRODUCTS) assert.ok(p.nutrition.kcal >= p.nutrition.protein * 4 + p.nutrition.fat * 9 - 3, `${p.id}: ${p.nutrition.kcal} kcal não cobre proteína e gordura`);
   assert.match(avisoMarcas(PRODUCTS), /Kinder Bueno, Nutella/); assert.equal(avisoMarcas([{ name: "Coco" }]), null);
+});
+
+caso("tabela escondida (Framboesa Duo): todo arquivo que mostra número pergunta antes", () => {
+  const l = PRODUCTS.filter(semTabela);
+  assert.deepEqual(l.map((p) => p.id), ["bentole-framboesa-duo", "bentole-framboesa-duo-g"]);
+  for (const p of l) {
+    // Esconder a tabela não esconde o que protege quem tem alergia.
+    assert.ok(ALLERGENS[p.id].length && p.ingredients.length, p.id);
+    assert.match(avisoValidacao(p), /^Tabela nutricional em revisão/);
+    assert.deepEqual([lupaFrontal(p), sugarClaim(p), proteinClaim(p), fiberClaim(p)], [[], null, null, null]);
+    assert.doesNotMatch(`${p.sub} ${p.description} ${avisoValidacao(p)}`, /\d+(,\d+)? ?(g|kcal|mg)\b/, p.id);
+  }
+  // Tela nova que leia `nutrition` de qualquer sabor precisa tratar o caso. Estes leem
+  // só gelato, só quem tem alegação de proteína ou só shake.
+  const LIVRES = ["src/data.js", "src/novo/Hero.jsx", "src/novo/picoles.js", "src/novo/Shakes.jsx", "src/novo/shakes.js"];
+  const dir = (d) => fs.readdirSync(new URL(`../${d}/`, import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? dir(`${d}/${e.name}`) : [`${d}/${e.name}`]));
+  for (const f of ["src", "lib", "api", "scripts"].flatMap(dir).filter((x) => /\.(js|jsx|mjs)$/.test(x) && !/\/(test|check)-|src\/video\/|overrides/.test(x))) {
+    const s = fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+    if (/PRODUCTS/.test(s) && /\.nutrition\b|nutrition\[/.test(s) && !LIVRES.includes(f)) assert.match(s, /semTabela/, `${f} lê a tabela sem perguntar se ela está escondida`);
+  }
+  // O story é a tabela em imagem: não pode voltar ao site enquanto ela estiver escondida.
+  assert.ok(!fs.existsSync(new URL("../public/social/framboesa-duo-tabela-nutricional-story.png", import.meta.url)));
 });
 
 console.log(`\nSite novo: ${n} casos passaram.`);

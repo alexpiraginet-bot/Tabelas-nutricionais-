@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 
-import { PRODUCTS } from "../src/data.js";
+import { PRODUCTS, semTabela } from "../src/data.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const width = 1448;
@@ -70,8 +70,8 @@ export async function buildLineupSvg() {
         <image href="${photoUri}" width="424" height="242" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo-${index})"/>
         <rect y="218" width="424" height="24" fill="${escapeXml(product.palette.deep)}" opacity="0.92"/>
         <text x="24" y="286" class="name">${nameMarkup(product.name)}</text>
-        <text x="24" y="${metricY}" class="metric">${formatNumber(product.nutrition.kcal)} kcal</text>
-        <text x="400" y="${metricY}" text-anchor="end" class="metric muted">${formatNumber(product.nutrition.protein)} g proteína</text>
+        ${semTabela(product) ? `<text x="24" y="${metricY}" class="metric muted">Tabela em revisão</text>` : `<text x="24" y="${metricY}" class="metric">${formatNumber(product.nutrition.kcal)} kcal</text>
+        <text x="400" y="${metricY}" text-anchor="end" class="metric muted">${formatNumber(product.nutrition.protein)} g proteína</text>`}
         <text x="24" y="${portionY}" class="portion">Porção ${escapeXml(product.portionLabel)}</text>
       </g>`;
   }).join("");

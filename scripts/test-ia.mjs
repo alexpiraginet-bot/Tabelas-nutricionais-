@@ -1558,7 +1558,25 @@ caso("texto todo cortado com card na tela ganha uma linha; cards de sabores vira
 caso("llms.txt lista cada picolé G com a própria ficha", () => {
   const txt = montarLlmsTxt();
   assert.doesNotMatch(txt, /valores em dobro/);
-  assert.match(txt, /- Framboesa Duo G \(110 g \(picolé G\)\): 174 kcal/);
+  assert.match(txt, /- Snickers G \(110 g \(picolé G\)\): 190 kcal/);
+  assert.match(txt, /- Framboesa Duo G \(110 g \(picolé G\)\): tabela nutricional em revisão, sem valores publicados; contém leite, soja/);
+});
+
+caso("tabela escondida: a IA não recebe nem mostra número do Framboesa Duo", async () => {
+  const id = "bentole-framboesa-duo", CHAVES = ["kcal", "proteina_g", "carboidratos_g", "acucares_g", "acucares_adicionados_g", "gorduras_g", "gordura_saturada_g", "fibras_g", "sodio_mg"];
+  for (const [f, input] of [["mostrar_sabores", { ids: [id] }], ["ficha_sabor", { id }]]) {
+    const r = await executarFerramenta(f, input), s = JSON.parse(r.resultado), d = s.sabores ? s.sabores[0] : s.ficha || s;
+    for (const k of CHAVES) assert.ok(!(k in d), `${f} devolveu ${k}`);
+    assert.match(r.resultado, /Tabela nutricional em revisão/); assert.match(r.resultado, /"LEITE","SOJA"/);
+  }
+  const c = await executarFerramenta("comparar_sabores", { ids: [id, "bentole-snickers"] });
+  assert.ok(c.erro && !c.bloco); assert.match(c.resultado, /em revisão/);
+  const linha = montarSistema().split("\n").find((l) => l.startsWith(`- ${id} |`));
+  assert.match(linha, /EM REVISÃO/); assert.doesNotMatch(linha, /kcal|g prot|mg sódio/);
+  assert.match(montarSistema(), /não diga nem estime nenhum valor dele/);
+  assert.doesNotMatch(sistemaSabores().split("\n").find((l) => l.startsWith(`- ${id} |`)), /g proteína/);
+  // O modelo consegue dizer isso sem a frase ser cortada.
+  for (const t of ["A tabela nutricional do Framboesa Duo está em revisão.", "Os valores do Framboesa Duo ainda estão em revisão."]) assert.ok(fraseSegura(t, new Set(), { sabores: [id] }), t);
 });
 
 caso("resposta interrompida vai marcada no histórico (falha ou parada pelo cliente)", () => {

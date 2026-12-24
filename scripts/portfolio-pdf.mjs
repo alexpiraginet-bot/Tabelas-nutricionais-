@@ -48,6 +48,7 @@ const pagina = (cor, conteudo, st = "", classe = "") => {
   return `<section class="pg n-cor ${cor} ${classe}" style="${st}">${conteudo}${n > 1 ? `<footer><span>bentogelateria.com</span><span>${n}</span></footer>` : ""}</section>`;
 };
 const tabela = (f) => {
+  if (f.semTabela) return `<div class="sem-tabela"><h3>Tabela em revisão</h3><p>${esc(f.situacao.replace(/^[^:]+: (.)/, (_, c) => c.toUpperCase()))}</p><p>Tamanhos: ${f.tamanhos.map((x) => `${x.porcao} g`).join(" e ")}.</p></div>`;
   const t = f.tamanhos, g = (k) => t.map((x) => `<td>${br(x[k])} g</td>`).join("");
   return `<table><thead><tr><th>Por porção</th>${t.map((x) => `<th>${x.porcao} g</th>`).join("")}</tr></thead><tbody>
     <tr class="forte"><td>Proteínas</td>${g("proteina")}</tr>
@@ -68,7 +69,7 @@ const ficha = (f) => `<div class="corpo">
       <p>${esc(f.descricao).replace(/(\d)g\b/g, "$1\u00a0g")}</p>
       ${f.alegacoes.length ? `<p class="chips">${f.alegacoes.map((a) => `<span>${esc(frase(a))}</span>`).join("")}</p>` : ""}
       ${f.notaAcucar ? `<p class="nota">${esc(f.notaAcucar)}</p>` : ""}
-      ${f.situacao ? `<p class="nota">${esc(f.situacao)}</p>` : ""}
+      ${f.situacao && !f.semTabela ? `<p class="nota">${esc(f.situacao)}</p>` : ""}
       ${f.aviso ? `<p class="nota">Contém polióis. <b>${esc(f.aviso)}</b></p>` : ""}
     </div>
     <div>${tabela(f)}</div>
@@ -93,8 +94,8 @@ const mini = (cor, estilo, foto, classe = "") => `<td class="mini"><i class="n-c
 const linhas = picoles.map((f) => {
   const t = f.tamanhos[0];
   return `<tr>${mini("", estilo(f), visualPicole(f.id).foto.slice(1))}
-    <td><b>${esc(f.nome)}${f.situacao ? "*" : ""}</b><small>Picolé, ${f.tamanhos.map((x) => `${x.porcao} g`).join(" e ")}</small></td>
-    <td>${br(t.proteina)} g</td><td>${t.kcal}</td><td>${br(t.adicionados)} g</td><td>${br(t.fibras)} g</td><td>${f.glutenAConfirmar ? "A confirmar" : f.gluten ? "Contém" : "Não contém"}</td><td>${f.lactose ? "Contém" : "Não contém"}</td></tr>`;
+    <td><b>${esc(f.nome)}${f.situacao && !f.semTabela ? "*" : ""}</b><small>Picolé, ${f.tamanhos.map((x) => `${x.porcao} g`).join(" e ")}</small></td>
+    ${f.semTabela ? `<td class="cond" colspan="4">Tabela em revisão</td>` : `<td>${br(t.proteina)} g</td><td>${t.kcal}</td><td>${br(t.adicionados)} g</td><td>${br(t.fibras)} g</td>`}<td>${f.glutenAConfirmar ? "A confirmar" : f.gluten ? "Contém" : "Não contém"}</td><td>${f.lactose ? "Contém" : "Não contém"}</td></tr>`;
 }).concat(POTES.map((f) => `<tr>${mini(COR_POTE[f.id], "", `novo/sabores/${f.id}.jpg`, "foto")}
     <td><b>${esc(f.nome)}</b><small>Pote selado de 140 ml</small></td><td class="cond" colspan="6">${POTES_CONDICAO}</td></tr>`)).join("");
 
@@ -170,6 +171,7 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums}
 .ficha th{font-size:13px;color:var(--vt-suave)}
 .ficha th:first-child,.ficha td:first-child{text-align:left}
 .ficha .forte td{font-weight:700;font-size:17px}
+.sem-tabela{border-top:1px solid var(--vt-tinta);padding-top:16px;font-size:15px}.sem-tabela h3{font:300 30px/1.05 Fraunces,serif;letter-spacing:-.03em}.sem-tabela p{margin-top:10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chips span{border:1px solid var(--vt-tinta);border-radius:99px;padding:3px 11px;font-size:13px;font-weight:600}
 .ingr{margin-top:14px;font-size:13px;line-height:1.4}

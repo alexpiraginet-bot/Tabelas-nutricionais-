@@ -13,7 +13,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { X, ArrowUp, Mic, Square, RotateCcw, MapPin, MessageCircle, ShoppingBag, ChevronRight, CupSoda, PartyPopper, Truck, Check, CircleAlert, Info, RefreshCw, LoaderCircle, SquarePen } from "lucide-react";
 import { tk, T, ProductArt, useModal, useSemFlutuantes, usePrendeFoco } from "../shared.jsx";
-import { ALLERGENS, glutenAConfirmar } from "../data.js";
+import { ALLERGENS, glutenAConfirmar, semTabela, TABELA_EM_REVISAO } from "../data.js";
 import { LOJAS } from "../lojas.js";
 import { saborPorId, ehShake, alegacoes, alergicosShakeTexto, calculoShake, faixaShake, vereditoFoco, orcamentoEvento, DESTINOS, DESTAQUES, FOCOS, PEDIR_URL, STUDIO_URL, ZAP } from "./catalogo.js";
 import { SUGESTOES } from "./sugestoes.js";
@@ -154,7 +154,7 @@ function LinhaSabor({ id, acoes, destaque, foco }) {
   const acucar = al.find((a) => a.startsWith("SEM ADIÇÃO"));
   const proteina = al.find((a) => /PROTEÍNA/.test(a));
   // Alérgicos têm linha própria, em cor de texto; os avisos menores vêm depois, miúdos.
-  const avisos = [acucar && acucar.includes("próprios") && "Contém açúcares próprios dos ingredientes", x.hasPolyols && "Pode ter efeito laxativo", x.estimated && "Valores estimados"].filter(Boolean);
+  const avisos = [acucar && acucar.includes("próprios") && "Contém açúcares próprios dos ingredientes", x.hasPolyols && "Pode ter efeito laxativo", x.estimated && !semTabela(x) && "Valores estimados"].filter(Boolean);
   return (
     <div style={{ display: "flex", gap: 14, padding: 16 }}>
       <Foto x={x} />
@@ -162,12 +162,12 @@ function LinhaSabor({ id, acoes, destaque, foco }) {
         <div className="fb" style={{ fontSize: 14, color: T.inkSoft }}>{x.category === "bentole" ? "Picolé Bentôlé" : "Gelato"} · {x.portionLabel.replace(/ \(.*\)/, "")}</div>
         <div className="fd" style={{ fontSize: 18, color: T.ink, lineHeight: 1.2, marginTop: 2 }}>{x.name}</div>
         <Veredito v={foco ? vereditoFoco(x, foco) : null} style={{ marginTop: 8 }} />
-        <div style={{ display: "flex", gap: 18, marginTop: 10, flexWrap: "wrap" }}>
+        {semTabela(x) ? <div className="fb" style={{ fontSize: 14, color: T.ink, marginTop: 10 }}>{TABELA_EM_REVISAO}</div> : <div style={{ display: "flex", gap: 18, marginTop: 10, flexWrap: "wrap" }}>
           {numeros.map((k) => {
             const m = DESTAQUES[k];
             return <Numero key={k} valor={num(n[m.campo]) + (m.unidade ? " " + m.unidade : "")} rotulo={m.rotulo} destaque={k === d} />;
           })}
-        </div>
+        </div>}
         {(acucar || proteina) && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", marginTop: 10 }}>
             {acucar && <Alegacao>Sem adição de açúcares</Alegacao>}
@@ -207,11 +207,11 @@ function Sabores({ ids, destaque, foco, acoes }) {
 }
 
 // Tabela por porção só para gelatos e Bentôlé: o shake muda com o líquido. O
-// motor já recusa shake na comparação; se algum chegar, vira card abaixo da
+// motor já recusa shake (e sabor com a tabela em revisão) na comparação; se algum chegar, vira card abaixo da
 // tabela — nada some e todo botão funciona.
 function Comparacao({ ids, acoes }) {
   const xs = ids.map(saborPorId).filter(Boolean);
-  const ps = xs.filter((p) => !ehShake(p));
+  const ps = xs.filter((p) => !ehShake(p) && !semTabela(p));
   if (ps.length < 2) return <Sabores ids={xs.map((x) => x.id)} acoes={acoes} />;
   // [rótulo, valor, melhor, número para comparar, é texto (fonte de texto, não mono)]
   const linhas = [

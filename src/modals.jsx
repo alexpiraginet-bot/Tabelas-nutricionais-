@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { ArrowLeft, ArrowRight, ChevronRight, Search, Leaf, Beaker, Filter, Heart, Scale, X, Sparkles, Target, Printer } from "lucide-react";
-import { PRODUCTS, SHAKES, AVISO_POLIOL, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim, glutenAConfirmar } from "./data.js";
+import { PRODUCTS, SHAKES, AVISO_POLIOL, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim, glutenAConfirmar, semTabela, TABELA_EM_REVISAO } from "./data.js";
 import { tk, award, T, LOJAS, DECK_URL, BentoLogo, GelatoSVG, PicoleSVG, ProductArt, MoodChip, Chip, MacroBar, useModal, useSemFlutuantes, Folha, usePrendeFoco, onImgErr, IMG_FB, VD, br, orderIngredients } from "./shared.jsx";
 import { EV_PERS_DE, EV_POTINHOS, EV_UPGRADE_LOGISTICA, EV_TEM_UPGRADE, EV_FORMATOS, EV_FMT, EV_CABE, EV_MIN, EV_SUGERE, calcEvento } from "./eventos-regras.js";
 import { limiteSabores, sugestaoEquilibrada, validarEscolhaSabores, resumoSabores } from "./ia/catalogo.js";
@@ -39,9 +39,11 @@ export function QuizModal({onClose,onResult,onDelivery,onSaved}){
       let fs=110; x.font=`800 ${fs}px Georgia, serif`;
       while(fs>54&&x.measureText(p.name).width>940){fs-=6;x.font=`800 ${fs}px Georgia, serif`;}
       x.fillStyle="#fff"; x.fillText(p.name, 540, 600);
-      x.fillStyle="#E3C46A"; x.font="800 96px Helvetica"; x.fillText(`${br(p.nutrition.protein)} g de proteína`, 540, 780);
-      x.fillStyle="#E9EFDC"; x.font="600 40px Helvetica";
-      x.fillText(`${p.nutrition.kcal} kcal · ${sugarClaim(p)?"sem adição de açúcares":br(p.nutrition.addedSugars)+" g de açúcar adicionado"}`, 540, 860);
+      if(!semTabela(p)){
+        x.fillStyle="#E3C46A"; x.font="800 96px Helvetica"; x.fillText(`${br(p.nutrition.protein)} g de proteína`, 540, 780);
+        x.fillStyle="#E9EFDC"; x.font="600 40px Helvetica";
+        x.fillText(`${p.nutrition.kcal} kcal · ${sugarClaim(p)?"sem adição de açúcares":br(p.nutrition.addedSugars)+" g de açúcar adicionado"}`, 540, 860);
+      }
       x.fillStyle="#B8C97A"; x.font="italic 700 44px Georgia, serif"; x.fillText("Qual é o seu? Faça o quiz:", 540, 1150);
       x.fillStyle="#9FB089"; x.font="500 32px Helvetica"; x.fillText("bentogelateria.com", 540, 1215);
       c.toBlob(b=>resolve(b),"image/png");
@@ -50,7 +52,7 @@ export function QuizModal({onClose,onResult,onDelivery,onSaved}){
   async function compartilharQuiz(){
     if(!result)return;
     tk("Compartilhar · Quiz");award("sem-culpa");
-    const msg=`Meu sabor Bentô ideal é ${result.name}: ${br(result.nutrition.protein)} g de proteína e ${result.nutrition.kcal} kcal. Descubra o seu:`;
+    const msg=`Meu sabor Bentô ideal é ${result.name}${semTabela(result)?"":`: ${br(result.nutrition.protein)} g de proteína e ${result.nutrition.kcal} kcal`}. Descubra o seu:`;
     const url="https://bentogelateria.com";
     try{
       const blob=await gerarImagemQuiz(result);
@@ -82,14 +84,14 @@ export function QuizModal({onClose,onResult,onDelivery,onSaved}){
               <div className="fd" style={{fontSize:26,color:T.ink,textAlign:"center",letterSpacing:"-0.01em"}}>{result.name}</div>
               <div className="fb" style={{fontSize:14,color:T.inkSoft,textAlign:"center",marginTop:6,lineHeight:1.5}}>{result.description}</div>
               <div className="hd" style={{margin:"14px 0"}}/>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:18}}>
+              {semTabela(result)?<p className="fb" style={{fontSize:14,color:T.inkSoft,textAlign:"center",margin:"0 0 18px"}}>{TABELA_EM_REVISAO}.</p>:<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:18}}>
                 {[{l:"kcal",v:result.nutrition.kcal},{l:"proteína",v:`${br(result.nutrition.protein)} g`,g:true},{l:"açúc. adic.",v:`${br(result.nutrition.addedSugars)} g`}].map(s=>(
                   <div key={s.l} style={{textAlign:"center",background:T.bg,borderRadius:20,padding:"10px 6px"}}>
                     <div className="fm" style={{fontSize:13,color:T.inkSoft}}>{s.l}</div>
                     <div className="fd" style={{fontSize:20,color:s.g?T.pistacheDark:T.ink,fontWeight:500,marginTop:2}}>{s.v}</div>
                   </div>
                 ))}
-              </div>
+              </div>}
               {/* Recompensa por concluir o quiz — fecha o loop e leva à loja (texto editável) */}
               <div style={{border:"1px solid transparent",background:"#F6E7C6",borderRadius:20,padding:"12px 14px",marginBottom:12,textAlign:"center"}}>
                 <div className="fm" style={{fontSize:13,color:"#6B3C12",marginBottom:4}}>Recompensa do quiz</div>
@@ -306,7 +308,7 @@ export function ClubeBento({onClose,quiz,badgeList,albumCount,missions,onMerged}
 export function FavoritesModal({ids,onClose,onViewProduct,onCompare,onDelivery,onToggleFav,badgeList=[]}){
   useModal(onClose);
   const favs=PRODUCTS.filter(p=>ids.includes(p.id));
-  const totProt=favs.reduce((a,p)=>a+p.nutrition.protein,0);
+  const comNumero=favs.filter(p=>!semTabela(p)), totProt=comNumero.reduce((a,p)=>a+p.nutrition.protein,0);
   const galeria=badgeList.length>0&&(
     <div style={{marginTop:16,borderTop:`1px solid ${T.borderSoft}`,paddingTop:14}}>
       <div className="fm" style={{fontSize:13,color:T.pistacheDark,marginBottom:10}}>Conquistas · {badgeList.filter(b=>b.earned).length}/{badgeList.length}</div>
@@ -337,12 +339,12 @@ export function FavoritesModal({ids,onClose,onViewProduct,onCompare,onDelivery,o
                   <button onClick={()=>onViewProduct(p.id)} aria-label={`Ver ficha de ${p.name}`} style={{background:"none",border:"none",padding:0,cursor:"pointer",lineHeight:0}}><ProductArt product={p} size={54}/></button>
                   <button onClick={()=>onViewProduct(p.id)} style={{flex:1,minWidth:0,background:"none",border:"none",padding:0,textAlign:"left",cursor:"pointer"}}>
                     <div className="fd" style={{fontSize:16,color:T.ink,lineHeight:1.15}}>{p.name}</div>
-                    <div className="fm" style={{fontSize:13,color:T.inkSoft,marginTop:2}}>{br(p.nutrition.kcal)} kcal, {br(p.nutrition.protein)} g de proteína</div>
+                    <div className="fm" style={{fontSize:13,color:T.inkSoft,marginTop:2}}>{semTabela(p)?TABELA_EM_REVISAO:`${br(p.nutrition.kcal)} kcal, ${br(p.nutrition.protein)} g de proteína`}</div>
                   </button>
                   <button onClick={()=>onToggleFav(p.id)} aria-label={`Remover ${p.name} dos favoritos`} style={{background:"none",border:"none",cursor:"pointer",padding:6,lineHeight:0}}><Heart size={17} fill={T.pistacheDark} style={{color:T.pistacheDark}}/></button>
                 </div>
               ))}
-              <div className="fb" style={{fontSize:13,color:T.inkSoft,margin:"12px 0 14px",textAlign:"center"}}>Sua coleção soma <strong style={{color:T.pistacheDark}}>{br(totProt)} g de proteína</strong>.</div>
+              <div className="fb" style={{fontSize:13,color:T.inkSoft,margin:"12px 0 14px",textAlign:"center"}}>{comNumero.length>0&&<>Sua coleção soma <strong style={{color:T.pistacheDark}}>{br(Math.round(totProt*10)/10)} g de proteína</strong>{comNumero.length<favs.length?", sem contar o sabor com a tabela em revisão":""}.</>}</div>
               {favs.length>=2&&<button onClick={()=>{tk("Favoritos · Comparar",()=>onCompare(favs.slice(0,3).map(p=>p.id)));}} className="fb" style={{width:"100%",padding:"12px 0",background:T.pistacheDark,color:"#fff",border:"none",borderRadius:999,fontSize:15,fontWeight:600,cursor:"pointer"}}>Comparar meus favoritos{favs.length>3?" (3 primeiros)":""}</button>}
               <button onClick={()=>tk("Conversão · Pedido próprio · Favoritos",onDelivery)} className="fb" style={{width:"100%",marginTop:8,padding:"12px 0",background:"transparent",color:T.pistacheDark,border:`1px solid ${T.pistacheDark}`,borderRadius:999,fontSize:15,fontWeight:600,cursor:"pointer"}}>Pedir agora</button>
               {galeria}
@@ -367,7 +369,9 @@ export function CompareModal({ids,onClose,onViewProduct}){
     </Folha>
   );
   const fields=[{k:"kcal",l:"Energia (kcal)"},{k:"protein",l:"Proteínas (g)",hi:true},{k:"carbs",l:"Carboidratos (g)"},{k:"sugars",l:"Açúcares totais (g)"},{k:"addedSugars",l:"Açúc. adicionados (g)"},{k:"fat",l:"Gorduras totais (g)"},{k:"fiber",l:"Fibra alimentar (g)"},{k:"sodium",l:"Sódio (mg)"}];
-  const best=(k)=>{const vs=products.map(p=>p.nutrition[k]);return(k==="protein"||k==="fiber")?Math.max(...vs):Math.min(...vs);};
+  const comNumero=products.filter(p=>!semTabela(p));
+  // Com um sabor só à mostra não há "melhor valor" para marcar.
+  const best=(k)=>{const vs=comNumero.map(p=>p.nutrition[k]);if(vs.length<2)return null;return(k==="protein"||k==="fiber")?Math.max(...vs):Math.min(...vs);};
   return(
     <Folha rotulo="Comparar sabores" titulo="Lado a lado" apoio="Valores por porção." cor="is-ceu" largura={720} onClose={onClose}>
         <div style={{overflowX:"auto"}}>
@@ -390,9 +394,9 @@ export function CompareModal({ids,onClose,onViewProduct}){
                 const b=best(f.k);
                 return(<tr key={f.k} style={{background:i%2===0?T.surface:T.bg}}>
                   <td className="fb cmp-first" style={{padding:"12px 18px",fontSize:14,color:f.hi?T.ink:T.inkSoft,fontWeight:f.hi?500:400,borderBottom:`1px solid ${T.borderSoft}`}}>{f.l}</td>
-                  {products.map(p=>{const v=p.nutrition[f.k],iB=v===b;return(
+                  {products.map(p=>{const oculto=semTabela(p),v=p.nutrition[f.k],iB=!oculto&&v===b;return(
                     <td key={p.id} style={{padding:"12px 18px",textAlign:"center",borderBottom:`1px solid ${T.borderSoft}`}}>
-                      <span className="fm" style={{fontSize:15,fontWeight:500,color:iB?T.pistacheDark:T.ink}}>{br(v)}</span>
+                      <span className="fm" style={oculto?{fontSize:13,color:T.inkSoft}:{fontSize:15,fontWeight:500,color:iB?T.pistacheDark:T.ink}}>{oculto?"Em revisão":br(v)}</span>
                       {iB&&<span style={{marginLeft:4,fontSize:13}} aria-label="melhor valor">✓</span>}
                     </td>
                   );})}

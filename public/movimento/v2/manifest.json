@@ -3519,19 +3519,19 @@
     "PAR-08": {
       "id": "PAR-08",
       "generated": true,
-      "sourceSha256": "31fef70ce37cff8aaace24a19b0eb4a4d53a26cbef5def20c873f87c1ec56e7c",
+      "sourceSha256": "99c9cf11ab82e72de7bd5504fe6788421ee0343489930122e2f1c2e6bb4b9be6",
       "alt": "Seis picolés Bentôlé do catálogo vigente compostos em painel editorial para estudo de cocriação responsável",
       "disclosure": "Painel editorial gerado por código a partir de fotografias ilustrativas e dados do catálogo vigente Bentô.",
       "master": {
         "mobile": {
           "width": 752,
           "height": 940,
-          "sha256": "e373f8d2c3509ad1c52b7a84b642a6f947c3a20e2ec9703c0dad012ffd5fb443"
+          "sha256": "fb836619182552a6f2eaa2a0cff63b61a969b048e321b70af33e1843a0dd4590"
         },
         "desktop": {
           "width": 1440,
           "height": 900,
-          "sha256": "54c33a250ef32ac346b8cf09e4165f0c002838a718bf1db49a0e56979fba2af1"
+          "sha256": "58f5bf76b710c7f5180dd4c7fe5bacaa0838a5a7f2c80fa587a95ea06354077d"
         }
       },
       "lqip": {
@@ -3549,15 +3549,15 @@
               "src": "/movimento/v2/PAR-08-mobile-480.avif",
               "width": 480,
               "height": 600,
-              "bytes": 9099,
-              "sha256": "608ee6a3bfb07f2d5187e2ec5a2301320b701452c8ba4c6994f99fb25cb13bd3"
+              "bytes": 9027,
+              "sha256": "2e622f736805416374e8ebf3cba6291e615e10d688b0924c0695ce5e9d7e1779"
             },
             {
               "src": "/movimento/v2/PAR-08-mobile-752.avif",
               "width": 752,
               "height": 940,
-              "bytes": 15973,
-              "sha256": "589591e8e57a305a0bf4c009c6530e1ba2fe04ad00edf70bbb60a2a61070cad0"
+              "bytes": 15948,
+              "sha256": "56103006f8caedf9b57138d843992bd06727e9be1b4f54bdf5d7dbe1dd940e15"
             }
           ],
           "webp": [
@@ -3565,15 +3565,15 @@
               "src": "/movimento/v2/PAR-08-mobile-480.webp",
               "width": 480,
               "height": 600,
-              "bytes": 13690,
-              "sha256": "8c5b681f7b1d287644edf886dc34f04a232184fbfe985cfbfa9302c49f05193c"
+              "bytes": 13680,
+              "sha256": "7b2b64f58ca59ef09f0f12f960f523583c6b3f05036279978a3cf59cb88b3a95"
             },
             {
               "src": "/movimento/v2/PAR-08-mobile-752.webp",
               "width": 752,
               "height": 940,
-              "bytes": 25222,
-              "sha256": "9de12e5c6d5bda648d162ea6048719b9e4ebe2da576170573ce4afab6b706e87"
+              "bytes": 25102,
+              "sha256": "d7bc766627ebeff87fcd5c6fd1c4931c81e08a196b835c09fb835eeccb62b824"
             }
           ],
           "jpg": [
@@ -3581,15 +3581,15 @@
               "src": "/movimento/v2/PAR-08-mobile-480.jpg",
               "width": 480,
               "height": 600,
-              "bytes": 20789,
-              "sha256": "b15a926b7b86165fa57a351dd982fd95e0b110cf10af209d6ce8459a28471a70"
+              "bytes": 20743,
+              "sha256": "012c37fd15380ee0e89e2fbe589e09f7180759f2cd0053b54b54292a92e2ded5"
             },
             {
               "src": "/movimento/v2/PAR-08-mobile-752.jpg",
               "width": 752,
               "height": 940,
-              "bytes": 39741,
-              "sha256": "ed6dcc11e1f085b6636db448daf53fad2290aceedc52bf8336cb7d65a9eec3a9"
+              "bytes": 39685,
+              "sha256": "afe7d467f1eb42f62ebb022c4ca974d903ac04b7731297f550521c9d9543424a"
             }
           ]
         }
@@ -3602,22 +3602,22 @@
               "src": "/movimento/v2/PAR-08-desktop-768.avif",
               "width": 768,
               "height": 480,
-              "bytes": 13428,
-              "sha256": "af52675a081b8f057597a8e0b931517351c6ce33d758eebe0ca3c8850c817f6d"
+              "bytes": 13348,
+              "sha256": "f72327eac3da75cbf84a130a2c8f8a6eae8c6d1fb3dc6506886b34855edf62ab"
             },
             {
               "src": "/movimento/v2/PAR-08-desktop-1080.avif",
               "width": 1080,
               "height": 675,
-              "bytes": 19595,
-              "sha256": "b37c8d1ccac1f08db51b34c63002615cf6e6a8698f4b33c08585c409071f9c92"
+              "bytes": 19584,
+              "sha256": "114aff084ffe329b6c8c2ce510b9c3ad8d7de88b5b4b6340892fe273fa7cbf65"
             },
             {
               "src": "/movimento/v2/PAR-08-desktop-1440.avif",
               "width": 1440,
               "height": 900,
-              "bytes": 26310,
-              "sha256": "979c60ba1b79541c27be76feb867cdeb21c604f8af82112cffb391192bebb4ba"
+              "bytes": 26327,
+              "sha256": "653a6c4dd610d29c3bb5445a1c8042ff7be2cae0154c514a6450d8cf7f370321"
             }
           ],
           "webp": [
@@ -3625,22 +3625,22 @@
               "src": "/movimento/v2/PAR-08-desktop-768.webp",
               "width": 768,
               "height": 480,
-              "bytes": 19900,
-              "sha256": "43a89c5c1ce289d754c1ddcad1749aa3a6c64baa4fda99a7a848774336dcacf6"
+              "bytes": 19702,
+              "sha256": "b3f5351a343ad75fe9c5a01ab429d422df6d3950f02a8dc49ac5d60f244f1a73"
             },
             {
               "src": "/movimento/v2/PAR-08-desktop-1080.webp",
               "width": 1080,
               "height": 675,
-              "bytes": 30874,
-              "sha256": "1914c007362ef3720f22465f1e87d567655aaf89606246f4ef88b8eac00e0088"
+              "bytes": 30770,
+              "sha256": "ace16eebb867e35086d186bac213d48bef75ec12e0ac26a7c974332354996e2e"
             },
             {
               "src": "/movimento/v2/PAR-08-desktop-1440.webp",
               "width": 1440,
               "height": 900,
-              "bytes": 44132,
-              "sha256": "2fe732c8a79f826f3c808e98fab026691e1db4fed35a68f624da667f62cb4456"
+              "bytes": 43978,
+              "sha256": "0ef1aeda6afd4dca649b1242fc1d5a13ce61d3a7202d17f808757993176f997a"
             }
           ],
           "jpg": [
@@ -3648,22 +3648,22 @@
               "src": "/movimento/v2/PAR-08-desktop-768.jpg",
               "width": 768,
               "height": 480,
-              "bytes": 30548,
-              "sha256": "06a98477907d3c9807553cb27ea2c2693a120736a0ab6289ab5e28d8f301da2b"
+              "bytes": 30391,
+              "sha256": "fccc44074b4394b4f942d511c150e79a9d32c43460a57566e78045f3e3801e3c"
             },
             {
               "src": "/movimento/v2/PAR-08-desktop-1080.jpg",
               "width": 1080,
               "height": 675,
-              "bytes": 48554,
-              "sha256": "a484210143d82ebc7ac3696cf164e13c7633bdf7688d0fd779de401cdebd622e"
+              "bytes": 48349,
+              "sha256": "0af34e03e264d07baef9c87c9e677ca75030cca89c5899de3c440d8dcba4eb6e"
             },
             {
               "src": "/movimento/v2/PAR-08-desktop-1440.jpg",
               "width": 1440,
               "height": 900,
-              "bytes": 71227,
-              "sha256": "788f4ab459c8c6a9043de17e84920fbc6deed034f3d59b4d3c7ac70c86d0b462"
+              "bytes": 71056,
+              "sha256": "dd74ea6632e0e4faeb2b9ffdbc4e0f136acff32fdfb0c6b6bb01984775dc1b05"
             }
           ]
         }
