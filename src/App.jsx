@@ -9,7 +9,7 @@ import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } fro
 // Motion corta animação autônoma, não gesto do usuário (ver CLAUDE.md).
 import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from "motion/react";
 import { Bike, ArrowLeft, ChevronRight, Search, Leaf, Beaker, Filter, Heart, Scale, X, Sparkles, Target, Printer, Clock, ArrowUpRight } from "lucide-react";
-import { PRODUCTS, SHAKES, AVISO_POLIOL, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim } from "./data.js";
+import { PRODUCTS, SHAKES, AVISO_POLIOL, AVISO_VALIDACAO, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim, fiberClaim, textoGluten, glutenAConfirmar, avisoMarcas } from "./data.js";
 import { Analytics } from "@vercel/analytics/react";
 import { track } from "@vercel/analytics";
 import { tk, T, LOJAS, PEDIR_URL, ENTREGA_ESTADO_URL, distanciaM, DECK_URL, BentoLogo, GelatoSVG, PicoleSVG, ProductArt, MoodChip, Chip, MacroBar, useModal, onImgErr, fotoSabor, frase, IMG_FB, VD, br, orderIngredients } from "./shared.jsx";
@@ -886,11 +886,11 @@ function ProductCard({product:p,onClick,inCompare,canCompare,onToggleCompare}){
       </div>
       <p className="c-cartao-num"><b>{br(p.nutrition.protein)} g</b> de proteína, <b>{br(p.nutrition.kcal)}</b> kcal, porção {p.portionLabel}</p>
       <div className="c-cartao-chips">
-        <Chip tone={p.flags.gluten?"warn":"good"}>{p.flags.gluten?"Contém glúten":"Não contém glúten"}</Chip>
+        <Chip tone={p.flags.gluten?"warn":"good"}>{textoGluten(p)}</Chip>
         {!p.flags.lactose&&<Chip tone="good">Zero lactose</Chip>}
         {proteinClaim(p)&&<Chip tone="good">{frase(proteinClaim(p))}</Chip>}
-        {p.nutrition.addedSugars===0&&<Chip tone="good">Sem adição de açúcares</Chip>}
-        {p.estimated&&<Chip tone="neutral">Macros estimados</Chip>}
+        {sugarClaim(p)&&<Chip tone="good">Sem adição de açúcares</Chip>}
+        {p.estimated&&<Chip tone="neutral">{p.emValidacao?"Ficha em validação":"Macros estimados"}</Chip>}
       </div>
       {lupaFrontal(p).map(l=><span key={l} className="c-lupa">ALTO EM {l}</span>)}
       {ALLERGENS[p.id]?.length>0&&<p className="c-alergico">ALÉRGICOS: CONTÉM {ALLERGENS[p.id].join(", ")}.</p>}
@@ -970,11 +970,12 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
                 <p style={{margin:0,fontSize:16,lineHeight:1.55}}>{product.description}</p>
                 {/* Alegações nutricionais — nomenclatura RDC 54/2012 (açúcares, proteína, fibras) */}
                 <div className="c-cartao-chips">
-                  <Chip tone={product.flags.gluten?"warn":"good"}>{product.flags.gluten?"Contém glúten":"Não contém glúten"}</Chip>
+                  <Chip tone={product.flags.gluten?"warn":"good"}>{textoGluten(product)}</Chip>
                   {!product.flags.lactose&&<Chip tone="good">Zero lactose</Chip>}
                   {sugarClaim(product)&&<Chip tone="good">Sem adição de açúcares</Chip>}
                   {claim&&<Chip tone="good">{frase(claim)}</Chip>}
-                  {n.fiber*100/product.serving>=6?<Chip tone="good">Alto teor de fibras</Chip>:n.fiber*100/product.serving>=3?<Chip tone="good">Fonte de fibras</Chip>:null}
+                  {fiberClaim(product)&&<Chip tone="good">{frase(fiberClaim(product))}</Chip>}
+                  {product.emValidacao&&<Chip tone="neutral">Ficha em validação</Chip>}
                 </div>
                 {/* Frase complementar OBRIGATÓRIA junto à alegação (RDC 54/2012) quando há açúcares próprios */}
                 {sugarClaim(product)&&<p style={{margin:0,fontSize:14,lineHeight:1.45,color:"var(--vt-suave)"}}>
@@ -1023,7 +1024,9 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
                 <p style={{margin:0}}>*Percentual de valores diários fornecidos pela porção (dieta de 2.000 kcal, IN 75/2020).</p>
                 <p style={{margin:0}}>Tabela nutricional conforme <strong>RDC 429/2020</strong> e <strong>IN 75/2020</strong>; alegações nutricionais conforme <strong>RDC 54/2012</strong> (ANVISA).</p>
                 {product.hasPolyols&&<p style={{margin:0,color:"#6B3C12"}}>Contém polióis. <strong>{AVISO_POLIOL}</strong> (RDC 727/2022, art. 25)</p>}
-                {product.estimated&&<p style={{margin:0}}>Valores nutricionais <strong>estimados</strong> por analogia de formulação, sujeitos a confirmação por análise laboratorial antes do uso em rótulo.</p>}
+                {product.emValidacao&&<p style={{margin:0}}>{AVISO_VALIDACAO}</p>}
+                {avisoMarcas([product])&&<p style={{margin:0}}>{avisoMarcas([product])}</p>}
+                {product.estimated&&!product.emValidacao&&<p style={{margin:0}}>Valores nutricionais <strong>estimados</strong> por analogia de formulação, sujeitos a confirmação por análise laboratorial antes do uso em rótulo.</p>}
               </div>
             </div>
             {/* Alérgicos — RDC 26/2015: caixa alta e negrito são exigência, não estilo */}
@@ -1036,7 +1039,7 @@ function ProductDetail({productId,onBack,onSelectProduct,favorites,onToggleFav,c
                 Alérgicos: pode conter {PODE_CONTER.join(", ")}.
               </div>
               <div className="fb" style={{fontSize:15,color:"#000",fontWeight:700,marginTop:8,textTransform:"uppercase"}}>
-                {product.flags.gluten?"Contém glúten.":"Não contém glúten."}
+                {glutenAConfirmar(product)?"Glúten: em confirmação com os fornecedores. Quem não pode consumir glúten deve confirmar com a equipe antes.":textoGluten(product)+"."}
               </div>
             </div>
             {/* Ingredientes */}

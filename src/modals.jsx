@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { ArrowLeft, ArrowRight, ChevronRight, Search, Leaf, Beaker, Filter, Heart, Scale, X, Sparkles, Target, Printer } from "lucide-react";
-import { PRODUCTS, SHAKES, AVISO_POLIOL, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim } from "./data.js";
+import { PRODUCTS, SHAKES, AVISO_POLIOL, MOOD_META, QUIZ, ALLERGENS, PODE_CONTER, lupaFrontal, proteinClaim, sugarClaim, glutenAConfirmar } from "./data.js";
 import { tk, award, T, LOJAS, DECK_URL, BentoLogo, GelatoSVG, PicoleSVG, ProductArt, MoodChip, Chip, MacroBar, useModal, useSemFlutuantes, Folha, usePrendeFoco, onImgErr, IMG_FB, VD, br, orderIngredients } from "./shared.jsx";
 import { EV_PERS_DE, EV_POTINHOS, EV_UPGRADE_LOGISTICA, EV_TEM_UPGRADE, EV_FORMATOS, EV_FMT, EV_CABE, EV_MIN, EV_SUGERE, calcEvento } from "./eventos-regras.js";
 import { limiteSabores, sugestaoEquilibrada, validarEscolhaSabores, resumoSabores } from "./ia/catalogo.js";
@@ -41,7 +41,7 @@ export function QuizModal({onClose,onResult,onDelivery,onSaved}){
       x.fillStyle="#fff"; x.fillText(p.name, 540, 600);
       x.fillStyle="#E3C46A"; x.font="800 96px Helvetica"; x.fillText(`${br(p.nutrition.protein)} g de proteína`, 540, 780);
       x.fillStyle="#E9EFDC"; x.font="600 40px Helvetica";
-      x.fillText(`${p.nutrition.kcal} kcal · ${p.nutrition.addedSugars>0?br(p.nutrition.addedSugars)+" g de açúcar adicionado":"sem adição de açúcares"}`, 540, 860);
+      x.fillText(`${p.nutrition.kcal} kcal · ${sugarClaim(p)?"sem adição de açúcares":br(p.nutrition.addedSugars)+" g de açúcar adicionado"}`, 540, 860);
       x.fillStyle="#B8C97A"; x.font="italic 700 44px Georgia, serif"; x.fillText("Qual é o seu? Faça o quiz:", 540, 1150);
       x.fillStyle="#9FB089"; x.font="500 32px Helvetica"; x.fillText("bentogelateria.com", 540, 1215);
       c.toBlob(b=>resolve(b),"image/png");
@@ -401,7 +401,7 @@ export function CompareModal({ids,onClose,onViewProduct}){
               {[{l:"Glúten",k:"gluten"},{l:"Lactose",k:"lactose"}].map(f=>(
                 <tr key={f.k} style={{background:T.bgWarm}}>
                   <td className="fb cmp-first" style={{padding:"12px 18px",fontSize:14,color:T.inkSoft,background:T.bgWarm}}>{f.l}</td>
-                  {products.map(p=><td key={p.id} style={{padding:"12px 18px",textAlign:"center"}}><span className="fm" style={{fontSize:13,color:p.flags[f.k]?"#7A5320":T.pistacheDark}}>{p.flags[f.k]?"Contém":"Não contém"}</span></td>)}
+                  {products.map(p=><td key={p.id} style={{padding:"12px 18px",textAlign:"center"}}><span className="fm" style={{fontSize:13,color:p.flags[f.k]?"#7A5320":T.pistacheDark}}>{f.k==="gluten"&&glutenAConfirmar(p)?"A confirmar":p.flags[f.k]?"Contém":"Não contém"}</span></td>)}
                 </tr>
               ))}
             </tbody>

@@ -41,7 +41,7 @@ async function poster(items, { title, subtitle, cols, file }) {
     const tags = [];
     if (!p.flags.gluten) tags.push("S/ GLÚTEN");
     if (!p.flags.lactose) tags.push("ZERO LACTOSE");
-    if (p.nutrition.addedSugars === 0) tags.push("S/ AÇÚCAR ADIC.");
+    if (p.nutrition.addedSugars === 0 && !p.emValidacao) tags.push("S/ AÇÚCAR ADIC.");
     const tagStr = tags.slice(0, 2).join("  ·  ");
     svg += `
     <text x="${cx}" y="${ty}" fill="${INK}" font-family="Georgia, serif" font-size="34" font-weight="600" text-anchor="middle">${esc(p.name)}</text>

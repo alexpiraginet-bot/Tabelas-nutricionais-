@@ -126,6 +126,14 @@ caso("lente de restrição: o card e o modelo recebem o mesmo veredito, calculad
   assert.equal(v("shake-acai-banana", "leite").tom, "confirmar");
   assert.match(v("shake-choco-power", "castanhas").texto, /leite de amêndoas, contém amêndoa/);
   assert.equal(vereditoFoco(saborPorId("pacoca"), "unicornio"), null);
+  // Ficha em validação: glúten sem a declaração dos fornecedores não vira "contém" nem "livre".
+  for (const p of PRODUCTS.filter((x) => x.emValidacao)) {
+    assert.equal(vereditoFoco(p, "gluten").tom, "confirmar", p.id);
+    for (const t of [`O ${p.name} não tem glúten.`, `O ${p.name} é sem adição de açúcares.`, `O ${p.name} serve para celíacos.`]) assert.equal(fraseSegura(t, new Set(), { sabores: [p.id] }), false, t);
+  }
+  // O gelato e o picolé de Ninho com Nutella têm o mesmo nome; só o picolé leva avelã.
+  assert.equal(v("bentole-ninho-nutella", "castanhas").tom, "contem"); assert.equal(v("ninho-nutella", "castanhas").tom, "livre");
+  assert.equal(fraseSegura("O Ninho com Nutella não tem avelã.", new Set(), {}), false);
   // Chega ao card (bloco.foco) e ao modelo (veredito) pela ferramenta; foco inventado é ignorado.
   const r = await executarFerramenta("mostrar_sabores", { ids: ["pacoca", "morango"], foco: "amendoim" });
   assert.deepEqual(r.bloco, { tipo: "sabores", ids: ["pacoca", "morango"], foco: "amendoim" });

@@ -4,10 +4,10 @@
 //
 // Nada é digitado: o PDF antigo tinha a lista escrita à mão e saiu dizendo "sem
 // glúten" de sabor que contém glúten e "sem lactose" de três que contêm.
-import { PRODUCTS, ALLERGENS, PODE_CONTER, AVISO_POLIOL, sugarClaim, proteinClaim } from "./data.js";
+import { PRODUCTS, ALLERGENS, PODE_CONTER, AVISO_POLIOL, AVISO_VALIDACAO, sugarClaim, proteinClaim, textoGluten, avisoMarcas } from "./data.js";
 
 const acha = (id) => PRODUCTS.find((p) => p.id === id);
-export const PICOLES = ["pistache-cb", "choco-dubai", "opereta", "snickers", "prestigio", "framboesa-duo"].map((id) => acha(`bentole-${id}`)).filter(Boolean);
+export const PICOLES = ["pistache-cb", "choco-dubai", "kinder-bueno", "ninho-nutella", "chocolate-belga", "opereta", "snickers", "prestigio", "framboesa-duo"].map((id) => acha(`bentole-${id}`)).filter(Boolean);
 
 // Pote selado de 140 ml: sem peso, tabela nem alérgicos, por decisão do dono
 // (24/12/2026). A receita leva mescla e granela, que a ficha do gelato não tem,
@@ -43,7 +43,11 @@ export function fichaPortfolio(p) {
     tamanhos: [p, g].filter(Boolean).map(numeros),
     ingredientes: p.ingredients.map((i) => i.name),
     contem: ALLERGENS[p.id] || [], podeConter: PODE_CONTER,
+    // Ficha em validação ou estimada: o parceiro lê isso na página do sabor.
+    situacao: p.emValidacao ? AVISO_VALIDACAO : p.estimated ? "Valores nutricionais estimados, sujeitos a confirmação por análise." : null,
+    emValidacao: !!p.emValidacao, textoGluten: textoGluten(p),
     gluten: p.flags.gluten, lactose: p.flags.lactose, aviso: p.hasPolyols ? AVISO_POLIOL : null,
   };
 }
+export const MARCAS_NOTA = avisoMarcas(PICOLES);
 export const fichasPortfolio = () => PICOLES.map(fichaPortfolio);

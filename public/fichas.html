@@ -271,7 +271,7 @@ const revOf=(m)=>{const d=DRAFTS[m.id]||{};return String(m._rev??(d._rev||(m.dra
 function denomDefault(m){
   if(isShake(m))return "Shake proteico sabor "+m.name.replace(/^shake\s*/i,"").toLowerCase()+" (preparado na hora)";
   const base=(m.category==="gelato"?"Gelato sabor ":"Picolé (Bentôlé) sabor ")+m.name.toLowerCase();
-  return (m.nutrition.addedSugars===0)?base+" zero adição de açúcares":base;
+  return (m.nutrition.addedSugars===0&&!m.emValidacao)?base+" zero adição de açúcares":base;
 }
 const denom=(m)=>m.denominacao&&m.denominacao.trim()?m.denominacao:denomDefault(m);
 function rotuloIngredientes(m){
@@ -291,7 +291,7 @@ function alergicosTexto(m){
 }
 function glutenLactose(m){
   if(isShake(m))return ["NÃO CONTÉM GLÚTEN.","PODE CONTER LACTOSE — CONFORME O WHEY E O LÍQUIDO ESCOLHIDOS."];
-  return [m.flags.gluten?"CONTÉM GLÚTEN.":"NÃO CONTÉM GLÚTEN.",m.flags.lactose?"CONTÉM LACTOSE.":"NÃO CONTÉM LACTOSE."];
+  return [m.flags.gluten==="confirmar"?"GLÚTEN: [FALTA DADO] — CONFIRMAR COM OS FORNECEDORES. NÃO IMPRIMIR.":m.flags.gluten?"CONTÉM GLÚTEN.":"NÃO CONTÉM GLÚTEN.",m.flags.lactose?"CONTÉM LACTOSE.":"NÃO CONTÉM LACTOSE."];
 }
 function advertencias(m){
   const out=[];

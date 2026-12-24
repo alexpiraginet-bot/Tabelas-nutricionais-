@@ -3,7 +3,7 @@
   "id": "bentole-pistache-cb",
   "nome": "Pistache & Choco Branco",
   "sub": "Recheio + cobertura + pistaches inteiros",
-  "descricao": "O campeão da linha: 10g de proteína com apenas 61 kcal. Pasta de pistache selecionada, cobertura de chocolate branco, pistaches inteiros.",
+  "descricao": "O campeão da linha: 10g de proteína. Pasta de pistache selecionada, cobertura de chocolate branco, pistaches inteiros.",
   "alegacoes": [
    "FONTE DE PROTEÍNA",
    "SEM ADIÇÃO DE AÇÚCARES"
@@ -13,7 +13,7 @@
    {
     "porcao": 60,
     "proteina": 10,
-    "kcal": 61,
+    "kcal": 122,
     "carboidratos": 10,
     "acucares": 5.7,
     "adicionados": 0,
@@ -25,7 +25,7 @@
    {
     "porcao": 120,
     "proteina": 20,
-    "kcal": 122,
+    "kcal": 244,
     "carboidratos": 20,
     "acucares": 11.4,
     "adicionados": 0,
@@ -67,6 +67,9 @@
    "AVEIA",
    "SOJA"
   ],
+  "situacao": null,
+  "emValidacao": false,
+  "textoGluten": "Contém glúten",
   "gluten": true,
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -140,7 +143,225 @@
    "AVEIA",
    "SOJA"
   ],
+  "situacao": null,
+  "emValidacao": false,
+  "textoGluten": "Contém glúten",
   "gluten": true,
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "bentole-kinder-bueno",
+  "nome": "Kinder Bueno",
+  "sub": "Avelã · creme de avelã e cacau · cobertura branca",
+  "descricao": "Base de avelã, recheio de creme de avelã e cacau e cobertura sabor chocolate branco.",
+  "alegacoes": [],
+  "notaAcucar": null,
+  "tamanhos": [
+   {
+    "porcao": 55,
+    "proteina": 8.5,
+    "kcal": 146,
+    "carboidratos": 14.9,
+    "acucares": 3.6,
+    "adicionados": 0,
+    "gorduras": 6.2,
+    "saturadas": 3.1,
+    "fibras": 3.3,
+    "sodio": 42
+   },
+   {
+    "porcao": 110,
+    "proteina": 17,
+    "kcal": 292,
+    "carboidratos": 29.8,
+    "acucares": 7.2,
+    "adicionados": 0,
+    "gorduras": 12.4,
+    "saturadas": 6.2,
+    "fibras": 6.6,
+    "sodio": 84
+   }
+  ],
+  "ingredientes": [
+   "Água",
+   "Preparado em pó para picolé",
+   "Creme de avelã e cacau",
+   "Proteína do soro de leite isolada (whey)",
+   "Cobertura sabor chocolate branco zero lactose",
+   "Leite em pó desnatado",
+   "Pasta de avelã"
+  ],
+  "contem": [
+   "LEITE",
+   "SOJA",
+   "AVELÃ"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "situacao": "Ficha em validação: valores calculados pela receita e pelos rótulos dos fornecedores, ainda sem a conferência do responsável técnico.",
+  "emValidacao": true,
+  "textoGluten": "Glúten: confirme com a equipe",
+  "gluten": "confirmar",
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "bentole-ninho-nutella",
+  "nome": "Ninho com Nutella",
+  "sub": "Leite em pó · creme de avelã e cacau · cobertura meio amargo",
+  "descricao": "Base de leite em pó, recheio de creme de avelã e cacau e cobertura sabor chocolate meio amargo.",
+  "alegacoes": [],
+  "notaAcucar": null,
+  "tamanhos": [
+   {
+    "porcao": 55,
+    "proteina": 8.3,
+    "kcal": 143,
+    "carboidratos": 14.8,
+    "acucares": 2.9,
+    "adicionados": 0,
+    "gorduras": 5.9,
+    "saturadas": 3.2,
+    "fibras": 3.8,
+    "sodio": 50
+   },
+   {
+    "porcao": 110,
+    "proteina": 16.6,
+    "kcal": 286,
+    "carboidratos": 29.6,
+    "acucares": 5.8,
+    "adicionados": 0,
+    "gorduras": 11.8,
+    "saturadas": 6.4,
+    "fibras": 7.6,
+    "sodio": 100
+   }
+  ],
+  "ingredientes": [
+   "Água",
+   "Preparado em pó para picolé",
+   "Creme de avelã e cacau",
+   "Proteína do soro de leite isolada (whey)",
+   "Cobertura sabor chocolate meio amargo",
+   "Leite em pó desnatado",
+   "Preparado sabor leite com corante tartrazina"
+  ],
+  "contem": [
+   "LEITE",
+   "SOJA",
+   "AVELÃ"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "situacao": "Ficha em validação: valores calculados pela receita e pelos rótulos dos fornecedores, ainda sem a conferência do responsável técnico.",
+  "emValidacao": true,
+  "textoGluten": "Glúten: confirme com a equipe",
+  "gluten": "confirmar",
+  "lactose": true,
+  "aviso": "Este produto pode ter efeito laxativo."
+ },
+ {
+  "id": "bentole-chocolate-belga",
+  "nome": "Chocolate Belga",
+  "sub": "Recheio de brigadeiro · cobertura ao leite",
+  "descricao": "Picolé de cacau com recheio de brigadeiro de colher e cobertura sabor chocolate ao leite.",
+  "alegacoes": [],
+  "notaAcucar": null,
+  "tamanhos": [
+   {
+    "porcao": 55,
+    "proteina": 7.1,
+    "kcal": 106,
+    "carboidratos": 14.6,
+    "acucares": 3,
+    "adicionados": 0,
+    "gorduras": 3.6,
+    "saturadas": 3.1,
+    "fibras": 4.4,
+    "sodio": 49
+   },
+   {
+    "porcao": 110,
+    "proteina": 14.2,
+    "kcal": 212,
+    "carboidratos": 29.2,
+    "acucares": 6,
+    "adicionados": 0,
+    "gorduras": 7.2,
+    "saturadas": 6.2,
+    "fibras": 8.8,
+    "sodio": 98
+   }
+  ],
+  "ingredientes": [
+   "Água",
+   "Preparado em pó para picolé",
+   "Brigadeiro de colher zero lactose",
+   "Cobertura sabor chocolate ao leite zero lactose",
+   "Proteína do soro de leite isolada (whey)",
+   "Leite em pó desnatado",
+   "Cacau em pó"
+  ],
+  "contem": [
+   "LEITE",
+   "SOJA"
+  ],
+  "podeConter": [
+   "LEITE",
+   "OVOS",
+   "AMENDOIM",
+   "AMÊNDOA",
+   "AVELÃ",
+   "CASTANHA-DE-CAJU",
+   "CASTANHA-DO-PARÁ",
+   "MACADÂMIA",
+   "NOZES",
+   "PECÃ",
+   "PISTACHE",
+   "TRIGO",
+   "CENTEIO",
+   "CEVADA",
+   "AVEIA",
+   "SOJA"
+  ],
+  "situacao": "Ficha em validação: valores calculados pela receita e pelos rótulos dos fornecedores, ainda sem a conferência do responsável técnico.",
+  "emValidacao": true,
+  "textoGluten": "Glúten: confirme com a equipe",
+  "gluten": "confirmar",
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
  },
@@ -214,6 +435,9 @@
    "AVEIA",
    "SOJA"
   ],
+  "situacao": null,
+  "emValidacao": false,
+  "textoGluten": "Não contém glúten",
   "gluten": false,
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -286,6 +510,9 @@
    "AVEIA",
    "SOJA"
   ],
+  "situacao": null,
+  "emValidacao": false,
+  "textoGluten": "Não contém glúten",
   "gluten": false,
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -357,6 +584,9 @@
    "AVEIA",
    "SOJA"
   ],
+  "situacao": "Valores nutricionais estimados, sujeitos a confirmação por análise.",
+  "emValidacao": false,
+  "textoGluten": "Não contém glúten",
   "gluten": false,
   "lactose": true,
   "aviso": "Este produto pode ter efeito laxativo."
@@ -425,6 +655,9 @@
    "AVEIA",
    "SOJA"
   ],
+  "situacao": null,
+  "emValidacao": false,
+  "textoGluten": "Não contém glúten",
   "gluten": false,
   "lactose": false,
   "aviso": "Este produto pode ter efeito laxativo."
