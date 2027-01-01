@@ -343,5 +343,41 @@ document.addEventListener('change', e => {
 
 document.addEventListener('toggle', e => { if (e.target.dataset?.gen !== undefined) Clips.state.open = e.target.open; }, true);
 
+/* The notebook prints a link to this page with its address and password after "#colab=". The part after # never
+   reaches a server: it is read here, kept on this device and taken out of the address bar right away. */
+function colabFromAddress() {
+  const found = /^#colab=(.+)$/.exec(location.hash);
+  if (!found) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  let link = '';
+  try { link = decodeURIComponent(found[1]); } catch { /* cut in half: refused below */ }
+  const c = Clips.state, ok = Clips.standalone && Clips.setColab(link, true);
+  c.open = true;
+  if (ok) c.model = 'colab';
+  c.result = ok ? 'Ligando ao seu Colab…' : '✗ Esse link não trouxe o endereço do Colab inteiro. Abra de novo pelo caderno.';
+  return ok;
+}
+
+/* a tunnel just opened can take a few seconds to answer, so a link from the notebook is tried a few times */
+async function connectColab(fromLink) {
+  const c = Clips.state;
+  for (let i = 0; ; i++) {
+    try {
+      const h = await Clips.testColab();
+      if (fromLink) c.result = `✓ Colab ligado${h.gpu ? ': ' + h.gpu : ''}.`;
+      break;
+    } catch (e) {
+      if (!fromLink) break;
+      if (e.status || i >= 4) { c.result = '✗ ' + e.message; break; }
+      await new Promise(r => setTimeout(r, 2500));
+    }
+  }
+  render();
+  if (fromLink) $('[data-gen]')?.scrollIntoView({ block: 'start' });
+}
+
+window.addEventListener('hashchange', () => { if (colabFromAddress()) connectColab(true); else if (Clips.state.open) render(); });
+
 /* a saved Colab link: ask once what that notebook can do (a plain question, it does not disturb a running job) */
-if (Clips.hasColab) Clips.testColab().then(() => render(), () => {});
+const openedFromNotebook = colabFromAddress();
+if (Clips.hasColab) setTimeout(() => connectColab(openedFromNotebook), 0);
