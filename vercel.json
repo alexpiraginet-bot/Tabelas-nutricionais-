@@ -255,6 +255,12 @@
       ]
     },
     {
+      "source": "/estudio(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
       "source": "/(proto|ui)(.*)",
       "headers": [
         {
