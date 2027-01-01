@@ -7,43 +7,44 @@
 const CLIP_MODELS = [
   {
     id: 'colab', name: 'Wan 2.2 no meu Colab', maker: 'sua GPU', license: 'Apache-2.0, roda na sua GPU pelo caderno do Colab', own: true,
-    t2v: 'colab', i2v: 'colab', durations: [3, 5], sound: false,
+    t2v: 'colab', i2v: 'colab', durations: [3, 5], sound: false, formats: ['9:16', '4:5', '1:1', '16:9'],
     rate: () => ({ value: 0, per: 'video', note: '' }),
-    input: o => ({ prompt: o.prompt, seconds: o.seconds, ...(o.image ? { image: o.image } : {}) }),
+    input: o => ({ prompt: o.prompt, seconds: o.seconds, format: o.format, resolution: o.resolution, ...(o.image ? { image: o.image } : {}), ...(o.references?.length ? { references: o.references } : {}) }),
   },
   {
     id: 'wan30', name: 'Wan 3.0', maker: 'Alibaba', license: 'API paga, pesos fechados',
     t2v: 'alibaba/wan-3.0/text-to-video', i2v: 'alibaba/wan-3.0/image-to-video', durations: [5, 8, 10, 15], sound: true,
     rate: () => ({ value: 0.10, per: 'second', note: '720p' }),
-    input: o => ({ prompt: o.prompt, resolution: '720p', aspect_ratio: '9:16', duration: o.seconds, audio: o.sound, ...(o.image ? { start_image_url: o.image } : {}) }),
+    input: o => ({ prompt: o.prompt, resolution: '720p', aspect_ratio: o.format, duration: o.seconds, audio: o.sound, ...(o.image ? { start_image_url: o.image } : {}) }),
   },
   {
     id: 'wan22', name: 'Wan 2.2 5B', maker: 'Alibaba', license: 'Apache-2.0, código e pesos no GitHub',
     t2v: 'fal-ai/wan/v2.2-5b/text-to-video', i2v: 'fal-ai/wan/v2.2-5b/image-to-video', durations: [3, 5, 6], sound: false,
     rate: () => ({ value: 0.15, per: 'video', note: '720p' }),
-    input: o => ({ prompt: o.prompt, resolution: '720p', aspect_ratio: '9:16', frames_per_second: 24, num_frames: Math.min(161, o.seconds * 24 + 1), enable_safety_checker: true, ...(o.image ? { image_url: o.image } : {}) }),
+    input: o => ({ prompt: o.prompt, resolution: '720p', aspect_ratio: o.format, frames_per_second: 24, num_frames: Math.min(161, o.seconds * 24 + 1), enable_safety_checker: true, ...(o.image ? { image_url: o.image } : {}) }),
   },
   {
     id: 'kling3', name: 'Kling 3.0 Standard', maker: 'Kuaishou', license: 'API paga, pesos fechados',
     t2v: 'fal-ai/kling-video/v3/standard/text-to-video', i2v: 'fal-ai/kling-video/v3/standard/image-to-video', durations: [5, 8, 10, 15], sound: true,
     rate: o => ({ value: o.sound ? 0.126 : 0.084, per: 'second', note: o.sound ? 'com som' : 'sem som' }),
-    input: o => ({ prompt: o.prompt, duration: String(o.seconds), generate_audio: o.sound, ...(o.image ? { start_image_url: o.image } : { aspect_ratio: '9:16' }) }),
+    input: o => ({ prompt: o.prompt, duration: String(o.seconds), generate_audio: o.sound, ...(o.image ? { start_image_url: o.image } : { aspect_ratio: o.format }) }),
   },
   {
     id: 'seedance2', name: 'Seedance 2.0 Fast', maker: 'ByteDance', license: 'API paga, pesos fechados',
     t2v: 'bytedance/seedance-2.0/fast/text-to-video', i2v: 'bytedance/seedance-2.0/fast/image-to-video', durations: [5, 8, 10, 15], sound: true,
     rate: () => ({ value: 0.2419, per: 'second', note: '720p' }),
-    input: o => ({ prompt: o.prompt, resolution: '720p', aspect_ratio: '9:16', duration: String(o.seconds), generate_audio: o.sound, ...(o.image ? { image_url: o.image } : {}) }),
+    input: o => ({ prompt: o.prompt, resolution: '720p', aspect_ratio: o.format, duration: String(o.seconds), generate_audio: o.sound, ...(o.image ? { image_url: o.image } : {}) }),
   },
   {
     id: 'h3', name: 'MiniMax H3', maker: 'MiniMax', license: 'pesos abertos, licença MiniMax H3 Community',
     t2v: 'minimax/h3/text-to-video', i2v: 'minimax/h3/image-to-video', durations: [5, 8, 10, 15], sound: false,
     rate: () => ({ value: 0.06, per: 'second', note: '768p, sempre com som' }),
-    input: o => ({ prompt: o.prompt, duration: o.seconds, resolution: '768P', ...(o.image ? { image_url: o.image } : { aspect_ratio: '9:16' }) }),
+    input: o => ({ prompt: o.prompt, duration: o.seconds, resolution: '768P', ...(o.image ? { image_url: o.image } : { aspect_ratio: o.format }) }),
   },
 ];
 
 const clipModel = id => CLIP_MODELS.find(m => m.id === id) || CLIP_MODELS[1];
+const FAL_FORMATS = ['9:16', '1:1', '16:9'];
 const clipCost = (model, opts) => { const r = model.rate(opts); return r.per === 'video' ? r.value : r.value * opts.seconds; };
 const usd = v => 'US$ ' + nf(v, 2);
 const usdRate = v => 'US$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -52,7 +53,8 @@ const UNITS = { second: 'segundo', seconds: 'segundo', video: 'vídeo', videos: 
 const Clips = (() => {
   const RELAY = '/api/estudio-video';
   const STORE = 'editor.fal', JOB = 'editor.fal.job', COLAB = 'editor.colab';
-  const state = { model: 'wan30', seconds: 5, prompt: '', photo: '', sound: false, auto: true, busy: false, status: '', result: '', file: null, prices: {} };
+  const state = { model: 'wan30', seconds: 5, prompt: '', sound: false, auto: true, busy: false, status: '', result: '', prices: {},
+    format: '9:16', resolution: '720p', camera: '', refs: [], firstFrame: false, scenes: [], chain: true, enhancer: 'gpt', enhancing: '', gallery: [], colab: null };
   let key = '', remember = false, relay = null, abort = null, job = null;
 
   let colab = null, colabKeep = false;
@@ -193,9 +195,9 @@ const Clips = (() => {
 
   function keep(blob) {
     const name = `clipe-${job.model}-${new Date(job.at).toISOString().slice(0, 10)}.mp4`;
-    state.file = new File([blob], name, { type: 'video/mp4' });
+    const file = new File([blob], name, { type: 'video/mp4' });
     forgetJob();
-    return state.file;
+    return file;
   }
 
   const forgetJob = () => { job = null; write(JOB, null); };
@@ -242,8 +244,28 @@ const Clips = (() => {
       write(COLAB, keepIt ? { link: colab.link } : null);
       return true;
     },
-    forgetColab() { colab = null; colabKeep = false; write(COLAB, null); },
-    testColab: () => colabCall('/health'),
+    forgetColab() { colab = null; colabKeep = false; state.colab = null; write(COLAB, null); },
+    /* what the notebook that is running can do: the first version answers without a version */
+    async testColab() {
+      const h = await colabCall('/health');
+      state.colab = { gpu: h.gpu || '', features: h.features || [] };
+      return h;
+    },
+    can: feature => !!state.colab?.features.includes(feature),
+    /* prompt improvement by the open model next to the GPU; it is a job because the first one downloads it */
+    async enhance(instruction, images, onStatus, signal) {
+      const sent = await colabCall('/enhance', { body: { instruction, images }, signal });
+      const started = Date.now();
+      for (;;) {
+        const s = await colabCall('/status/' + sent.request_id, { signal });
+        if (s.status === 'COMPLETED') return s.texto || '';
+        if (s.status === 'ERROR' || s.status === 'CANCELLED') throw new Error('A IA do Colab não conseguiu: ' + String(s.error || '').slice(0, 200));
+        const secs = Math.round((Date.now() - started) / 1000);
+        onStatus(s.status === 'IN_QUEUE' ? `Esperando o clipe atual no Colab (${secs} s)` : `${s.fase || 'Pensando'} (${secs} s)`);
+        if (Date.now() - started > 1200000) throw new Error('A IA do Colab demorou demais.');
+        await wait(2500, signal || new AbortController().signal);
+      }
+    },
     get standalone() { return !window.claude?.use; },
     get hasKey() { return !!key; },
     get remember() { return remember; },
@@ -253,143 +275,3 @@ const Clips = (() => {
     forget() { key = ''; remember = false; state.prices = {}; write(STORE, null); },
   };
 })();
-
-/* ---------- screen ---------- */
-const clipOptions = () => {
-  const c = Clips.state, m = clipModel(c.model);
-  const seconds = m.durations.includes(c.seconds) ? c.seconds : m.durations[1] ?? m.durations[0];
-  return { prompt: (c.prompt || S.prompt).trim(), seconds, sound: m.sound && c.sound };
-};
-
-function clipEstimate() {
-  const c = Clips.state, m = clipModel(c.model), o = clipOptions(), r = m.rate(o);
-  if (m.own) return 'Sem cobrança por clipe, só as unidades do seu Colab. O primeiro clipe baixa o modelo (cerca de 126 GB) e demora bem mais.';
-  const live = Clips.state.prices[c.photo !== '' ? m.i2v : m.t2v];
-  return `Estimativa: ${usd(clipCost(m, o))} (${usdRate(r.value)} por ${r.per === 'video' ? 'vídeo' : 'segundo'}, ${r.note}; preço de tabela de 01/01/2027).` +
-    (live ? ` Preço base na sua conta: ${usdRate(live.unit_price)} por ${UNITS[live.unit] || live.unit}.` : '');
-}
-
-function clipCard() {
-  if (!Clips.standalone) {
-    return `<section class="card stack"><details><summary><b>Gerar clipe com IA (Wan, Kling, Seedance, MiniMax)</b></summary>
-      <p class="muted" style="margin-top:10px">Dentro do Claude a página não tem acesso à internet. A geração de vídeo fica na versão própria do editor, aberta fora do Claude. Um clipe gerado lá pode ser enviado aqui no botão Vídeo.</p></details></section>`;
-  }
-  const c = Clips.state, m = clipModel(c.model), o = clipOptions(), photos = App.assets.photoNames;
-  if (c.photo !== '' && Number(c.photo) >= photos.length) c.photo = '';
-  const label = m.own ? 'Gerar clipe no meu Colab' : `Gerar clipe (cerca de ${usd(clipCost(m, o))})`;
-  const modelPick = `<div><label class="f" for="f-clipmodel">Modelo</label><select id="f-clipmodel" data-clip="model">${CLIP_MODELS.map(x => `<option value="${x.id}" ${x.id === c.model ? 'selected' : ''}>${x.name} (${x.maker})</option>`).join('')}</select>
-        <small class="muted">${esc(m.license)}</small></div>`;
-  const access = m.own ? `<div><label class="f" for="f-colab">Link do Colab</label><input type="password" id="f-colab" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${Clips.hasColab ? 'link guardado (cole outro para trocar)' : 'https://….trycloudflare.com#…'}"></div>
-      <label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="f-colabkeep" ${Clips.colabKeep ? 'checked' : ''}><span class="muted">Lembrar neste aparelho</span></label>
-      <div class="row"><button class="btn small" data-act="colabsave">Testar Colab</button>${Clips.hasColab ? '<button class="btn ghost small" data-act="colabforget">Apagar link do aparelho</button>' : ''}</div>`
-    : `<div><label class="f" for="f-falkey">Chave da fal.ai</label><input type="password" id="f-falkey" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${Clips.hasKey ? 'chave guardada (cole outra para trocar)' : 'crie em fal.ai, em API Keys'}"></div>
-      <label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="f-falkeep" ${Clips.remember ? 'checked' : ''}><span class="muted">Lembrar neste aparelho</span></label>
-      <div class="row"><button class="btn small" data-act="falsave">Usar esta chave</button>${Clips.hasKey ? '<button class="btn ghost small" data-act="faltest">Testar chave</button><button class="btn ghost small" data-act="falforget">Apagar chave do aparelho</button>' : ''}</div>`;
-  return `<section class="card stack"><details ${c.busy || c.result || Clips.job ? 'open' : ''}><summary><b>Gerar clipe com IA</b> <span class="muted">${Clips.hasColab || Clips.hasKey ? 'ligado' : 'seu Colab, Wan, Kling, Seedance, MiniMax'}</span></summary>
-    <div class="stack" style="margin-top:12px">
-      ${modelPick}
-      ${access}
-      <div><label class="f" for="f-clipprompt">O que aparece no clipe</label><textarea id="f-clipprompt" data-clip="prompt" placeholder="Ex.: picolé de pistache girando devagar, fundo claro, luz de estúdio. Vazio usa o pedido acima.">${esc(c.prompt)}</textarea></div>
-      <div class="row">${m.durations.map(d => `<button class="chip ${o.seconds === d ? 'on' : ''}" data-act="clipdur" data-v="${d}">${d} s</button>`).join('')}</div>
-      ${photos.length ? `<div><label class="f" for="f-clipphoto">Começar de uma foto sua</label><select id="f-clipphoto" data-clip="photo"><option value="">Não, só o texto</option>${photos.map((n, i) => `<option value="${i}" ${String(i) === c.photo ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>` : '<p class="muted">Para animar uma foto sua, envie em Fotos acima.</p>'}
-      ${m.sound ? `<label class="row" style="flex-wrap:nowrap"><input type="checkbox" data-clip="sound" ${c.sound ? 'checked' : ''}><span class="muted">Com som gerado pelo modelo</span></label>` : ''}
-      <label class="row" style="flex-wrap:nowrap"><input type="checkbox" data-clip="auto" ${c.auto ? 'checked' : ''}><span class="muted">Quando ficar pronto, editar com o pedido acima</span></label>
-      <p class="muted" id="clipcost">${esc(clipEstimate())}</p>
-      <div class="row">${c.busy ? '<button class="btn ghost small" data-act="clipcancel">Cancelar geração</button>' : `<button class="btn small" data-act="clipgo">${label}</button>`}
-        ${Clips.job && !c.busy ? '<button class="btn ghost small" data-act="clipresume">Retomar clipe em andamento</button>' : ''}
-        ${c.file && !c.busy ? '<button class="btn ghost small" data-act="clipsave">Baixar o clipe gerado</button>' : ''}</div>
-      <p class="note" id="clipstatus" role="status" ${c.status || c.result ? '' : 'hidden'}>${esc(c.status || c.result)}</p>
-      <span class="ok" id="clipmsg"></span>
-      <p class="muted">${m.own ? 'O vídeo vai do seu Colab direto para este aparelho, por um endereço temporário protegido por senha.</p>' : ''}
-      <p class="muted" ${m.own ? 'hidden' : ''}>Cada clipe é cobrado na sua conta fal. Os modelos do GitHub precisam de placa de vídeo forte, por isso rodam no serviço e não dentro da página. A chave passa pelo servidor desta página só para chegar à fal, sem ser guardada nem registrada.</p>
-    </div></details></section>`;
-}
-
-/* the model takes a photo as the first frame, sent small enough for the request */
-function photoDataUrl(img, max = 1280) {
-  const k = Math.min(1, max / Math.max(img.width, img.height));
-  const c = document.createElement('canvas');
-  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.88);
-}
-
-async function runClip(resume, timing) {
-  const c = Clips.state;
-  if (c.busy) return;
-  const o = clipOptions();
-  if (!resume) {
-    if (clipModel(c.model).own) { if (!Clips.hasColab) return toast('Cole o link do Colab e toque em Testar Colab.'); }
-    else if (!Clips.hasKey) return toast('Cole a chave da fal primeiro.');
-    if (!o.prompt) return toast('Descreva o que aparece no clipe.');
-    if (c.photo !== '') o.image = photoDataUrl(App.assets.photos[Number(c.photo)]);
-  }
-  c.busy = true; c.status = resume ? 'Retomando…' : 'Enviando o pedido…'; c.result = ''; c.file = null;
-  render();
-  const onStatus = text => { c.status = text; const el = $('#clipstatus'); if (el) { el.hidden = false; el.textContent = text; } };
-  try {
-    const file = resume ? await Clips.follow(onStatus, timing) : await Clips.start(o, onStatus, timing);
-    c.busy = false; c.status = '';
-    c.result = '✓ Clipe pronto e aberto como o vídeo do projeto.';
-    App.p.spec = null;
-    await loadFile('video', [file]);
-    if (c.auto && App.assets.video) {
-      if (!S.prompt.trim()) S.prompt = o.prompt;
-      App.view = 'studio';
-      await create();
-    }
-  } catch (e) {
-    c.busy = false; c.status = '';
-    if (e.name !== 'AbortError') c.result = '✗ ' + e.message;
-  }
-  render();
-}
-
-Object.assign(ACT, {
-  colabsave: async () => {
-    const c = Clips.state, link = $('#f-colab').value.trim();
-    if (!Clips.setColab(link, $('#f-colabkeep').checked)) { c.result = '✗ Esse não é o link do caderno. Copie a linha inteira, que termina com a senha depois do #.'; return render(); }
-    c.result = 'Testando…'; render();
-    try { const h = await Clips.testColab(); c.result = `✓ Colab ligado${h.gpu ? ': ' + h.gpu : ''}.`; }
-    catch (e) { c.result = '✗ ' + e.message; }
-    c.result += ' ' + new Date().toLocaleTimeString('pt-BR');
-    render();
-  },
-  colabforget: () => { Clips.forgetColab(); Clips.state.result = 'Link apagado deste aparelho.'; render(); },
-  falsave: () => {
-    const k = $('#f-falkey').value.trim(), keep = $('#f-falkeep').checked;
-    if (k) Clips.setKey(k, keep); else Clips.setKeep(keep);
-    if (!Clips.hasKey) return toast('Cole a chave primeiro.');
-    toast('Chave em uso neste aparelho.');
-    Clips.state.result = '';
-    render();
-  },
-  faltest: async () => {
-    const c = Clips.state;
-    c.result = 'Testando…'; render();
-    try { const n = await Clips.test(); c.result = `✓ A chave funciona (preço de ${n} modelos lido na conta, teste sem custo).`; }
-    catch (e) { c.result = '✗ ' + e.message; }
-    c.result += ' ' + new Date().toLocaleTimeString('pt-BR');
-    render();
-  },
-  falforget: () => { Clips.forget(); Clips.state.result = 'Chave apagada deste aparelho.'; render(); },
-  clipdur: b => { Clips.state.seconds = Number(b.dataset.v); render(); },
-  clipgo: () => runClip(false),
-  clipresume: () => runClip(true),
-  clipcancel: async () => {
-    const c = Clips.state;
-    try { c.result = await Clips.cancel(); } catch (e) { c.result = '✗ ' + e.message; }
-    render();
-  },
-  clipsave: () => saveFile(Clips.state.file, Clips.state.file.name, $('#clipmsg')),
-});
-
-document.addEventListener('input', e => {
-  if (e.target.dataset.clip === 'prompt') Clips.state.prompt = e.target.value;
-});
-document.addEventListener('change', e => {
-  const t = e.target, name = t.dataset.clip;
-  if (!name || name === 'prompt') return;
-  Clips.state[name] = t.type === 'checkbox' ? t.checked : t.value;
-  render();
-});

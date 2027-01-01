@@ -56,13 +56,13 @@ const GPT = (() => {
 
   const readDataURL = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
 
-  const messages = async (prompt, sheet) => [{
-    role: 'user',
-    content: sheet ? [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: await readDataURL(sheet) } }] : prompt,
-  }];
+  const messages = async (prompt, sheet, images = []) => {
+    const urls = [...(sheet ? [await readDataURL(sheet)] : []), ...images];
+    return [{ role: 'user', content: urls.length ? [{ type: 'text', text: prompt }, ...urls.map(url => ({ type: 'image_url', image_url: { url } }))] : prompt }];
+  };
 
-  async function json(prompt, { sheet, signal } = {}) {
-    const res = await call('/chat/completions', { json: { model: models.text, messages: await messages(prompt, sheet), response_format: { type: 'json_object' } }, signal });
+  async function json(prompt, { sheet, images, signal } = {}) {
+    const res = await call('/chat/completions', { json: { model: models.text, messages: await messages(prompt, sheet, images), response_format: { type: 'json_object' } }, signal });
     const out = await res.json();
     return JSON.parse(out.choices?.[0]?.message?.content || '{}');
   }
